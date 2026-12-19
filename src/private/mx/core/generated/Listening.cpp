@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,34 +14,52 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ListeningBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        offset,
+        choice,
+    };
+};
+
+constexpr auto kListeningFields = packFields({
+    packValue<Offset>(),
+    packRequiredList<ListeningChoice>(),
+});
+constinit const PackLayout kListeningLayout = packLayout(kListeningFields);
+
 std::span<const ListeningChoice> Listening::choice() const noexcept
 {
-    return m_choice.items();
+    return packRequiredSpan<ListeningChoice>(handle(), kListeningLayout, ListeningBit::choice);
 }
 
 void Listening::addChoice(ListeningChoice value)
 {
-    m_choice.add(std::move(value));
+    packAdd<ListeningChoice>(handle(), kListeningLayout, ListeningBit::choice, std::move(value));
 }
 
 void Listening::setChoice(OneOrMore<ListeningChoice> value)
 {
-    m_choice = std::move(value);
+    packSetRequiredList(handle(), kListeningLayout, ListeningBit::choice, std::move(value));
 }
 
 OptRef<Offset> Listening::offset() const noexcept
 {
-    return OptRef<Offset>::of(m_offset);
+    return packOptional<Offset>(handle(), kListeningLayout, ListeningBit::offset);
 }
 
 void Listening::setOffset(std::optional<Offset> value)
 {
-    m_offset = std::move(value);
+    packSetOptional(handle(), kListeningLayout, ListeningBit::offset, std::move(value));
 }
 
 Listening parseListening(Cursor &in, const ParseContext &context)
 {
-    Listening out;
+    PackStage stage{in.scratch(), kListeningLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -49,25 +68,18 @@ Listening parseListening(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseListeningContent(out, in, context);
-    return out;
-}
-
-void parseListeningContent(Listening &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!((in.is("sync") || in.is("other-listening"))))
     {
         throwMissingElement(in, "sync");
     }
-    out.setChoice(OneOrMore<ListeningChoice>{parseListeningChoice(in, context)});
-    while ((in.is("sync") || in.is("other-listening")))
+    do
     {
-        out.addChoice(parseListeningChoice(in, context));
-    }
+        stage.add<ListeningChoice>(ListeningBit::choice, parseListeningChoice(in, context));
+    } while ((in.is("sync") || in.is("other-listening")));
     if (in.is("offset"))
     {
-        out.setOffset(parseOffset(in, context));
+        stage.set<Offset>(ListeningBit::offset, parseOffset(in, context));
         in.next();
     }
     if (in.atElement())
@@ -79,6 +91,9 @@ void parseListeningContent(Listening &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    Listening out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeListening(const Listening &v, Emitter &out, const char *tag)
@@ -94,9 +109,9 @@ void serializeListeningContent(const Listening &v, Emitter &out)
     {
         serializeListeningChoice(item, out);
     }
-    if (v.offset())
+    if (const auto present = v.offset())
     {
-        serializeOffset(*v.offset(), out, "offset");
+        serializeOffset(*present, out, "offset");
     }
 }
 

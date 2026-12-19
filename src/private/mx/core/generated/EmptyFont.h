@@ -2,14 +2,13 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
 #include "mx/core/generated/FontStyle.h"
 #include "mx/core/generated/FontWeight.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -20,13 +19,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class EmptyFontAttr : std::uint32_t;
-bool attributeOpsEmptyFont(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kEmptyFontLayout;
 
 /// The empty-font type represents an empty element with font attributes.
-class EmptyFont final
+class EmptyFont final : public Packed<kEmptyFontLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
     void setFontFamily(std::optional<FontFamily> value);
     OptRef<FontStyle> fontStyle() const noexcept MX_LIFETIMEBOUND;
@@ -35,18 +35,11 @@ class EmptyFont final
     void setFontSize(std::optional<FontSize> value);
     OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    bool operator==(const EmptyFont &other) const = default;
-
-  private:
-    AttributeSet<EmptyFontAttr, &attributeOpsEmptyFont> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 EmptyFont parseEmptyFont(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseEmptyFontContent(EmptyFont &out, Cursor &in, const ParseContext &context);
 
 void serializeEmptyFont(const EmptyFont &v, Emitter &out, const char *tag);
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,84 +14,83 @@
 namespace mx::core
 {
 
-// The optional attributes of PerMinute, numbered in schema order.
-enum class PerMinuteAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PerMinuteBit
 {
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
+    enum : unsigned
+    {
+        packTagBit,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        value,
+    };
 };
 
-bool attributeOpsPerMinute(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<PerMinuteAttr>(bit))
-    {
-    case PerMinuteAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case PerMinuteAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case PerMinuteAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case PerMinuteAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kPerMinuteFields = packFields({
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kPerMinuteLayout = packLayout(kPerMinuteFields);
 
 OptRef<FontFamily> PerMinute::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(PerMinuteAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kPerMinuteLayout, PerMinuteBit::fontFamily);
 }
 
 void PerMinute::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(PerMinuteAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kPerMinuteLayout, PerMinuteBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> PerMinute::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(PerMinuteAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kPerMinuteLayout, PerMinuteBit::fontStyle);
 }
 
 void PerMinute::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(PerMinuteAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kPerMinuteLayout, PerMinuteBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> PerMinute::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(PerMinuteAttr::fontSize);
+    return packOptional<FontSize>(handle(), kPerMinuteLayout, PerMinuteBit::fontSize);
 }
 
 void PerMinute::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(PerMinuteAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kPerMinuteLayout, PerMinuteBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> PerMinute::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(PerMinuteAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kPerMinuteLayout, PerMinuteBit::fontWeight);
 }
 
 void PerMinute::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(PerMinuteAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kPerMinuteLayout, PerMinuteBit::fontWeight, std::move(value));
 }
 
 std::string_view PerMinute::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kPerMinuteLayout, PerMinuteBit::value);
 }
 
 void PerMinute::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kPerMinuteLayout, PerMinuteBit::value, std::move(value));
 }
 
 PerMinute parsePerMinute(Cursor &in, const ParseContext &context)
 {
-    PerMinute out;
+    PackStage stage{in.scratch(), kPerMinuteLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -99,58 +99,57 @@ PerMinute parsePerMinute(Cursor &in, const ParseContext &context)
         }
         if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(PerMinuteBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(PerMinuteBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(PerMinuteBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(PerMinuteBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parsePerMinuteContent(out, in, context);
-    return out;
-}
-
-void parsePerMinuteContent(PerMinute &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(PerMinuteBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    PerMinute out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePerMinute(const PerMinute &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
     serializePerMinuteContent(v, out);
     out.end();

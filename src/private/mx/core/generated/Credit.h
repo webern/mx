@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Bookmark.h"
 #include "mx/core/generated/CreditChoice.h"
@@ -24,6 +24,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kCreditLayout;
+
 /// The credit type represents the appearance of the title, composer, arranger, lyricist, copyright,
 /// dedication, and other text, symbols, and graphics that commonly appear on the first page of a
 /// score. The credit-words, credit-symbol, and credit-image elements are similar to the words,
@@ -41,9 +43,11 @@ class ParseContext;
 /// composer, arranger, lyricist, rights, and part name.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Credit final
+class Credit final : public Packed<kCreditLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<PositiveInteger> page() const noexcept MX_LIFETIMEBOUND;
     void setPage(std::optional<PositiveInteger> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
@@ -59,23 +63,11 @@ class Credit final
     void setBookmark(std::vector<Bookmark> value);
     const CreditChoice &choice() const noexcept;
     void setChoice(CreditChoice value);
-    bool operator==(const Credit &other) const = default;
-
-  private:
-    std::optional<PositiveInteger> m_page;
-    std::optional<Token> m_id;
-    std::vector<CompactString> m_creditType;
-    std::vector<Link> m_link;
-    std::vector<Bookmark> m_bookmark;
-    CreditChoice m_choice{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Credit parseCredit(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseCreditContent(Credit &out, Cursor &in, const ParseContext &context);
 
 void serializeCredit(const Credit &v, Emitter &out, const char *tag);
 

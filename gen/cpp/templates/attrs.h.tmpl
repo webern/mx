@@ -18,11 +18,9 @@
 {{#any_language}}
 #include "mx/core/Language.h"
 {{/any_language}}
-{{>attributes_include}}
+#include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
-{{#attribute_set}}
-#include <cstdint>
-{{/attribute_set}}
 #include <optional>
 #include <string>
 
@@ -33,27 +31,29 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-{{>attributes_decl}}
+extern const PackLayout k{{ident}}Layout;
+
 {{#doc_lines}}
 /// {{value}}
 {{/doc_lines}}
-class {{ident}}{{^is_base}} final{{/is_base}}
+class {{ident}}{{^is_base}} final{{/is_base}} : public Packed<k{{ident}}Layout>
 {
 public:
-{{>attributes_api}}
-    bool operator==(const {{ident}} &other) const = default;
+    using Packed::Packed;
 
-private:
-{{>attributes_members}}
+{{>attributes_api}}
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 {{ident}} parse{{ident}}(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
+{{#is_base}}
+/// Parses what is inside the element, after its attributes. The parser of a class
+/// that derives from this one calls it.
 void parse{{ident}}Content({{ident}} &out, Cursor &in, const ParseContext &context);
 
+{{/is_base}}
 void serialize{{ident}}(const {{ident}} &v, Emitter &out, const char *tag);
 
 void serialize{{ident}}Content(const {{ident}} &v, Emitter &out);

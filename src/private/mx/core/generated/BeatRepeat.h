@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/PositiveInteger.h"
 #include "mx/core/generated/SlashGroup.h"
 #include "mx/core/generated/StartStop.h"
@@ -22,6 +22,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kBeatRepeatLayout;
+
 /// The beat-repeat type is used to indicate that a single beat (but possibly many notes) is
 /// repeated. The slashes attribute specifies the number of slashes to use in the symbol. The
 /// use-dots attribute indicates whether or not to use dots as well (for instance, with mixed rhythm
@@ -33,9 +35,11 @@ class ParseContext;
 /// that indicates the repeat.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class BeatRepeat final
+class BeatRepeat final : public Packed<kBeatRepeatLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<PositiveInteger> slashes() const noexcept MX_LIFETIMEBOUND;
@@ -44,21 +48,11 @@ class BeatRepeat final
     void setUseDots(std::optional<YesNo> value);
     OptRef<SlashGroup> slash() const noexcept MX_LIFETIMEBOUND;
     void setSlash(std::optional<SlashGroup> value);
-    bool operator==(const BeatRepeat &other) const = default;
-
-  private:
-    StartStop m_type{};
-    std::optional<PositiveInteger> m_slashes;
-    std::optional<YesNo> m_useDots;
-    BoxedOptional<SlashGroup> m_slash;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 BeatRepeat parseBeatRepeat(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseBeatRepeatContent(BeatRepeat &out, Cursor &in, const ParseContext &context);
 
 void serializeBeatRepeat(const BeatRepeat &v, Emitter &out, const char *tag);
 

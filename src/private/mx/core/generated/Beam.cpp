@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,97 +14,95 @@
 namespace mx::core
 {
 
-// The optional attributes of Beam, numbered in schema order.
-enum class BeamAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BeamBit
 {
-    number,
-    repeater,
-    fan,
-    color,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        repeater,
+        fan,
+        color,
+        id,
+        value,
+    };
 };
 
-bool attributeOpsBeam(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<BeamAttr>(bit))
-    {
-    case BeamAttr::number:
-        return attributeSlotOp<BeamLevel>(op, to, from);
-    case BeamAttr::repeater:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case BeamAttr::fan:
-        return attributeSlotOp<Fan>(op, to, from);
-    case BeamAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case BeamAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kBeamFields = packFields({
+    packValue<BeamLevel>(),
+    packValue<YesNo>(),
+    packValue<Fan>(),
+    packValue<Color>(),
+    packValue<Token>(),
+    packRequiredValue<BeamValue>(),
+});
+constinit const PackLayout kBeamLayout = packLayout(kBeamFields);
 
 OptRef<BeamLevel> Beam::number() const noexcept
 {
-    return m_attributes.get<BeamLevel>(BeamAttr::number);
+    return packOptional<BeamLevel>(handle(), kBeamLayout, BeamBit::number);
 }
 
 void Beam::setNumber(std::optional<BeamLevel> value)
 {
-    m_attributes.set(BeamAttr::number, std::move(value));
+    packSetOptional(handle(), kBeamLayout, BeamBit::number, std::move(value));
 }
 
 OptRef<YesNo> Beam::repeater() const noexcept
 {
-    return m_attributes.get<YesNo>(BeamAttr::repeater);
+    return packOptional<YesNo>(handle(), kBeamLayout, BeamBit::repeater);
 }
 
 void Beam::setRepeater(std::optional<YesNo> value)
 {
-    m_attributes.set(BeamAttr::repeater, std::move(value));
+    packSetOptional(handle(), kBeamLayout, BeamBit::repeater, std::move(value));
 }
 
 OptRef<Fan> Beam::fan() const noexcept
 {
-    return m_attributes.get<Fan>(BeamAttr::fan);
+    return packOptional<Fan>(handle(), kBeamLayout, BeamBit::fan);
 }
 
 void Beam::setFan(std::optional<Fan> value)
 {
-    m_attributes.set(BeamAttr::fan, std::move(value));
+    packSetOptional(handle(), kBeamLayout, BeamBit::fan, std::move(value));
 }
 
 OptRef<Color> Beam::color() const noexcept
 {
-    return m_attributes.get<Color>(BeamAttr::color);
+    return packOptional<Color>(handle(), kBeamLayout, BeamBit::color);
 }
 
 void Beam::setColor(std::optional<Color> value)
 {
-    m_attributes.set(BeamAttr::color, std::move(value));
+    packSetOptional(handle(), kBeamLayout, BeamBit::color, std::move(value));
 }
 
 OptRef<Token> Beam::id() const noexcept
 {
-    return m_attributes.get<Token>(BeamAttr::id);
+    return packOptional<Token>(handle(), kBeamLayout, BeamBit::id);
 }
 
 void Beam::setID(std::optional<Token> value)
 {
-    m_attributes.set(BeamAttr::id, std::move(value));
+    packSetOptional(handle(), kBeamLayout, BeamBit::id, std::move(value));
 }
 
 const BeamValue &Beam::value() const noexcept
 {
-    return m_value;
+    return packRequired<BeamValue>(handle(), kBeamLayout, BeamBit::value);
 }
 
 void Beam::setValue(BeamValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<BeamValue>(handle(), kBeamLayout, BeamBit::value, std::move(value));
 }
 
 Beam parseBeam(Cursor &in, const ParseContext &context)
 {
-    Beam out;
+    PackStage stage{in.scratch(), kBeamLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -112,66 +111,63 @@ Beam parseBeam(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<BeamLevel>(a.value, context, in, "number"));
+            stage.set<BeamLevel>(BeamBit::number, parseValue<BeamLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "repeater")
         {
-            out.setRepeater(parseValue<YesNo>(a.value, context, in, "repeater"));
+            stage.set<YesNo>(BeamBit::repeater, parseValue<YesNo>(a.value, context, in, "repeater"));
         }
         else if (a.name == "fan")
         {
-            out.setFan(parseValue<Fan>(a.value, context, in, "fan"));
+            stage.set<Fan>(BeamBit::fan, parseValue<Fan>(a.value, context, in, "fan"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(BeamBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(BeamBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseBeamContent(out, in, context);
-    return out;
-}
-
-void parseBeamContent(Beam &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<BeamValue>(in.text(), context, in, nullptr));
+    stage.setRequired<BeamValue>(BeamBit::value, parseValue<BeamValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Beam out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeBeam(const Beam &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.repeater())
+    if (const auto present = v.repeater())
     {
-        setAttribute(out, "repeater", v.repeater()->toString());
+        setAttribute(out, "repeater", present->toString());
     }
-    if (v.fan())
+    if (const auto present = v.fan())
     {
-        setAttribute(out, "fan", v.fan()->toString());
+        setAttribute(out, "fan", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeBeamContent(v, out);
     out.end();

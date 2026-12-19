@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Result.h"
 #include "mx/core/generated/FullNoteGroup.h"
 #include "mx/core/generated/Tie.h"
@@ -20,28 +20,28 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kGraceNormalNoteGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class GraceNormalNoteGroup final
+class GraceNormalNoteGroup final : public Packed<kGraceNormalNoteGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const FullNoteGroup &fullNote() const noexcept;
     void setFullNote(FullNoteGroup value);
     std::span<const Tie> tie() const noexcept;
     /// Bounded by the schema: at most 2 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addTie(Tie value);
-    void clearTie() noexcept;
-    bool operator==(const GraceNormalNoteGroup &other) const = default;
-
-  private:
-    FullNoteGroup m_fullNote{};
-    std::vector<Tie> m_tie;
+    void clearTie();
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 GraceNormalNoteGroup parseGraceNormalNoteGroup(Cursor &in, const ParseContext &context);
 
 void serializeGraceNormalNoteGroup(const GraceNormalNoteGroup &v, Emitter &out);

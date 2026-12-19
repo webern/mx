@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/Language.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -16,7 +16,6 @@
 #include "mx/core/generated/RotationDegrees.h"
 #include "mx/core/generated/TextDirection.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -27,15 +26,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class TextElementDataAttr : std::uint32_t;
-bool attributeOpsTextElementData(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kTextElementDataLayout;
 
 /// The text-element-data type represents a syllable or portion of a syllable for lyric text
 /// underlay. A hyphen in the string content should only be used for an actual hyphenated word.
 /// Language names for text elements come from ISO 639, with optional country subcodes from ISO 3166.
-class TextElementData final
+class TextElementData final : public Packed<kTextElementDataLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Language> xmlLang() const noexcept MX_LIFETIMEBOUND;
     void setXMLLang(std::optional<Language> value);
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
@@ -63,19 +63,11 @@ class TextElementData final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const TextElementData &other) const = default;
-
-  private:
-    AttributeSet<TextElementDataAttr, &attributeOpsTextElementData> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 TextElementData parseTextElementData(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseTextElementDataContent(TextElementData &out, Cursor &in, const ParseContext &context);
 
 void serializeTextElementData(const TextElementData &v, Emitter &out, const char *tag);
 

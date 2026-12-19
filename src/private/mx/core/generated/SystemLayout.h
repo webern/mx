@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/SystemDividers.h"
 #include "mx/core/generated/SystemMargins.h"
 #include "mx/core/generated/Tenths.h"
@@ -19,6 +19,8 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+extern const PackLayout kSystemLayoutLayout;
 
 /// A system is a group of staves that are read and played simultaneously. System layout includes
 /// left and right margins and the vertical distance from the previous system. The system distance is
@@ -39,9 +41,11 @@ class ParseContext;
 /// written to the first visible part in the score.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class SystemLayout final
+class SystemLayout final : public Packed<kSystemLayoutLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SystemMargins> systemMargins() const noexcept MX_LIFETIMEBOUND;
     void setSystemMargins(std::optional<SystemMargins> value);
     OptRef<Tenths> systemDistance() const noexcept MX_LIFETIMEBOUND;
@@ -50,21 +54,11 @@ class SystemLayout final
     void setTopSystemDistance(std::optional<Tenths> value);
     OptRef<SystemDividers> systemDividers() const noexcept MX_LIFETIMEBOUND;
     void setSystemDividers(std::optional<SystemDividers> value);
-    bool operator==(const SystemLayout &other) const = default;
-
-  private:
-    BoxedOptional<SystemMargins> m_systemMargins;
-    std::optional<Tenths> m_systemDistance;
-    std::optional<Tenths> m_topSystemDistance;
-    BoxedOptional<SystemDividers> m_systemDividers;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 SystemLayout parseSystemLayout(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseSystemLayoutContent(SystemLayout &out, Cursor &in, const ParseContext &context);
 
 void serializeSystemLayout(const SystemLayout &v, Emitter &out, const char *tag);
 

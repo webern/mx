@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,185 +14,179 @@
 namespace mx::core
 {
 
-// The optional attributes of Harmonic, numbered in schema order.
-enum class HarmonicAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HarmonicBit
 {
-    printObject,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        printObject,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        choice,
+        choice2,
+    };
 };
 
-bool attributeOpsHarmonic(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<HarmonicAttr>(bit))
-    {
-    case HarmonicAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case HarmonicAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarmonicAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarmonicAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarmonicAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarmonicAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case HarmonicAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case HarmonicAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case HarmonicAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case HarmonicAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case HarmonicAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kHarmonicFields = packFields({
+    packValue<YesNo>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packValue<HarmonicChoice>(),
+    packValue<HarmonicChoice2>(),
+});
+constinit const PackLayout kHarmonicLayout = packLayout(kHarmonicFields);
 
 OptRef<YesNo> Harmonic::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(HarmonicAttr::printObject);
+    return packOptional<YesNo>(handle(), kHarmonicLayout, HarmonicBit::printObject);
 }
 
 void Harmonic::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(HarmonicAttr::printObject, std::move(value));
+    packSetOptional(handle(), kHarmonicLayout, HarmonicBit::printObject, std::move(value));
 }
 
 OptRef<Tenths> Harmonic::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(HarmonicAttr::defaultX);
+    return packOptional<Tenths>(handle(), kHarmonicLayout, HarmonicBit::defaultX);
 }
 
 void Harmonic::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(HarmonicAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kHarmonicLayout, HarmonicBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Harmonic::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(HarmonicAttr::defaultY);
+    return packOptional<Tenths>(handle(), kHarmonicLayout, HarmonicBit::defaultY);
 }
 
 void Harmonic::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(HarmonicAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kHarmonicLayout, HarmonicBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Harmonic::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(HarmonicAttr::relativeX);
+    return packOptional<Tenths>(handle(), kHarmonicLayout, HarmonicBit::relativeX);
 }
 
 void Harmonic::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(HarmonicAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kHarmonicLayout, HarmonicBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Harmonic::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(HarmonicAttr::relativeY);
+    return packOptional<Tenths>(handle(), kHarmonicLayout, HarmonicBit::relativeY);
 }
 
 void Harmonic::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(HarmonicAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kHarmonicLayout, HarmonicBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Harmonic::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(HarmonicAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kHarmonicLayout, HarmonicBit::fontFamily);
 }
 
 void Harmonic::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(HarmonicAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kHarmonicLayout, HarmonicBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Harmonic::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(HarmonicAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kHarmonicLayout, HarmonicBit::fontStyle);
 }
 
 void Harmonic::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(HarmonicAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kHarmonicLayout, HarmonicBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Harmonic::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(HarmonicAttr::fontSize);
+    return packOptional<FontSize>(handle(), kHarmonicLayout, HarmonicBit::fontSize);
 }
 
 void Harmonic::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(HarmonicAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kHarmonicLayout, HarmonicBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Harmonic::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(HarmonicAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kHarmonicLayout, HarmonicBit::fontWeight);
 }
 
 void Harmonic::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(HarmonicAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kHarmonicLayout, HarmonicBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Harmonic::color() const noexcept
 {
-    return m_attributes.get<Color>(HarmonicAttr::color);
+    return packOptional<Color>(handle(), kHarmonicLayout, HarmonicBit::color);
 }
 
 void Harmonic::setColor(std::optional<Color> value)
 {
-    m_attributes.set(HarmonicAttr::color, std::move(value));
+    packSetOptional(handle(), kHarmonicLayout, HarmonicBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> Harmonic::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(HarmonicAttr::placement);
+    return packOptional<AboveBelow>(handle(), kHarmonicLayout, HarmonicBit::placement);
 }
 
 void Harmonic::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(HarmonicAttr::placement, std::move(value));
+    packSetOptional(handle(), kHarmonicLayout, HarmonicBit::placement, std::move(value));
 }
 
 OptRef<HarmonicChoice> Harmonic::choice() const noexcept
 {
-    return OptRef<HarmonicChoice>::of(m_choice);
+    return packOptional<HarmonicChoice>(handle(), kHarmonicLayout, HarmonicBit::choice);
 }
 
 void Harmonic::setChoice(std::optional<HarmonicChoice> value)
 {
-    m_choice = std::move(value);
+    packSetOptional(handle(), kHarmonicLayout, HarmonicBit::choice, std::move(value));
 }
 
 OptRef<HarmonicChoice2> Harmonic::choice2() const noexcept
 {
-    return OptRef<HarmonicChoice2>::of(m_choice2);
+    return packOptional<HarmonicChoice2>(handle(), kHarmonicLayout, HarmonicBit::choice2);
 }
 
 void Harmonic::setChoice2(std::optional<HarmonicChoice2> value)
 {
-    m_choice2 = std::move(value);
+    packSetOptional(handle(), kHarmonicLayout, HarmonicBit::choice2, std::move(value));
 }
 
 Harmonic parseHarmonic(Cursor &in, const ParseContext &context)
 {
-    Harmonic out;
+    PackStage stage{in.scratch(), kHarmonicLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -200,67 +195,61 @@ Harmonic parseHarmonic(Cursor &in, const ParseContext &context)
         }
         if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(HarmonicBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(HarmonicBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(HarmonicBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(HarmonicBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(HarmonicBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(HarmonicBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(HarmonicBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(HarmonicBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(HarmonicBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(HarmonicBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(HarmonicBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseHarmonicContent(out, in, context);
-    return out;
-}
-
-void parseHarmonicContent(Harmonic &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("natural") || in.is("artificial")))
     {
-        out.setChoice(parseHarmonicChoice(in, context));
+        stage.set<HarmonicChoice>(HarmonicBit::choice, parseHarmonicChoice(in, context));
     }
     if ((in.is("base-pitch") || in.is("touching-pitch") || in.is("sounding-pitch")))
     {
-        out.setChoice2(parseHarmonicChoice2(in, context));
+        stage.set<HarmonicChoice2>(HarmonicBit::choice2, parseHarmonicChoice2(in, context));
     }
     if (in.atElement())
     {
@@ -272,54 +261,57 @@ void parseHarmonicContent(Harmonic &out, Cursor &in, const ParseContext &context
         throwUnknownElement(in);
     }
     in.ascend();
+    Harmonic out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeHarmonic(const Harmonic &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
     serializeHarmonicContent(v, out);
     out.end();
@@ -327,13 +319,13 @@ void serializeHarmonic(const Harmonic &v, Emitter &out, const char *tag)
 
 void serializeHarmonicContent(const Harmonic &v, Emitter &out)
 {
-    if (v.choice())
+    if (const auto present = v.choice())
     {
-        serializeHarmonicChoice(*v.choice(), out);
+        serializeHarmonicChoice(*present, out);
     }
-    if (v.choice2())
+    if (const auto present = v.choice2())
     {
-        serializeHarmonicChoice2(*v.choice2(), out);
+        serializeHarmonicChoice2(*present, out);
     }
 }
 

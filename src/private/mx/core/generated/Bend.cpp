@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,234 +14,227 @@
 namespace mx::core
 {
 
-// The optional attributes of Bend, numbered in schema order.
-enum class BendAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BendBit
 {
-    shape,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    accelerate,
-    beats,
-    firstBeat,
-    lastBeat,
+    enum : unsigned
+    {
+        packTagBit,
+        shape,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        accelerate,
+        beats,
+        firstBeat,
+        lastBeat,
+        bendAlter,
+        choice,
+        withBar,
+    };
 };
 
-bool attributeOpsBend(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<BendAttr>(bit))
-    {
-    case BendAttr::shape:
-        return attributeSlotOp<BendShape>(op, to, from);
-    case BendAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BendAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BendAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BendAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BendAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case BendAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case BendAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case BendAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case BendAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case BendAttr::accelerate:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case BendAttr::beats:
-        return attributeSlotOp<TrillBeats>(op, to, from);
-    case BendAttr::firstBeat:
-        return attributeSlotOp<Percent>(op, to, from);
-    case BendAttr::lastBeat:
-        return attributeSlotOp<Percent>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kBendFields = packFields({
+    packValue<BendShape>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<YesNo>(),
+    packValue<TrillBeats>(),
+    packValue<Percent>(),
+    packValue<Percent>(),
+    packRequiredValue<Semitones>(),
+    packValue<BendChoice>(),
+    packValue<PlacementText>(),
+});
+constinit const PackLayout kBendLayout = packLayout(kBendFields);
 
 OptRef<BendShape> Bend::shape() const noexcept
 {
-    return m_attributes.get<BendShape>(BendAttr::shape);
+    return packOptional<BendShape>(handle(), kBendLayout, BendBit::shape);
 }
 
 void Bend::setShape(std::optional<BendShape> value)
 {
-    m_attributes.set(BendAttr::shape, std::move(value));
+    packSetOptional(handle(), kBendLayout, BendBit::shape, std::move(value));
 }
 
 OptRef<Tenths> Bend::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(BendAttr::defaultX);
+    return packOptional<Tenths>(handle(), kBendLayout, BendBit::defaultX);
 }
 
 void Bend::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(BendAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kBendLayout, BendBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Bend::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(BendAttr::defaultY);
+    return packOptional<Tenths>(handle(), kBendLayout, BendBit::defaultY);
 }
 
 void Bend::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(BendAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kBendLayout, BendBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Bend::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(BendAttr::relativeX);
+    return packOptional<Tenths>(handle(), kBendLayout, BendBit::relativeX);
 }
 
 void Bend::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(BendAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kBendLayout, BendBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Bend::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(BendAttr::relativeY);
+    return packOptional<Tenths>(handle(), kBendLayout, BendBit::relativeY);
 }
 
 void Bend::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(BendAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kBendLayout, BendBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Bend::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(BendAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kBendLayout, BendBit::fontFamily);
 }
 
 void Bend::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(BendAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kBendLayout, BendBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Bend::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(BendAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kBendLayout, BendBit::fontStyle);
 }
 
 void Bend::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(BendAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kBendLayout, BendBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Bend::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(BendAttr::fontSize);
+    return packOptional<FontSize>(handle(), kBendLayout, BendBit::fontSize);
 }
 
 void Bend::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(BendAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kBendLayout, BendBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Bend::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(BendAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kBendLayout, BendBit::fontWeight);
 }
 
 void Bend::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(BendAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kBendLayout, BendBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Bend::color() const noexcept
 {
-    return m_attributes.get<Color>(BendAttr::color);
+    return packOptional<Color>(handle(), kBendLayout, BendBit::color);
 }
 
 void Bend::setColor(std::optional<Color> value)
 {
-    m_attributes.set(BendAttr::color, std::move(value));
+    packSetOptional(handle(), kBendLayout, BendBit::color, std::move(value));
 }
 
 OptRef<YesNo> Bend::accelerate() const noexcept
 {
-    return m_attributes.get<YesNo>(BendAttr::accelerate);
+    return packOptional<YesNo>(handle(), kBendLayout, BendBit::accelerate);
 }
 
 void Bend::setAccelerate(std::optional<YesNo> value)
 {
-    m_attributes.set(BendAttr::accelerate, std::move(value));
+    packSetOptional(handle(), kBendLayout, BendBit::accelerate, std::move(value));
 }
 
 OptRef<TrillBeats> Bend::beats() const noexcept
 {
-    return m_attributes.get<TrillBeats>(BendAttr::beats);
+    return packOptional<TrillBeats>(handle(), kBendLayout, BendBit::beats);
 }
 
 void Bend::setBeats(std::optional<TrillBeats> value)
 {
-    m_attributes.set(BendAttr::beats, std::move(value));
+    packSetOptional(handle(), kBendLayout, BendBit::beats, std::move(value));
 }
 
 OptRef<Percent> Bend::firstBeat() const noexcept
 {
-    return m_attributes.get<Percent>(BendAttr::firstBeat);
+    return packOptional<Percent>(handle(), kBendLayout, BendBit::firstBeat);
 }
 
 void Bend::setFirstBeat(std::optional<Percent> value)
 {
-    m_attributes.set(BendAttr::firstBeat, std::move(value));
+    packSetOptional(handle(), kBendLayout, BendBit::firstBeat, std::move(value));
 }
 
 OptRef<Percent> Bend::lastBeat() const noexcept
 {
-    return m_attributes.get<Percent>(BendAttr::lastBeat);
+    return packOptional<Percent>(handle(), kBendLayout, BendBit::lastBeat);
 }
 
 void Bend::setLastBeat(std::optional<Percent> value)
 {
-    m_attributes.set(BendAttr::lastBeat, std::move(value));
+    packSetOptional(handle(), kBendLayout, BendBit::lastBeat, std::move(value));
 }
 
 const Semitones &Bend::bendAlter() const noexcept
 {
-    return m_bendAlter;
+    return packRequired<Semitones>(handle(), kBendLayout, BendBit::bendAlter);
 }
 
 void Bend::setBendAlter(Semitones value)
 {
-    m_bendAlter = std::move(value);
+    packSetRequired<Semitones>(handle(), kBendLayout, BendBit::bendAlter, std::move(value));
 }
 
 OptRef<BendChoice> Bend::choice() const noexcept
 {
-    return OptRef<BendChoice>::of(m_choice);
+    return packOptional<BendChoice>(handle(), kBendLayout, BendBit::choice);
 }
 
 void Bend::setChoice(std::optional<BendChoice> value)
 {
-    m_choice = std::move(value);
+    packSetOptional(handle(), kBendLayout, BendBit::choice, std::move(value));
 }
 
 OptRef<PlacementText> Bend::withBar() const noexcept
 {
-    return OptRef<PlacementText>::of(m_withBar);
+    return packOptional<PlacementText>(handle(), kBendLayout, BendBit::withBar);
 }
 
 void Bend::setWithBar(std::optional<PlacementText> value)
 {
-    m_withBar = std::move(value);
+    packSetOptional(handle(), kBendLayout, BendBit::withBar, std::move(value));
 }
 
 Bend parseBend(Cursor &in, const ParseContext &context)
 {
-    Bend out;
+    PackStage stage{in.scratch(), kBendLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -249,75 +243,69 @@ Bend parseBend(Cursor &in, const ParseContext &context)
         }
         if (a.name == "shape")
         {
-            out.setShape(parseValue<BendShape>(a.value, context, in, "shape"));
+            stage.set<BendShape>(BendBit::shape, parseValue<BendShape>(a.value, context, in, "shape"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(BendBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(BendBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(BendBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(BendBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(BendBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(BendBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(BendBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(BendBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(BendBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "accelerate")
         {
-            out.setAccelerate(parseValue<YesNo>(a.value, context, in, "accelerate"));
+            stage.set<YesNo>(BendBit::accelerate, parseValue<YesNo>(a.value, context, in, "accelerate"));
         }
         else if (a.name == "beats")
         {
-            out.setBeats(parseValue<TrillBeats>(a.value, context, in, "beats"));
+            stage.set<TrillBeats>(BendBit::beats, parseValue<TrillBeats>(a.value, context, in, "beats"));
         }
         else if (a.name == "first-beat")
         {
-            out.setFirstBeat(parseValue<Percent>(a.value, context, in, "first-beat"));
+            stage.set<Percent>(BendBit::firstBeat, parseValue<Percent>(a.value, context, in, "first-beat"));
         }
         else if (a.name == "last-beat")
         {
-            out.setLastBeat(parseValue<Percent>(a.value, context, in, "last-beat"));
+            stage.set<Percent>(BendBit::lastBeat, parseValue<Percent>(a.value, context, in, "last-beat"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseBendContent(out, in, context);
-    return out;
-}
-
-void parseBendContent(Bend &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("bend-alter"))
     {
-        out.setBendAlter(parseValue<Semitones>(in.text(), context, in, nullptr));
+        stage.setRequired<Semitones>(BendBit::bendAlter, parseValue<Semitones>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -326,11 +314,11 @@ void parseBendContent(Bend &out, Cursor &in, const ParseContext &context)
     }
     if ((in.is("pre-bend") || in.is("release")))
     {
-        out.setChoice(parseBendChoice(in, context));
+        stage.set<BendChoice>(BendBit::choice, parseBendChoice(in, context));
     }
     if (in.is("with-bar"))
     {
-        out.setWithBar(parsePlacementText(in, context));
+        stage.set<PlacementText>(BendBit::withBar, parsePlacementText(in, context));
         in.next();
     }
     if (in.atElement())
@@ -342,66 +330,69 @@ void parseBendContent(Bend &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Bend out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeBend(const Bend &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.shape())
+    if (const auto present = v.shape())
     {
-        setAttribute(out, "shape", v.shape()->toString());
+        setAttribute(out, "shape", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.accelerate())
+    if (const auto present = v.accelerate())
     {
-        setAttribute(out, "accelerate", v.accelerate()->toString());
+        setAttribute(out, "accelerate", present->toString());
     }
-    if (v.beats())
+    if (const auto present = v.beats())
     {
-        setAttribute(out, "beats", v.beats()->toString());
+        setAttribute(out, "beats", present->toString());
     }
-    if (v.firstBeat())
+    if (const auto present = v.firstBeat())
     {
-        setAttribute(out, "first-beat", v.firstBeat()->toString());
+        setAttribute(out, "first-beat", present->toString());
     }
-    if (v.lastBeat())
+    if (const auto present = v.lastBeat())
     {
-        setAttribute(out, "last-beat", v.lastBeat()->toString());
+        setAttribute(out, "last-beat", present->toString());
     }
     serializeBendContent(v, out);
     out.end();
@@ -410,13 +401,13 @@ void serializeBend(const Bend &v, Emitter &out, const char *tag)
 void serializeBendContent(const Bend &v, Emitter &out)
 {
     writeTextElement(out, "bend-alter", v.bendAlter().toString());
-    if (v.choice())
+    if (const auto present = v.choice())
     {
-        serializeBendChoice(*v.choice(), out);
+        serializeBendChoice(*present, out);
     }
-    if (v.withBar())
+    if (const auto present = v.withBar())
     {
-        serializePlacementText(*v.withBar(), out, "with-bar");
+        serializePlacementText(*present, out, "with-bar");
     }
 }
 

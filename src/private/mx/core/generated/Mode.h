@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/Relocatable.h"
 
 #include <string>
 #include <string_view>
@@ -49,7 +50,6 @@ class Mode final
 };
 
 /// The only member is a CompactString, so this can be moved as one can.
-template <> inline constexpr bool kAttributeRelocatable<Mode> = true;
-static_assert(kAttributeInPlace<Mode>);
+template <> inline constexpr bool kRelocatable<Mode> = true;
 
 } // namespace mx::core

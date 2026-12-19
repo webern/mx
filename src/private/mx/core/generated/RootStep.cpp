@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,162 +14,155 @@
 namespace mx::core
 {
 
-// The optional attributes of RootStep, numbered in schema order.
-enum class RootStepAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct RootStepBit
 {
-    text,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        text,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsRootStep(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<RootStepAttr>(bit))
-    {
-    case RootStepAttr::text:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case RootStepAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case RootStepAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case RootStepAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case RootStepAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case RootStepAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case RootStepAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case RootStepAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case RootStepAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case RootStepAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kRootStepFields = packFields({
+    packValue<CompactString>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packRequiredValue<Step>(),
+});
+constinit const PackLayout kRootStepLayout = packLayout(kRootStepFields);
 
 OptRef<CompactString> RootStep::text() const noexcept
 {
-    return m_attributes.get<CompactString>(RootStepAttr::text);
+    return packOptional<CompactString>(handle(), kRootStepLayout, RootStepBit::text);
 }
 
 void RootStep::setText(std::optional<CompactString> value)
 {
-    m_attributes.set(RootStepAttr::text, std::move(value));
+    packSetOptional(handle(), kRootStepLayout, RootStepBit::text, std::move(value));
 }
 
 OptRef<Tenths> RootStep::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(RootStepAttr::defaultX);
+    return packOptional<Tenths>(handle(), kRootStepLayout, RootStepBit::defaultX);
 }
 
 void RootStep::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(RootStepAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kRootStepLayout, RootStepBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> RootStep::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(RootStepAttr::defaultY);
+    return packOptional<Tenths>(handle(), kRootStepLayout, RootStepBit::defaultY);
 }
 
 void RootStep::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(RootStepAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kRootStepLayout, RootStepBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> RootStep::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(RootStepAttr::relativeX);
+    return packOptional<Tenths>(handle(), kRootStepLayout, RootStepBit::relativeX);
 }
 
 void RootStep::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(RootStepAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kRootStepLayout, RootStepBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> RootStep::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(RootStepAttr::relativeY);
+    return packOptional<Tenths>(handle(), kRootStepLayout, RootStepBit::relativeY);
 }
 
 void RootStep::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(RootStepAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kRootStepLayout, RootStepBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> RootStep::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(RootStepAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kRootStepLayout, RootStepBit::fontFamily);
 }
 
 void RootStep::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(RootStepAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kRootStepLayout, RootStepBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> RootStep::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(RootStepAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kRootStepLayout, RootStepBit::fontStyle);
 }
 
 void RootStep::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(RootStepAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kRootStepLayout, RootStepBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> RootStep::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(RootStepAttr::fontSize);
+    return packOptional<FontSize>(handle(), kRootStepLayout, RootStepBit::fontSize);
 }
 
 void RootStep::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(RootStepAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kRootStepLayout, RootStepBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> RootStep::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(RootStepAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kRootStepLayout, RootStepBit::fontWeight);
 }
 
 void RootStep::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(RootStepAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kRootStepLayout, RootStepBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> RootStep::color() const noexcept
 {
-    return m_attributes.get<Color>(RootStepAttr::color);
+    return packOptional<Color>(handle(), kRootStepLayout, RootStepBit::color);
 }
 
 void RootStep::setColor(std::optional<Color> value)
 {
-    m_attributes.set(RootStepAttr::color, std::move(value));
+    packSetOptional(handle(), kRootStepLayout, RootStepBit::color, std::move(value));
 }
 
 const Step &RootStep::value() const noexcept
 {
-    return m_value;
+    return packRequired<Step>(handle(), kRootStepLayout, RootStepBit::value);
 }
 
 void RootStep::setValue(Step value)
 {
-    m_value = std::move(value);
+    packSetRequired<Step>(handle(), kRootStepLayout, RootStepBit::value, std::move(value));
 }
 
 RootStep parseRootStep(Cursor &in, const ParseContext &context)
 {
-    RootStep out;
+    PackStage stage{in.scratch(), kRootStepLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -177,106 +171,103 @@ RootStep parseRootStep(Cursor &in, const ParseContext &context)
         }
         if (a.name == "text")
         {
-            out.setText(a.value);
+            stage.set<CompactString>(RootStepBit::text, a.value);
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(RootStepBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(RootStepBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(RootStepBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(RootStepBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(RootStepBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(RootStepBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(RootStepBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(RootStepBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(RootStepBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseRootStepContent(out, in, context);
-    return out;
-}
-
-void parseRootStepContent(RootStep &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<Step>(in.text(), context, in, nullptr));
+    stage.setRequired<Step>(RootStepBit::value, parseValue<Step>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    RootStep out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeRootStep(const RootStep &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.text())
+    if (const auto present = v.text())
     {
-        setAttribute(out, "text", *v.text());
+        setAttribute(out, "text", *present);
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeRootStepContent(v, out);
     out.end();

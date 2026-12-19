@@ -13,19 +13,23 @@
 namespace mx::core
 {
 
-HarmonicChoice::HarmonicChoice()
-{
-    *this = HarmonicChoice::natural(Empty{});
-}
+// In the order of HarmonicChoice::Kind.
+constexpr PackAlternative kHarmonicChoiceAlternatives[] = {
+    packAlternative<Empty>(),
+    packAlternative<Empty>(),
+};
+constinit const PackChoiceLayout kHarmonicChoiceLayout = packChoiceLayout(kHarmonicChoiceAlternatives, 0);
+
+HarmonicChoice::HarmonicChoice() = default;
 
 HarmonicChoice HarmonicChoice::natural(Empty value)
 {
-    return HarmonicChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return HarmonicChoice{Kind::natural, std::move(value)};
 }
 
 HarmonicChoice HarmonicChoice::artificial(Empty value)
 {
-    return HarmonicChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return HarmonicChoice{Kind::artificial, std::move(value)};
 }
 
 HarmonicChoice parseHarmonicChoice(Cursor &in, const ParseContext &context)

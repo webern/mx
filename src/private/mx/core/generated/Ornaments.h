@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/OrnamentsGroup.h"
 
@@ -20,32 +20,28 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kOrnamentsLayout;
+
 /// Ornaments can be any of several types, followed optionally by accidentals. The accidental-mark
 /// element's content is represented the same as an accidental element, but with a different name to
 /// reflect the different musical meaning.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Ornaments final
+class Ornaments final : public Packed<kOrnamentsLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const OrnamentsGroup> group() const noexcept;
     void addGroup(OrnamentsGroup value);
     void setGroup(std::vector<OrnamentsGroup> value);
-    bool operator==(const Ornaments &other) const = default;
-
-  private:
-    std::optional<Token> m_id;
-    std::vector<OrnamentsGroup> m_group;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Ornaments parseOrnaments(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseOrnamentsContent(Ornaments &out, Cursor &in, const ParseContext &context);
 
 void serializeOrnaments(const Ornaments &v, Emitter &out, const char *tag);
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,37 +14,56 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BeatUnitGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        beatUnit,
+        beatUnitDot,
+    };
+};
+
+constexpr auto kBeatUnitGroupFields = packFields({
+    packRequiredValue<NoteTypeValue>(),
+    packList<Empty>(),
+});
+constinit const PackLayout kBeatUnitGroupLayout = packLayout(kBeatUnitGroupFields);
+
 const NoteTypeValue &BeatUnitGroup::beatUnit() const noexcept
 {
-    return m_beatUnit;
+    return packRequired<NoteTypeValue>(handle(), kBeatUnitGroupLayout, BeatUnitGroupBit::beatUnit);
 }
 
 void BeatUnitGroup::setBeatUnit(NoteTypeValue value)
 {
-    m_beatUnit = std::move(value);
+    packSetRequired<NoteTypeValue>(handle(), kBeatUnitGroupLayout, BeatUnitGroupBit::beatUnit, std::move(value));
 }
 
 std::span<const Empty> BeatUnitGroup::beatUnitDot() const noexcept
 {
-    return m_beatUnitDot;
+    return packSpan<Empty>(handle(), kBeatUnitGroupLayout, BeatUnitGroupBit::beatUnitDot);
 }
 
 void BeatUnitGroup::addBeatUnitDot(Empty value)
 {
-    m_beatUnitDot.push_back(std::move(value));
+    packAdd<Empty>(handle(), kBeatUnitGroupLayout, BeatUnitGroupBit::beatUnitDot, std::move(value));
 }
 
 void BeatUnitGroup::setBeatUnitDot(std::vector<Empty> value)
 {
-    m_beatUnitDot = std::move(value);
+    packSetList(handle(), kBeatUnitGroupLayout, BeatUnitGroupBit::beatUnitDot, std::move(value));
 }
 
 BeatUnitGroup parseBeatUnitGroup(Cursor &in, const ParseContext &context)
 {
-    BeatUnitGroup out;
+    PackStage stage{in.scratch(), kBeatUnitGroupLayout};
     if (in.is("beat-unit"))
     {
-        out.setBeatUnit(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+        stage.setRequired<NoteTypeValue>(BeatUnitGroupBit::beatUnit,
+                                         parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -52,9 +72,11 @@ BeatUnitGroup parseBeatUnitGroup(Cursor &in, const ParseContext &context)
     }
     while (in.is("beat-unit-dot"))
     {
-        out.addBeatUnitDot(parseEmpty(in, context));
+        stage.add<Empty>(BeatUnitGroupBit::beatUnitDot, parseEmpty(in, context));
         in.next();
     }
+    BeatUnitGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

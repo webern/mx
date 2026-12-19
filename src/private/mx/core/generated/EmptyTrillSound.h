@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -18,7 +18,6 @@
 #include "mx/core/generated/TwoNoteTurn.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -29,14 +28,15 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class EmptyTrillSoundAttr : std::uint32_t;
-bool attributeOpsEmptyTrillSound(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kEmptyTrillSoundLayout;
 
 /// The empty-trill-sound type represents an empty element with print-style, placement, and
 /// trill-sound attributes.
-class EmptyTrillSound
+class EmptyTrillSound : public Packed<kEmptyTrillSoundLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
@@ -71,17 +71,14 @@ class EmptyTrillSound
     void setSecondBeat(std::optional<Percent> value);
     OptRef<Percent> lastBeat() const noexcept MX_LIFETIMEBOUND;
     void setLastBeat(std::optional<Percent> value);
-    bool operator==(const EmptyTrillSound &other) const = default;
-
-  private:
-    AttributeSet<EmptyTrillSoundAttr, &attributeOpsEmptyTrillSound> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 EmptyTrillSound parseEmptyTrillSound(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
+/// Parses what is inside the element, after its attributes. The parser of a class
+/// that derives from this one calls it.
 void parseEmptyTrillSoundContent(EmptyTrillSound &out, Cursor &in, const ParseContext &context);
 
 void serializeEmptyTrillSound(const EmptyTrillSound &v, Emitter &out, const char *tag);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,49 +14,71 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SupportsBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        element,
+        attribute,
+        value,
+    };
+};
+
+constexpr auto kSupportsFields = packFields({
+    packRequiredValue<YesNo>(),
+    packRequiredValue<NameToken>(),
+    packValue<NameToken>(),
+    packValue<CompactString>(),
+});
+constinit const PackLayout kSupportsLayout = packLayout(kSupportsFields);
+
 const YesNo &Supports::type() const noexcept
 {
-    return m_type;
+    return packRequired<YesNo>(handle(), kSupportsLayout, SupportsBit::type);
 }
 
 void Supports::setType(YesNo value)
 {
-    m_type = std::move(value);
+    packSetRequired<YesNo>(handle(), kSupportsLayout, SupportsBit::type, std::move(value));
 }
 
 const NameToken &Supports::element() const noexcept
 {
-    return m_element;
+    return packRequired<NameToken>(handle(), kSupportsLayout, SupportsBit::element);
 }
 
 void Supports::setElement(NameToken value)
 {
-    m_element = std::move(value);
+    packSetRequired<NameToken>(handle(), kSupportsLayout, SupportsBit::element, std::move(value));
 }
 
 OptRef<NameToken> Supports::attribute() const noexcept
 {
-    return OptRef<NameToken>::of(m_attribute);
+    return packOptional<NameToken>(handle(), kSupportsLayout, SupportsBit::attribute);
 }
 
 void Supports::setAttribute(std::optional<NameToken> value)
 {
-    m_attribute = std::move(value);
+    packSetOptional(handle(), kSupportsLayout, SupportsBit::attribute, std::move(value));
 }
 
 OptRef<CompactString> Supports::value() const noexcept
 {
-    return OptRef<CompactString>::of(m_value);
+    return packOptional<CompactString>(handle(), kSupportsLayout, SupportsBit::value);
 }
 
 void Supports::setValue(std::optional<CompactString> value)
 {
-    m_value = std::move(value);
+    packSetOptional(handle(), kSupportsLayout, SupportsBit::value, std::move(value));
 }
 
 Supports parseSupports(Cursor &in, const ParseContext &context)
 {
-    Supports out;
+    PackStage stage{in.scratch(), kSupportsLayout};
     bool seen_type = false;
     bool seen_element = false;
     for (const mx::xml::AttributeView &a : in.attributes())
@@ -67,20 +90,20 @@ Supports parseSupports(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<YesNo>(a.value, context, in, "type"));
+            stage.setRequired<YesNo>(SupportsBit::type, parseValue<YesNo>(a.value, context, in, "type"));
         }
         else if (a.name == "element")
         {
             seen_element = true;
-            out.setElement(parseValue<NameToken>(a.value, context, in, "element"));
+            stage.setRequired<NameToken>(SupportsBit::element, parseValue<NameToken>(a.value, context, in, "element"));
         }
         else if (a.name == "attribute")
         {
-            out.setAttribute(parseValue<NameToken>(a.value, context, in, "attribute"));
+            stage.set<NameToken>(SupportsBit::attribute, parseValue<NameToken>(a.value, context, in, "attribute"));
         }
         else if (a.name == "value")
         {
-            out.setValue(a.value);
+            stage.set<CompactString>(SupportsBit::value, a.value);
         }
         else
         {
@@ -95,20 +118,15 @@ Supports parseSupports(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "element");
     }
-    parseSupportsContent(out, in, context);
-    return out;
-}
-
-void parseSupportsContent(Supports &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Supports out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeSupports(const Supports &v, Emitter &out, const char *tag)
@@ -116,13 +134,13 @@ void serializeSupports(const Supports &v, Emitter &out, const char *tag)
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
     setAttribute(out, "element", v.element().toString());
-    if (v.attribute())
+    if (const auto present = v.attribute())
     {
-        setAttribute(out, "attribute", v.attribute()->toString());
+        setAttribute(out, "attribute", present->toString());
     }
-    if (v.value())
+    if (const auto present = v.value())
     {
-        setAttribute(out, "value", *v.value());
+        setAttribute(out, "value", *present);
     }
     serializeSupportsContent(v, out);
     out.end();

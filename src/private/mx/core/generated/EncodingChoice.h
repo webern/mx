@@ -3,14 +3,16 @@
 #pragma once
 
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/Supports.h"
 #include "mx/core/generated/TypedText.h"
 #include "mx/core/generated/YyyyMmDd.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -20,11 +22,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kEncodingChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class EncodingChoice final
+class EncodingChoice final : public PackedChoice<kEncodingChoiceLayout>
 {
   public:
     enum class Kind
@@ -47,85 +51,77 @@ class EncodingChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isEncodingDate() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::encodingDate;
     }
 
-    /// Precondition: isEncodingDate().
+    /// The default value of its type when the choice has another alternative.
     const YyyyMmDd &asEncodingDate() const noexcept
     {
-        assert(isEncodingDate());
-        return *std::get_if<0>(&m_value);
+        return packGet<YyyyMmDd>(0);
     }
 
     bool isEncoder() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::encoder;
     }
 
-    /// Precondition: isEncoder().
+    /// The default value of its type when the choice has another alternative.
     const TypedText &asEncoder() const noexcept
     {
-        assert(isEncoder());
-        return *std::get_if<1>(&m_value);
+        return packGet<TypedText>(1);
     }
 
     bool isSoftware() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::software;
     }
 
-    /// Precondition: isSoftware().
+    /// The default value of its type when the choice has another alternative.
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view asSoftware() const noexcept MX_LIFETIMEBOUND
     {
-        assert(isSoftware());
-        return *std::get_if<2>(&m_value);
+        return packGet<CompactString>(2);
     }
 
     bool isEncodingDescription() const noexcept
     {
-        return m_value.index() == 3;
+        return kind() == Kind::encodingDescription;
     }
 
-    /// Precondition: isEncodingDescription().
+    /// The default value of its type when the choice has another alternative.
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view asEncodingDescription() const noexcept MX_LIFETIMEBOUND
     {
-        assert(isEncodingDescription());
-        return *std::get_if<3>(&m_value);
+        return packGet<CompactString>(3);
     }
 
     bool isSupports() const noexcept
     {
-        return m_value.index() == 4;
+        return kind() == Kind::supports;
     }
 
-    /// Precondition: isSupports().
+    /// The default value of its type when the choice has another alternative.
     const Supports &asSupports() const noexcept
     {
-        assert(isSupports());
-        return *std::get_if<4>(&m_value);
+        return packGet<Supports>(4);
     }
-
-    bool operator==(const EncodingChoice &other) const = default;
 
   private:
-    using Storage = std::variant<YyyyMmDd, TypedText, CompactString, CompactString, Supports>;
-
-    explicit EncodingChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    EncodingChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 EncodingChoice parseEncodingChoice(Cursor &in, const ParseContext &context);
 
 void serializeEncodingChoice(const EncodingChoice &v, Emitter &out);

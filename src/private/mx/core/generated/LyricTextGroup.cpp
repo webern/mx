@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,62 +14,85 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LyricTextGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        syllabic,
+        text,
+        extend,
+        lyricSyllableGroup,
+    };
+};
+
+constexpr auto kLyricTextGroupFields = packFields({
+    packValue<Syllabic>(),
+    packRequiredValue<TextElementData>(),
+    packValue<Extend>(),
+    packList<LyricSyllableGroup>(),
+});
+constinit const PackLayout kLyricTextGroupLayout = packLayout(kLyricTextGroupFields);
+
 OptRef<Syllabic> LyricTextGroup::syllabic() const noexcept
 {
-    return OptRef<Syllabic>::of(m_syllabic);
+    return packOptional<Syllabic>(handle(), kLyricTextGroupLayout, LyricTextGroupBit::syllabic);
 }
 
 void LyricTextGroup::setSyllabic(std::optional<Syllabic> value)
 {
-    m_syllabic = std::move(value);
+    packSetOptional(handle(), kLyricTextGroupLayout, LyricTextGroupBit::syllabic, std::move(value));
 }
 
 const TextElementData &LyricTextGroup::text() const noexcept
 {
-    return m_text;
+    return packRequired<TextElementData>(handle(), kLyricTextGroupLayout, LyricTextGroupBit::text);
 }
 
 void LyricTextGroup::setText(TextElementData value)
 {
-    m_text = std::move(value);
+    packSetRequired<TextElementData>(handle(), kLyricTextGroupLayout, LyricTextGroupBit::text, std::move(value));
 }
 
 std::span<const LyricSyllableGroup> LyricTextGroup::lyricSyllableGroup() const noexcept
 {
-    return m_lyricSyllableGroup;
+    return packSpan<LyricSyllableGroup>(handle(), kLyricTextGroupLayout, LyricTextGroupBit::lyricSyllableGroup);
 }
 
 void LyricTextGroup::addLyricSyllableGroup(LyricSyllableGroup value)
 {
-    m_lyricSyllableGroup.push_back(std::move(value));
+    packAdd<LyricSyllableGroup>(handle(), kLyricTextGroupLayout, LyricTextGroupBit::lyricSyllableGroup,
+                                std::move(value));
 }
 
 void LyricTextGroup::setLyricSyllableGroup(std::vector<LyricSyllableGroup> value)
 {
-    m_lyricSyllableGroup = std::move(value);
+    packSetList(handle(), kLyricTextGroupLayout, LyricTextGroupBit::lyricSyllableGroup, std::move(value));
 }
 
 OptRef<Extend> LyricTextGroup::extend() const noexcept
 {
-    return OptRef<Extend>::of(m_extend);
+    return packOptional<Extend>(handle(), kLyricTextGroupLayout, LyricTextGroupBit::extend);
 }
 
 void LyricTextGroup::setExtend(std::optional<Extend> value)
 {
-    m_extend = std::move(value);
+    packSetOptional(handle(), kLyricTextGroupLayout, LyricTextGroupBit::extend, std::move(value));
 }
 
 LyricTextGroup parseLyricTextGroup(Cursor &in, const ParseContext &context)
 {
-    LyricTextGroup out;
+    PackStage stage{in.scratch(), kLyricTextGroupLayout};
     if (in.is("syllabic"))
     {
-        out.setSyllabic(parseValue<Syllabic>(in.text(), context, in, nullptr));
+        stage.set<Syllabic>(LyricTextGroupBit::syllabic, parseValue<Syllabic>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("text"))
     {
-        out.setText(parseTextElementData(in, context));
+        stage.setRequired<TextElementData>(LyricTextGroupBit::text, parseTextElementData(in, context));
         in.next();
     }
     else
@@ -77,30 +101,32 @@ LyricTextGroup parseLyricTextGroup(Cursor &in, const ParseContext &context)
     }
     while ((in.is("elision") || in.is("text")))
     {
-        out.addLyricSyllableGroup(parseLyricSyllableGroup(in, context));
+        stage.add<LyricSyllableGroup>(LyricTextGroupBit::lyricSyllableGroup, parseLyricSyllableGroup(in, context));
     }
     if (in.is("extend"))
     {
-        out.setExtend(parseExtend(in, context));
+        stage.set<Extend>(LyricTextGroupBit::extend, parseExtend(in, context));
         in.next();
     }
+    LyricTextGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
 void serializeLyricTextGroup(const LyricTextGroup &v, Emitter &out)
 {
-    if (v.syllabic())
+    if (const auto present = v.syllabic())
     {
-        writeTextElement(out, "syllabic", v.syllabic()->toString());
+        writeTextElement(out, "syllabic", present->toString());
     }
     serializeTextElementData(v.text(), out, "text");
     for (const auto &item : v.lyricSyllableGroup())
     {
         serializeLyricSyllableGroup(item, out);
     }
-    if (v.extend())
+    if (const auto present = v.extend())
     {
-        serializeExtend(*v.extend(), out, "extend");
+        serializeExtend(*present, out, "extend");
     }
 }
 

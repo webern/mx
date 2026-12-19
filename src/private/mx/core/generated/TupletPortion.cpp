@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,44 +14,64 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TupletPortionBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        tupletNumber,
+        tupletType,
+        tupletDot,
+    };
+};
+
+constexpr auto kTupletPortionFields = packFields({
+    packValue<TupletNumber>(),
+    packValue<TupletType>(),
+    packList<TupletDot>(),
+});
+constinit const PackLayout kTupletPortionLayout = packLayout(kTupletPortionFields);
+
 OptRef<TupletNumber> TupletPortion::tupletNumber() const noexcept
 {
-    return OptRef<TupletNumber>::of(m_tupletNumber);
+    return packOptional<TupletNumber>(handle(), kTupletPortionLayout, TupletPortionBit::tupletNumber);
 }
 
 void TupletPortion::setTupletNumber(std::optional<TupletNumber> value)
 {
-    m_tupletNumber = std::move(value);
+    packSetOptional(handle(), kTupletPortionLayout, TupletPortionBit::tupletNumber, std::move(value));
 }
 
 OptRef<TupletType> TupletPortion::tupletType() const noexcept
 {
-    return OptRef<TupletType>::of(m_tupletType);
+    return packOptional<TupletType>(handle(), kTupletPortionLayout, TupletPortionBit::tupletType);
 }
 
 void TupletPortion::setTupletType(std::optional<TupletType> value)
 {
-    m_tupletType = std::move(value);
+    packSetOptional(handle(), kTupletPortionLayout, TupletPortionBit::tupletType, std::move(value));
 }
 
 std::span<const TupletDot> TupletPortion::tupletDot() const noexcept
 {
-    return m_tupletDot;
+    return packSpan<TupletDot>(handle(), kTupletPortionLayout, TupletPortionBit::tupletDot);
 }
 
 void TupletPortion::addTupletDot(TupletDot value)
 {
-    m_tupletDot.push_back(std::move(value));
+    packAdd<TupletDot>(handle(), kTupletPortionLayout, TupletPortionBit::tupletDot, std::move(value));
 }
 
 void TupletPortion::setTupletDot(std::vector<TupletDot> value)
 {
-    m_tupletDot = std::move(value);
+    packSetList(handle(), kTupletPortionLayout, TupletPortionBit::tupletDot, std::move(value));
 }
 
 TupletPortion parseTupletPortion(Cursor &in, const ParseContext &context)
 {
-    TupletPortion out;
+    PackStage stage{in.scratch(), kTupletPortionLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -59,26 +80,20 @@ TupletPortion parseTupletPortion(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseTupletPortionContent(out, in, context);
-    return out;
-}
-
-void parseTupletPortionContent(TupletPortion &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("tuplet-number"))
     {
-        out.setTupletNumber(parseTupletNumber(in, context));
+        stage.set<TupletNumber>(TupletPortionBit::tupletNumber, parseTupletNumber(in, context));
         in.next();
     }
     if (in.is("tuplet-type"))
     {
-        out.setTupletType(parseTupletType(in, context));
+        stage.set<TupletType>(TupletPortionBit::tupletType, parseTupletType(in, context));
         in.next();
     }
     while (in.is("tuplet-dot"))
     {
-        out.addTupletDot(parseTupletDot(in, context));
+        stage.add<TupletDot>(TupletPortionBit::tupletDot, parseTupletDot(in, context));
         in.next();
     }
     if (in.atElement())
@@ -90,6 +105,9 @@ void parseTupletPortionContent(TupletPortion &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    TupletPortion out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeTupletPortion(const TupletPortion &v, Emitter &out, const char *tag)
@@ -101,13 +119,13 @@ void serializeTupletPortion(const TupletPortion &v, Emitter &out, const char *ta
 
 void serializeTupletPortionContent(const TupletPortion &v, Emitter &out)
 {
-    if (v.tupletNumber())
+    if (const auto present = v.tupletNumber())
     {
-        serializeTupletNumber(*v.tupletNumber(), out, "tuplet-number");
+        serializeTupletNumber(*present, out, "tuplet-number");
     }
-    if (v.tupletType())
+    if (const auto present = v.tupletType())
     {
-        serializeTupletType(*v.tupletType(), out, "tuplet-type");
+        serializeTupletType(*present, out, "tuplet-type");
     }
     for (const auto &item : v.tupletDot())
     {

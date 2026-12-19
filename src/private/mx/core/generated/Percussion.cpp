@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,201 +14,191 @@
 namespace mx::core
 {
 
-// The optional attributes of Percussion, numbered in schema order.
-enum class PercussionAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PercussionBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    enclosure,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        enclosure,
+        id,
+        choice,
+    };
 };
 
-bool attributeOpsPercussion(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<PercussionAttr>(bit))
-    {
-    case PercussionAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PercussionAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PercussionAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PercussionAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PercussionAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case PercussionAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case PercussionAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case PercussionAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case PercussionAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case PercussionAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case PercussionAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case PercussionAttr::enclosure:
-        return attributeSlotOp<EnclosureShape>(op, to, from);
-    case PercussionAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kPercussionFields = packFields({
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packValue<Valign>(),
+    packValue<EnclosureShape>(),
+    packValue<Token>(),
+    packRequiredValue<PercussionChoice>(),
+});
+constinit const PackLayout kPercussionLayout = packLayout(kPercussionFields);
 
 OptRef<Tenths> Percussion::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(PercussionAttr::defaultX);
+    return packOptional<Tenths>(handle(), kPercussionLayout, PercussionBit::defaultX);
 }
 
 void Percussion::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(PercussionAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kPercussionLayout, PercussionBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Percussion::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(PercussionAttr::defaultY);
+    return packOptional<Tenths>(handle(), kPercussionLayout, PercussionBit::defaultY);
 }
 
 void Percussion::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(PercussionAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kPercussionLayout, PercussionBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Percussion::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(PercussionAttr::relativeX);
+    return packOptional<Tenths>(handle(), kPercussionLayout, PercussionBit::relativeX);
 }
 
 void Percussion::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(PercussionAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kPercussionLayout, PercussionBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Percussion::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(PercussionAttr::relativeY);
+    return packOptional<Tenths>(handle(), kPercussionLayout, PercussionBit::relativeY);
 }
 
 void Percussion::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(PercussionAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kPercussionLayout, PercussionBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Percussion::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(PercussionAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kPercussionLayout, PercussionBit::fontFamily);
 }
 
 void Percussion::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(PercussionAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kPercussionLayout, PercussionBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Percussion::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(PercussionAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kPercussionLayout, PercussionBit::fontStyle);
 }
 
 void Percussion::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(PercussionAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kPercussionLayout, PercussionBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Percussion::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(PercussionAttr::fontSize);
+    return packOptional<FontSize>(handle(), kPercussionLayout, PercussionBit::fontSize);
 }
 
 void Percussion::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(PercussionAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kPercussionLayout, PercussionBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Percussion::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(PercussionAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kPercussionLayout, PercussionBit::fontWeight);
 }
 
 void Percussion::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(PercussionAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kPercussionLayout, PercussionBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Percussion::color() const noexcept
 {
-    return m_attributes.get<Color>(PercussionAttr::color);
+    return packOptional<Color>(handle(), kPercussionLayout, PercussionBit::color);
 }
 
 void Percussion::setColor(std::optional<Color> value)
 {
-    m_attributes.set(PercussionAttr::color, std::move(value));
+    packSetOptional(handle(), kPercussionLayout, PercussionBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> Percussion::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(PercussionAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kPercussionLayout, PercussionBit::halign);
 }
 
 void Percussion::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(PercussionAttr::halign, std::move(value));
+    packSetOptional(handle(), kPercussionLayout, PercussionBit::halign, std::move(value));
 }
 
 OptRef<Valign> Percussion::valign() const noexcept
 {
-    return m_attributes.get<Valign>(PercussionAttr::valign);
+    return packOptional<Valign>(handle(), kPercussionLayout, PercussionBit::valign);
 }
 
 void Percussion::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(PercussionAttr::valign, std::move(value));
+    packSetOptional(handle(), kPercussionLayout, PercussionBit::valign, std::move(value));
 }
 
 OptRef<EnclosureShape> Percussion::enclosure() const noexcept
 {
-    return m_attributes.get<EnclosureShape>(PercussionAttr::enclosure);
+    return packOptional<EnclosureShape>(handle(), kPercussionLayout, PercussionBit::enclosure);
 }
 
 void Percussion::setEnclosure(std::optional<EnclosureShape> value)
 {
-    m_attributes.set(PercussionAttr::enclosure, std::move(value));
+    packSetOptional(handle(), kPercussionLayout, PercussionBit::enclosure, std::move(value));
 }
 
 OptRef<Token> Percussion::id() const noexcept
 {
-    return m_attributes.get<Token>(PercussionAttr::id);
+    return packOptional<Token>(handle(), kPercussionLayout, PercussionBit::id);
 }
 
 void Percussion::setID(std::optional<Token> value)
 {
-    m_attributes.set(PercussionAttr::id, std::move(value));
+    packSetOptional(handle(), kPercussionLayout, PercussionBit::id, std::move(value));
 }
 
 const PercussionChoice &Percussion::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<PercussionChoice>(handle(), kPercussionLayout, PercussionBit::choice);
 }
 
 void Percussion::setChoice(PercussionChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<PercussionChoice>(handle(), kPercussionLayout, PercussionBit::choice, std::move(value));
 }
 
 Percussion parsePercussion(Cursor &in, const ParseContext &context)
 {
-    Percussion out;
+    PackStage stage{in.scratch(), kPercussionLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -216,73 +207,71 @@ Percussion parsePercussion(Cursor &in, const ParseContext &context)
         }
         if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(PercussionBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(PercussionBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(PercussionBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(PercussionBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(PercussionBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(PercussionBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(PercussionBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(PercussionBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(PercussionBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(PercussionBit::halign,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(PercussionBit::valign, parseValue<Valign>(a.value, context, in, "valign"));
         }
         else if (a.name == "enclosure")
         {
-            out.setEnclosure(parseValue<EnclosureShape>(a.value, context, in, "enclosure"));
+            stage.set<EnclosureShape>(PercussionBit::enclosure,
+                                      parseValue<EnclosureShape>(a.value, context, in, "enclosure"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(PercussionBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parsePercussionContent(out, in, context);
-    return out;
-}
-
-void parsePercussionContent(Percussion &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("glass") || in.is("metal") || in.is("wood") || in.is("pitched") || in.is("membrane") ||
          in.is("effect") || in.is("timpani") || in.is("beater") || in.is("stick") || in.is("stick-location") ||
          in.is("other-percussion")))
     {
-        out.setChoice(parsePercussionChoice(in, context));
+        stage.setRequired<PercussionChoice>(PercussionBit::choice, parsePercussionChoice(in, context));
     }
     else
     {
@@ -299,62 +288,65 @@ void parsePercussionContent(Percussion &out, Cursor &in, const ParseContext &con
         throwUnknownElement(in);
     }
     in.ascend();
+    Percussion out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePercussion(const Percussion &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.halign())
+    if (const auto present = v.halign())
     {
-        setAttribute(out, "halign", v.halign()->toString());
+        setAttribute(out, "halign", present->toString());
     }
-    if (v.valign())
+    if (const auto present = v.valign())
     {
-        setAttribute(out, "valign", v.valign()->toString());
+        setAttribute(out, "valign", present->toString());
     }
-    if (v.enclosure())
+    if (const auto present = v.enclosure())
     {
-        setAttribute(out, "enclosure", v.enclosure()->toString());
+        setAttribute(out, "enclosure", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializePercussionContent(v, out);
     out.end();

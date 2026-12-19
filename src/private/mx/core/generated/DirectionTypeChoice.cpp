@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,169 +14,199 @@
 namespace mx::core
 {
 
-DirectionTypeChoice::DirectionTypeChoice()
-{
-    *this = DirectionTypeChoice::rehearsal(OneOrMore<FormattedTextID>{});
-}
+// In the order of DirectionTypeChoice::Kind.
+constexpr PackAlternative kDirectionTypeChoiceAlternatives[] = {
+    packAlternative<OneOrMore<FormattedTextID>>(),
+    packAlternative<OneOrMore<Segno>>(),
+    packAlternative<OneOrMore<Coda>>(),
+    packAlternative<OneOrMore<DirectionTypeChoiceChoice>>(),
+    packAlternative<Wedge>(),
+    packAlternative<OneOrMore<Dynamics>>(),
+    packAlternative<Dashes>(),
+    packAlternative<Bracket>(),
+    packAlternative<Pedal>(),
+    packAlternative<Metronome>(),
+    packAlternative<OctaveShift>(),
+    packAlternative<HarpPedals>(),
+    packAlternative<EmptyPrintStyleAlignID>(),
+    packAlternative<EmptyPrintStyleAlignID>(),
+    packAlternative<EmptyPrintStyleAlignID>(),
+    packAlternative<StringMute>(),
+    packAlternative<Scordatura>(),
+    packAlternative<Image>(),
+    packAlternative<PrincipalVoice>(),
+    packAlternative<OneOrMore<Percussion>>(),
+    packAlternative<AccordionRegistration>(),
+    packAlternative<StaffDivide>(),
+    packAlternative<OtherDirection>(),
+};
+constinit const PackChoiceLayout kDirectionTypeChoiceLayout = packChoiceLayout(kDirectionTypeChoiceAlternatives, 0);
+
+DirectionTypeChoice::DirectionTypeChoice() = default;
 
 DirectionTypeChoice DirectionTypeChoice::rehearsal(OneOrMore<FormattedTextID> value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return DirectionTypeChoice{Kind::rehearsal, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::segno(OneOrMore<Segno> value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return DirectionTypeChoice{Kind::segno, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::coda(OneOrMore<Coda> value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return DirectionTypeChoice{Kind::coda, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::choice(OneOrMore<DirectionTypeChoiceChoice> value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<3>, std::move(value)}};
+    return DirectionTypeChoice{Kind::choice, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::wedge(Wedge value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<4>, std::move(value)}};
+    return DirectionTypeChoice{Kind::wedge, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::dynamics(OneOrMore<Dynamics> value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<5>, std::move(value)}};
+    return DirectionTypeChoice{Kind::dynamics, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::dashes(Dashes value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<6>, std::move(value)}};
+    return DirectionTypeChoice{Kind::dashes, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::bracket(Bracket value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<7>, std::move(value)}};
+    return DirectionTypeChoice{Kind::bracket, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::pedal(Pedal value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<8>, std::move(value)}};
+    return DirectionTypeChoice{Kind::pedal, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::metronome(Metronome value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<9>, std::move(value)}};
+    return DirectionTypeChoice{Kind::metronome, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::octaveShift(OctaveShift value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<10>, std::move(value)}};
+    return DirectionTypeChoice{Kind::octaveShift, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::harpPedals(HarpPedals value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<11>, std::move(value)}};
+    return DirectionTypeChoice{Kind::harpPedals, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::damp(EmptyPrintStyleAlignID value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<12>, std::move(value)}};
+    return DirectionTypeChoice{Kind::damp, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::dampAll(EmptyPrintStyleAlignID value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<13>, std::move(value)}};
+    return DirectionTypeChoice{Kind::dampAll, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::eyeglasses(EmptyPrintStyleAlignID value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<14>, std::move(value)}};
+    return DirectionTypeChoice{Kind::eyeglasses, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::stringMute(StringMute value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<15>, std::move(value)}};
+    return DirectionTypeChoice{Kind::stringMute, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::scordatura(Scordatura value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<16>, std::move(value)}};
+    return DirectionTypeChoice{Kind::scordatura, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::image(Image value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<17>, std::move(value)}};
+    return DirectionTypeChoice{Kind::image, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::principalVoice(PrincipalVoice value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<18>, std::move(value)}};
+    return DirectionTypeChoice{Kind::principalVoice, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::percussion(OneOrMore<Percussion> value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<19>, std::move(value)}};
+    return DirectionTypeChoice{Kind::percussion, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::accordionRegistration(AccordionRegistration value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<20>, std::move(value)}};
+    return DirectionTypeChoice{Kind::accordionRegistration, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::staffDivide(StaffDivide value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<21>, std::move(value)}};
+    return DirectionTypeChoice{Kind::staffDivide, std::move(value)};
 }
 
 DirectionTypeChoice DirectionTypeChoice::otherDirection(OtherDirection value)
 {
-    return DirectionTypeChoice{Storage{std::in_place_index<22>, std::move(value)}};
+    return DirectionTypeChoice{Kind::otherDirection, std::move(value)};
 }
 
 DirectionTypeChoice parseDirectionTypeChoice(Cursor &in, const ParseContext &context)
 {
     if ((in.is("rehearsal")))
     {
-        OneOrMore<FormattedTextID> items{parseFormattedTextID(in, context)};
-        in.next();
-        while ((in.is("rehearsal")))
+        PackStage items{in.scratch(), kPackRequiredListBoxLayout<FormattedTextID>};
+        do
         {
-            items.add(parseFormattedTextID(in, context));
+            items.add<FormattedTextID>(kPackBoxBit, parseFormattedTextID(in, context));
             in.next();
-        }
-        return DirectionTypeChoice::rehearsal(std::move(items));
+        } while ((in.is("rehearsal")));
+        PackRequiredListBox<FormattedTextID> list;
+        PackParsing::build(list, items);
+        return DirectionTypeChoice{DirectionTypeChoice::Kind::rehearsal, std::move(list)};
     }
     if ((in.is("segno")))
     {
-        OneOrMore<Segno> items{parseSegno(in, context)};
-        in.next();
-        while ((in.is("segno")))
+        PackStage items{in.scratch(), kPackRequiredListBoxLayout<Segno>};
+        do
         {
-            items.add(parseSegno(in, context));
+            items.add<Segno>(kPackBoxBit, parseSegno(in, context));
             in.next();
-        }
-        return DirectionTypeChoice::segno(std::move(items));
+        } while ((in.is("segno")));
+        PackRequiredListBox<Segno> list;
+        PackParsing::build(list, items);
+        return DirectionTypeChoice{DirectionTypeChoice::Kind::segno, std::move(list)};
     }
     if ((in.is("coda")))
     {
-        OneOrMore<Coda> items{parseCoda(in, context)};
-        in.next();
-        while ((in.is("coda")))
+        PackStage items{in.scratch(), kPackRequiredListBoxLayout<Coda>};
+        do
         {
-            items.add(parseCoda(in, context));
+            items.add<Coda>(kPackBoxBit, parseCoda(in, context));
             in.next();
-        }
-        return DirectionTypeChoice::coda(std::move(items));
+        } while ((in.is("coda")));
+        PackRequiredListBox<Coda> list;
+        PackParsing::build(list, items);
+        return DirectionTypeChoice{DirectionTypeChoice::Kind::coda, std::move(list)};
     }
     if ((in.is("words") || in.is("symbol")))
     {
-        OneOrMore<DirectionTypeChoiceChoice> items{parseDirectionTypeChoiceChoice(in, context)};
-        while ((in.is("words") || in.is("symbol")))
+        PackStage items{in.scratch(), kPackRequiredListBoxLayout<DirectionTypeChoiceChoice>};
+        do
         {
-            items.add(parseDirectionTypeChoiceChoice(in, context));
-        }
-        return DirectionTypeChoice::choice(std::move(items));
+            items.add<DirectionTypeChoiceChoice>(kPackBoxBit, parseDirectionTypeChoiceChoice(in, context));
+        } while ((in.is("words") || in.is("symbol")));
+        PackRequiredListBox<DirectionTypeChoiceChoice> list;
+        PackParsing::build(list, items);
+        return DirectionTypeChoice{DirectionTypeChoice::Kind::choice, std::move(list)};
     }
     if ((in.is("wedge")))
     {
@@ -185,14 +216,15 @@ DirectionTypeChoice parseDirectionTypeChoice(Cursor &in, const ParseContext &con
     }
     if ((in.is("dynamics")))
     {
-        OneOrMore<Dynamics> items{parseDynamics(in, context)};
-        in.next();
-        while ((in.is("dynamics")))
+        PackStage items{in.scratch(), kPackRequiredListBoxLayout<Dynamics>};
+        do
         {
-            items.add(parseDynamics(in, context));
+            items.add<Dynamics>(kPackBoxBit, parseDynamics(in, context));
             in.next();
-        }
-        return DirectionTypeChoice::dynamics(std::move(items));
+        } while ((in.is("dynamics")));
+        PackRequiredListBox<Dynamics> list;
+        PackParsing::build(list, items);
+        return DirectionTypeChoice{DirectionTypeChoice::Kind::dynamics, std::move(list)};
     }
     if ((in.is("dashes")))
     {
@@ -274,14 +306,15 @@ DirectionTypeChoice parseDirectionTypeChoice(Cursor &in, const ParseContext &con
     }
     if ((in.is("percussion")))
     {
-        OneOrMore<Percussion> items{parsePercussion(in, context)};
-        in.next();
-        while ((in.is("percussion")))
+        PackStage items{in.scratch(), kPackRequiredListBoxLayout<Percussion>};
+        do
         {
-            items.add(parsePercussion(in, context));
+            items.add<Percussion>(kPackBoxBit, parsePercussion(in, context));
             in.next();
-        }
-        return DirectionTypeChoice::percussion(std::move(items));
+        } while ((in.is("percussion")));
+        PackRequiredListBox<Percussion> list;
+        PackParsing::build(list, items);
+        return DirectionTypeChoice{DirectionTypeChoice::Kind::percussion, std::move(list)};
     }
     if ((in.is("accordion-registration")))
     {

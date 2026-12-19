@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/LineDetail.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 
@@ -19,26 +19,26 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kStaffDetailsGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class StaffDetailsGroup final
+class StaffDetailsGroup final : public Packed<kStaffDetailsGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const NonNegativeInteger &staffLines() const noexcept;
     void setStaffLines(NonNegativeInteger value);
     std::span<const LineDetail> lineDetail() const noexcept;
     void addLineDetail(LineDetail value);
     void setLineDetail(std::vector<LineDetail> value);
-    bool operator==(const StaffDetailsGroup &other) const = default;
-
-  private:
-    NonNegativeInteger m_staffLines{};
-    std::vector<LineDetail> m_lineDetail;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 StaffDetailsGroup parseStaffDetailsGroup(Cursor &in, const ParseContext &context);
 
 void serializeStaffDetailsGroup(const StaffDetailsGroup &v, Emitter &out);

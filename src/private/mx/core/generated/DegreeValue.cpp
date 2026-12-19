@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,175 +14,167 @@
 namespace mx::core
 {
 
-// The optional attributes of DegreeValue, numbered in schema order.
-enum class DegreeValueAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DegreeValueBit
 {
-    symbol,
-    text,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        symbol,
+        text,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsDegreeValue(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<DegreeValueAttr>(bit))
-    {
-    case DegreeValueAttr::symbol:
-        return attributeSlotOp<DegreeSymbolValue>(op, to, from);
-    case DegreeValueAttr::text:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case DegreeValueAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DegreeValueAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DegreeValueAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DegreeValueAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case DegreeValueAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case DegreeValueAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case DegreeValueAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case DegreeValueAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case DegreeValueAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kDegreeValueFields = packFields({
+    packValue<DegreeSymbolValue>(),
+    packValue<CompactString>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packRequiredValue<PositiveInteger>(),
+});
+constinit const PackLayout kDegreeValueLayout = packLayout(kDegreeValueFields);
 
 OptRef<DegreeSymbolValue> DegreeValue::symbol() const noexcept
 {
-    return m_attributes.get<DegreeSymbolValue>(DegreeValueAttr::symbol);
+    return packOptional<DegreeSymbolValue>(handle(), kDegreeValueLayout, DegreeValueBit::symbol);
 }
 
 void DegreeValue::setSymbol(std::optional<DegreeSymbolValue> value)
 {
-    m_attributes.set(DegreeValueAttr::symbol, std::move(value));
+    packSetOptional(handle(), kDegreeValueLayout, DegreeValueBit::symbol, std::move(value));
 }
 
 OptRef<CompactString> DegreeValue::text() const noexcept
 {
-    return m_attributes.get<CompactString>(DegreeValueAttr::text);
+    return packOptional<CompactString>(handle(), kDegreeValueLayout, DegreeValueBit::text);
 }
 
 void DegreeValue::setText(std::optional<CompactString> value)
 {
-    m_attributes.set(DegreeValueAttr::text, std::move(value));
+    packSetOptional(handle(), kDegreeValueLayout, DegreeValueBit::text, std::move(value));
 }
 
 OptRef<Tenths> DegreeValue::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(DegreeValueAttr::defaultX);
+    return packOptional<Tenths>(handle(), kDegreeValueLayout, DegreeValueBit::defaultX);
 }
 
 void DegreeValue::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(DegreeValueAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kDegreeValueLayout, DegreeValueBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> DegreeValue::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(DegreeValueAttr::defaultY);
+    return packOptional<Tenths>(handle(), kDegreeValueLayout, DegreeValueBit::defaultY);
 }
 
 void DegreeValue::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(DegreeValueAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kDegreeValueLayout, DegreeValueBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> DegreeValue::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(DegreeValueAttr::relativeX);
+    return packOptional<Tenths>(handle(), kDegreeValueLayout, DegreeValueBit::relativeX);
 }
 
 void DegreeValue::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(DegreeValueAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kDegreeValueLayout, DegreeValueBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> DegreeValue::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(DegreeValueAttr::relativeY);
+    return packOptional<Tenths>(handle(), kDegreeValueLayout, DegreeValueBit::relativeY);
 }
 
 void DegreeValue::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(DegreeValueAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kDegreeValueLayout, DegreeValueBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> DegreeValue::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(DegreeValueAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kDegreeValueLayout, DegreeValueBit::fontFamily);
 }
 
 void DegreeValue::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(DegreeValueAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kDegreeValueLayout, DegreeValueBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> DegreeValue::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(DegreeValueAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kDegreeValueLayout, DegreeValueBit::fontStyle);
 }
 
 void DegreeValue::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(DegreeValueAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kDegreeValueLayout, DegreeValueBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> DegreeValue::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(DegreeValueAttr::fontSize);
+    return packOptional<FontSize>(handle(), kDegreeValueLayout, DegreeValueBit::fontSize);
 }
 
 void DegreeValue::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(DegreeValueAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kDegreeValueLayout, DegreeValueBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> DegreeValue::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(DegreeValueAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kDegreeValueLayout, DegreeValueBit::fontWeight);
 }
 
 void DegreeValue::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(DegreeValueAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kDegreeValueLayout, DegreeValueBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> DegreeValue::color() const noexcept
 {
-    return m_attributes.get<Color>(DegreeValueAttr::color);
+    return packOptional<Color>(handle(), kDegreeValueLayout, DegreeValueBit::color);
 }
 
 void DegreeValue::setColor(std::optional<Color> value)
 {
-    m_attributes.set(DegreeValueAttr::color, std::move(value));
+    packSetOptional(handle(), kDegreeValueLayout, DegreeValueBit::color, std::move(value));
 }
 
 const PositiveInteger &DegreeValue::value() const noexcept
 {
-    return m_value;
+    return packRequired<PositiveInteger>(handle(), kDegreeValueLayout, DegreeValueBit::value);
 }
 
 void DegreeValue::setValue(PositiveInteger value)
 {
-    m_value = std::move(value);
+    packSetRequired<PositiveInteger>(handle(), kDegreeValueLayout, DegreeValueBit::value, std::move(value));
 }
 
 DegreeValue parseDegreeValue(Cursor &in, const ParseContext &context)
 {
-    DegreeValue out;
+    PackStage stage{in.scratch(), kDegreeValueLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -190,114 +183,115 @@ DegreeValue parseDegreeValue(Cursor &in, const ParseContext &context)
         }
         if (a.name == "symbol")
         {
-            out.setSymbol(parseValue<DegreeSymbolValue>(a.value, context, in, "symbol"));
+            stage.set<DegreeSymbolValue>(DegreeValueBit::symbol,
+                                         parseValue<DegreeSymbolValue>(a.value, context, in, "symbol"));
         }
         else if (a.name == "text")
         {
-            out.setText(a.value);
+            stage.set<CompactString>(DegreeValueBit::text, a.value);
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(DegreeValueBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(DegreeValueBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(DegreeValueBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(DegreeValueBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(DegreeValueBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(DegreeValueBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(DegreeValueBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(DegreeValueBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(DegreeValueBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseDegreeValueContent(out, in, context);
-    return out;
-}
-
-void parseDegreeValueContent(DegreeValue &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+    stage.setRequired<PositiveInteger>(DegreeValueBit::value,
+                                       parseValue<PositiveInteger>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    DegreeValue out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeDegreeValue(const DegreeValue &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.symbol())
+    if (const auto present = v.symbol())
     {
-        setAttribute(out, "symbol", v.symbol()->toString());
+        setAttribute(out, "symbol", present->toString());
     }
-    if (v.text())
+    if (const auto present = v.text())
     {
-        setAttribute(out, "text", *v.text());
+        setAttribute(out, "text", *present);
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeDegreeValueContent(v, out);
     out.end();

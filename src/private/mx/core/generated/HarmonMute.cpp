@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,162 +14,155 @@
 namespace mx::core
 {
 
-// The optional attributes of HarmonMute, numbered in schema order.
-enum class HarmonMuteAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HarmonMuteBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        harmonClosed,
+    };
 };
 
-bool attributeOpsHarmonMute(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<HarmonMuteAttr>(bit))
-    {
-    case HarmonMuteAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarmonMuteAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarmonMuteAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarmonMuteAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarmonMuteAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case HarmonMuteAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case HarmonMuteAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case HarmonMuteAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case HarmonMuteAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case HarmonMuteAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kHarmonMuteFields = packFields({
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packRequiredValue<HarmonClosed>(),
+});
+constinit const PackLayout kHarmonMuteLayout = packLayout(kHarmonMuteFields);
 
 OptRef<Tenths> HarmonMute::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(HarmonMuteAttr::defaultX);
+    return packOptional<Tenths>(handle(), kHarmonMuteLayout, HarmonMuteBit::defaultX);
 }
 
 void HarmonMute::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(HarmonMuteAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kHarmonMuteLayout, HarmonMuteBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> HarmonMute::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(HarmonMuteAttr::defaultY);
+    return packOptional<Tenths>(handle(), kHarmonMuteLayout, HarmonMuteBit::defaultY);
 }
 
 void HarmonMute::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(HarmonMuteAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kHarmonMuteLayout, HarmonMuteBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> HarmonMute::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(HarmonMuteAttr::relativeX);
+    return packOptional<Tenths>(handle(), kHarmonMuteLayout, HarmonMuteBit::relativeX);
 }
 
 void HarmonMute::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(HarmonMuteAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kHarmonMuteLayout, HarmonMuteBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> HarmonMute::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(HarmonMuteAttr::relativeY);
+    return packOptional<Tenths>(handle(), kHarmonMuteLayout, HarmonMuteBit::relativeY);
 }
 
 void HarmonMute::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(HarmonMuteAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kHarmonMuteLayout, HarmonMuteBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> HarmonMute::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(HarmonMuteAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kHarmonMuteLayout, HarmonMuteBit::fontFamily);
 }
 
 void HarmonMute::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(HarmonMuteAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kHarmonMuteLayout, HarmonMuteBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> HarmonMute::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(HarmonMuteAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kHarmonMuteLayout, HarmonMuteBit::fontStyle);
 }
 
 void HarmonMute::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(HarmonMuteAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kHarmonMuteLayout, HarmonMuteBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> HarmonMute::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(HarmonMuteAttr::fontSize);
+    return packOptional<FontSize>(handle(), kHarmonMuteLayout, HarmonMuteBit::fontSize);
 }
 
 void HarmonMute::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(HarmonMuteAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kHarmonMuteLayout, HarmonMuteBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> HarmonMute::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(HarmonMuteAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kHarmonMuteLayout, HarmonMuteBit::fontWeight);
 }
 
 void HarmonMute::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(HarmonMuteAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kHarmonMuteLayout, HarmonMuteBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> HarmonMute::color() const noexcept
 {
-    return m_attributes.get<Color>(HarmonMuteAttr::color);
+    return packOptional<Color>(handle(), kHarmonMuteLayout, HarmonMuteBit::color);
 }
 
 void HarmonMute::setColor(std::optional<Color> value)
 {
-    m_attributes.set(HarmonMuteAttr::color, std::move(value));
+    packSetOptional(handle(), kHarmonMuteLayout, HarmonMuteBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> HarmonMute::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(HarmonMuteAttr::placement);
+    return packOptional<AboveBelow>(handle(), kHarmonMuteLayout, HarmonMuteBit::placement);
 }
 
 void HarmonMute::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(HarmonMuteAttr::placement, std::move(value));
+    packSetOptional(handle(), kHarmonMuteLayout, HarmonMuteBit::placement, std::move(value));
 }
 
 const HarmonClosed &HarmonMute::harmonClosed() const noexcept
 {
-    return m_harmonClosed;
+    return packRequired<HarmonClosed>(handle(), kHarmonMuteLayout, HarmonMuteBit::harmonClosed);
 }
 
 void HarmonMute::setHarmonClosed(HarmonClosed value)
 {
-    m_harmonClosed = std::move(value);
+    packSetRequired<HarmonClosed>(handle(), kHarmonMuteLayout, HarmonMuteBit::harmonClosed, std::move(value));
 }
 
 HarmonMute parseHarmonMute(Cursor &in, const ParseContext &context)
 {
-    HarmonMute out;
+    PackStage stage{in.scratch(), kHarmonMuteLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -177,59 +171,55 @@ HarmonMute parseHarmonMute(Cursor &in, const ParseContext &context)
         }
         if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(HarmonMuteBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(HarmonMuteBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(HarmonMuteBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(HarmonMuteBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(HarmonMuteBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(HarmonMuteBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(HarmonMuteBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(HarmonMuteBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(HarmonMuteBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(HarmonMuteBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseHarmonMuteContent(out, in, context);
-    return out;
-}
-
-void parseHarmonMuteContent(HarmonMute &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("harmon-closed"))
     {
-        out.setHarmonClosed(parseHarmonClosed(in, context));
+        stage.setRequired<HarmonClosed>(HarmonMuteBit::harmonClosed, parseHarmonClosed(in, context));
         in.next();
     }
     else
@@ -245,50 +235,53 @@ void parseHarmonMuteContent(HarmonMute &out, Cursor &in, const ParseContext &con
         throwUnknownElement(in);
     }
     in.ascend();
+    HarmonMute out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeHarmonMute(const HarmonMute &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
     serializeHarmonMuteContent(v, out);
     out.end();

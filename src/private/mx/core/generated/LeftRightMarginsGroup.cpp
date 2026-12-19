@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,32 +14,53 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LeftRightMarginsGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        leftMargin,
+        rightMargin,
+    };
+};
+
+constexpr auto kLeftRightMarginsGroupFields = packFields({
+    packRequiredValue<Tenths>(),
+    packRequiredValue<Tenths>(),
+});
+constinit const PackLayout kLeftRightMarginsGroupLayout = packLayout(kLeftRightMarginsGroupFields);
+
 const Tenths &LeftRightMarginsGroup::leftMargin() const noexcept
 {
-    return m_leftMargin;
+    return packRequired<Tenths>(handle(), kLeftRightMarginsGroupLayout, LeftRightMarginsGroupBit::leftMargin);
 }
 
 void LeftRightMarginsGroup::setLeftMargin(Tenths value)
 {
-    m_leftMargin = std::move(value);
+    packSetRequired<Tenths>(handle(), kLeftRightMarginsGroupLayout, LeftRightMarginsGroupBit::leftMargin,
+                            std::move(value));
 }
 
 const Tenths &LeftRightMarginsGroup::rightMargin() const noexcept
 {
-    return m_rightMargin;
+    return packRequired<Tenths>(handle(), kLeftRightMarginsGroupLayout, LeftRightMarginsGroupBit::rightMargin);
 }
 
 void LeftRightMarginsGroup::setRightMargin(Tenths value)
 {
-    m_rightMargin = std::move(value);
+    packSetRequired<Tenths>(handle(), kLeftRightMarginsGroupLayout, LeftRightMarginsGroupBit::rightMargin,
+                            std::move(value));
 }
 
 LeftRightMarginsGroup parseLeftRightMarginsGroup(Cursor &in, const ParseContext &context)
 {
-    LeftRightMarginsGroup out;
+    PackStage stage{in.scratch(), kLeftRightMarginsGroupLayout};
     if (in.is("left-margin"))
     {
-        out.setLeftMargin(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.setRequired<Tenths>(LeftRightMarginsGroupBit::leftMargin,
+                                  parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -47,13 +69,16 @@ LeftRightMarginsGroup parseLeftRightMarginsGroup(Cursor &in, const ParseContext 
     }
     if (in.is("right-margin"))
     {
-        out.setRightMargin(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.setRequired<Tenths>(LeftRightMarginsGroupBit::rightMargin,
+                                  parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "right-margin");
     }
+    LeftRightMarginsGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

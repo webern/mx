@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct WoodBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr auto kWoodFields = packFields({
+    packValue<SmuflPictogramGlyphName>(),
+    packRequiredValue<WoodValue>(),
+});
+constinit const PackLayout kWoodLayout = packLayout(kWoodFields);
+
 OptRef<SmuflPictogramGlyphName> Wood::smufl() const noexcept
 {
-    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
+    return packOptional<SmuflPictogramGlyphName>(handle(), kWoodLayout, WoodBit::smufl);
 }
 
 void Wood::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kWoodLayout, WoodBit::smufl, std::move(value));
 }
 
 const WoodValue &Wood::value() const noexcept
 {
-    return m_value;
+    return packRequired<WoodValue>(handle(), kWoodLayout, WoodBit::value);
 }
 
 void Wood::setValue(WoodValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<WoodValue>(handle(), kWoodLayout, WoodBit::value, std::move(value));
 }
 
 Wood parseWood(Cursor &in, const ParseContext &context)
 {
-    Wood out;
+    PackStage stage{in.scratch(), kWoodLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,32 @@ Wood parseWood(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflPictogramGlyphName>(WoodBit::smufl,
+                                               parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseWoodContent(out, in, context);
-    return out;
-}
-
-void parseWoodContent(Wood &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<WoodValue>(in.text(), context, in, nullptr));
+    stage.setRequired<WoodValue>(WoodBit::value, parseValue<WoodValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Wood out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeWood(const Wood &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeWoodContent(v, out);
     out.end();

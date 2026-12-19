@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,37 +14,57 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StaffDetailsGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        staffLines,
+        lineDetail,
+    };
+};
+
+constexpr auto kStaffDetailsGroupFields = packFields({
+    packRequiredValue<NonNegativeInteger>(),
+    packList<LineDetail>(),
+});
+constinit const PackLayout kStaffDetailsGroupLayout = packLayout(kStaffDetailsGroupFields);
+
 const NonNegativeInteger &StaffDetailsGroup::staffLines() const noexcept
 {
-    return m_staffLines;
+    return packRequired<NonNegativeInteger>(handle(), kStaffDetailsGroupLayout, StaffDetailsGroupBit::staffLines);
 }
 
 void StaffDetailsGroup::setStaffLines(NonNegativeInteger value)
 {
-    m_staffLines = std::move(value);
+    packSetRequired<NonNegativeInteger>(handle(), kStaffDetailsGroupLayout, StaffDetailsGroupBit::staffLines,
+                                        std::move(value));
 }
 
 std::span<const LineDetail> StaffDetailsGroup::lineDetail() const noexcept
 {
-    return m_lineDetail;
+    return packSpan<LineDetail>(handle(), kStaffDetailsGroupLayout, StaffDetailsGroupBit::lineDetail);
 }
 
 void StaffDetailsGroup::addLineDetail(LineDetail value)
 {
-    m_lineDetail.push_back(std::move(value));
+    packAdd<LineDetail>(handle(), kStaffDetailsGroupLayout, StaffDetailsGroupBit::lineDetail, std::move(value));
 }
 
 void StaffDetailsGroup::setLineDetail(std::vector<LineDetail> value)
 {
-    m_lineDetail = std::move(value);
+    packSetList(handle(), kStaffDetailsGroupLayout, StaffDetailsGroupBit::lineDetail, std::move(value));
 }
 
 StaffDetailsGroup parseStaffDetailsGroup(Cursor &in, const ParseContext &context)
 {
-    StaffDetailsGroup out;
+    PackStage stage{in.scratch(), kStaffDetailsGroupLayout};
     if (in.is("staff-lines"))
     {
-        out.setStaffLines(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        stage.setRequired<NonNegativeInteger>(StaffDetailsGroupBit::staffLines,
+                                              parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -52,9 +73,11 @@ StaffDetailsGroup parseStaffDetailsGroup(Cursor &in, const ParseContext &context
     }
     while (in.is("line-detail"))
     {
-        out.addLineDetail(parseLineDetail(in, context));
+        stage.add<LineDetail>(StaffDetailsGroupBit::lineDetail, parseLineDetail(in, context));
         in.next();
     }
+    StaffDetailsGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

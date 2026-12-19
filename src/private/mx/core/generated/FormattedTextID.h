@@ -2,11 +2,11 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/Language.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/EnclosureShape.h"
@@ -23,7 +23,6 @@
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/XMLSpace.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -34,13 +33,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class FormattedTextIDAttr : std::uint32_t;
-bool attributeOpsFormattedTextID(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kFormattedTextIDLayout;
 
 /// The formatted-text-id type represents a text element with text-formatting and id attributes.
-class FormattedTextID final
+class FormattedTextID final : public Packed<kFormattedTextIDLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Language> xmlLang() const noexcept MX_LIFETIMEBOUND;
     void setXMLLang(std::optional<Language> value);
     OptRef<XMLSpace> xmlSpace() const noexcept MX_LIFETIMEBOUND;
@@ -90,19 +90,11 @@ class FormattedTextID final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const FormattedTextID &other) const = default;
-
-  private:
-    AttributeSet<FormattedTextIDAttr, &attributeOpsFormattedTextID> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 FormattedTextID parseFormattedTextID(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseFormattedTextIDContent(FormattedTextID &out, Cursor &in, const ParseContext &context);
 
 void serializeFormattedTextID(const FormattedTextID &v, Emitter &out, const char *tag);
 

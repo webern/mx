@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/TupletDot.h"
 #include "mx/core/generated/TupletNumber.h"
 #include "mx/core/generated/TupletType.h"
@@ -20,15 +20,19 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTupletPortionLayout;
+
 /// The tuplet-portion type provides optional full control over tuplet specifications. It allows the
 /// number and note type (including dots) to be set for the actual and normal portions of a single
 /// tuplet. If any of these elements are absent, their values are based on the time-modification
 /// element.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class TupletPortion final
+class TupletPortion final : public Packed<kTupletPortionLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<TupletNumber> tupletNumber() const noexcept MX_LIFETIMEBOUND;
     void setTupletNumber(std::optional<TupletNumber> value);
     OptRef<TupletType> tupletType() const noexcept MX_LIFETIMEBOUND;
@@ -36,20 +40,11 @@ class TupletPortion final
     std::span<const TupletDot> tupletDot() const noexcept;
     void addTupletDot(TupletDot value);
     void setTupletDot(std::vector<TupletDot> value);
-    bool operator==(const TupletPortion &other) const = default;
-
-  private:
-    BoxedOptional<TupletNumber> m_tupletNumber;
-    BoxedOptional<TupletType> m_tupletType;
-    std::vector<TupletDot> m_tupletDot;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 TupletPortion parseTupletPortion(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseTupletPortionContent(TupletPortion &out, Cursor &in, const ParseContext &context);
 
 void serializeTupletPortion(const TupletPortion &v, Emitter &out, const char *tag);
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,159 +14,155 @@
 namespace mx::core
 {
 
-// The optional attributes of Image, numbered in schema order.
-enum class ImageAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ImageBit
 {
-    height,
-    width,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    halign,
-    valign,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        source,
+        type,
+        height,
+        width,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        halign,
+        valign,
+        id,
+    };
 };
 
-bool attributeOpsImage(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<ImageAttr>(bit))
-    {
-    case ImageAttr::height:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ImageAttr::width:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ImageAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ImageAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ImageAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ImageAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ImageAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case ImageAttr::valign:
-        return attributeSlotOp<ValignImage>(op, to, from);
-    case ImageAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kImageFields = packFields({
+    packRequiredValue<CompactString>(),
+    packRequiredValue<CompactString>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<LeftCenterRight>(),
+    packValue<ValignImage>(),
+    packValue<Token>(),
+});
+constinit const PackLayout kImageLayout = packLayout(kImageFields);
 
 std::string_view Image::source() const noexcept
 {
-    return m_source;
+    return packRequired<CompactString>(handle(), kImageLayout, ImageBit::source);
 }
 
 void Image::setSource(CompactString value)
 {
-    m_source = std::move(value);
+    packSetRequired<CompactString>(handle(), kImageLayout, ImageBit::source, std::move(value));
 }
 
 std::string_view Image::type() const noexcept
 {
-    return m_type;
+    return packRequired<CompactString>(handle(), kImageLayout, ImageBit::type);
 }
 
 void Image::setType(CompactString value)
 {
-    m_type = std::move(value);
+    packSetRequired<CompactString>(handle(), kImageLayout, ImageBit::type, std::move(value));
 }
 
 OptRef<Tenths> Image::height() const noexcept
 {
-    return m_attributes.get<Tenths>(ImageAttr::height);
+    return packOptional<Tenths>(handle(), kImageLayout, ImageBit::height);
 }
 
 void Image::setHeight(std::optional<Tenths> value)
 {
-    m_attributes.set(ImageAttr::height, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::height, std::move(value));
 }
 
 OptRef<Tenths> Image::width() const noexcept
 {
-    return m_attributes.get<Tenths>(ImageAttr::width);
+    return packOptional<Tenths>(handle(), kImageLayout, ImageBit::width);
 }
 
 void Image::setWidth(std::optional<Tenths> value)
 {
-    m_attributes.set(ImageAttr::width, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::width, std::move(value));
 }
 
 OptRef<Tenths> Image::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(ImageAttr::defaultX);
+    return packOptional<Tenths>(handle(), kImageLayout, ImageBit::defaultX);
 }
 
 void Image::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(ImageAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Image::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(ImageAttr::defaultY);
+    return packOptional<Tenths>(handle(), kImageLayout, ImageBit::defaultY);
 }
 
 void Image::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(ImageAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Image::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(ImageAttr::relativeX);
+    return packOptional<Tenths>(handle(), kImageLayout, ImageBit::relativeX);
 }
 
 void Image::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(ImageAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Image::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(ImageAttr::relativeY);
+    return packOptional<Tenths>(handle(), kImageLayout, ImageBit::relativeY);
 }
 
 void Image::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(ImageAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::relativeY, std::move(value));
 }
 
 OptRef<LeftCenterRight> Image::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(ImageAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kImageLayout, ImageBit::halign);
 }
 
 void Image::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(ImageAttr::halign, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::halign, std::move(value));
 }
 
 OptRef<ValignImage> Image::valign() const noexcept
 {
-    return m_attributes.get<ValignImage>(ImageAttr::valign);
+    return packOptional<ValignImage>(handle(), kImageLayout, ImageBit::valign);
 }
 
 void Image::setValign(std::optional<ValignImage> value)
 {
-    m_attributes.set(ImageAttr::valign, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::valign, std::move(value));
 }
 
 OptRef<Token> Image::id() const noexcept
 {
-    return m_attributes.get<Token>(ImageAttr::id);
+    return packOptional<Token>(handle(), kImageLayout, ImageBit::id);
 }
 
 void Image::setID(std::optional<Token> value)
 {
-    m_attributes.set(ImageAttr::id, std::move(value));
+    packSetOptional(handle(), kImageLayout, ImageBit::id, std::move(value));
 }
 
 Image parseImage(Cursor &in, const ParseContext &context)
 {
-    Image out;
+    PackStage stage{in.scratch(), kImageLayout};
     bool seen_source = false;
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
@@ -177,48 +174,48 @@ Image parseImage(Cursor &in, const ParseContext &context)
         if (a.name == "source")
         {
             seen_source = true;
-            out.setSource(a.value);
+            stage.setRequired<CompactString>(ImageBit::source, a.value);
         }
         else if (a.name == "type")
         {
             seen_type = true;
-            out.setType(a.value);
+            stage.setRequired<CompactString>(ImageBit::type, a.value);
         }
         else if (a.name == "height")
         {
-            out.setHeight(parseValue<Tenths>(a.value, context, in, "height"));
+            stage.set<Tenths>(ImageBit::height, parseValue<Tenths>(a.value, context, in, "height"));
         }
         else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
+            stage.set<Tenths>(ImageBit::width, parseValue<Tenths>(a.value, context, in, "width"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(ImageBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(ImageBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(ImageBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(ImageBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(ImageBit::halign, parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<ValignImage>(a.value, context, in, "valign"));
+            stage.set<ValignImage>(ImageBit::valign, parseValue<ValignImage>(a.value, context, in, "valign"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(ImageBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -233,20 +230,15 @@ Image parseImage(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseImageContent(out, in, context);
-    return out;
-}
-
-void parseImageContent(Image &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Image out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeImage(const Image &v, Emitter &out, const char *tag)
@@ -254,41 +246,41 @@ void serializeImage(const Image &v, Emitter &out, const char *tag)
     out.start(tag);
     setAttribute(out, "source", v.source());
     setAttribute(out, "type", v.type());
-    if (v.height())
+    if (const auto present = v.height())
     {
-        setAttribute(out, "height", v.height()->toString());
+        setAttribute(out, "height", present->toString());
     }
-    if (v.width())
+    if (const auto present = v.width())
     {
-        setAttribute(out, "width", v.width()->toString());
+        setAttribute(out, "width", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.halign())
+    if (const auto present = v.halign())
     {
-        setAttribute(out, "halign", v.halign()->toString());
+        setAttribute(out, "halign", present->toString());
     }
-    if (v.valign())
+    if (const auto present = v.valign())
     {
-        setAttribute(out, "valign", v.valign()->toString());
+        setAttribute(out, "valign", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeImageContent(v, out);
     out.end();

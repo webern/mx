@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,291 +14,280 @@
 namespace mx::core
 {
 
-// The optional attributes of FiguredBass, numbered in schema order.
-enum class FiguredBassAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FiguredBassBit
 {
-    parentheses,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    placement,
-    printDot,
-    printLyric,
-    printObject,
-    printSpacing,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        parentheses,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        placement,
+        printDot,
+        printLyric,
+        printObject,
+        printSpacing,
+        id,
+        duration,
+        editorial,
+        figure,
+    };
 };
 
-bool attributeOpsFiguredBass(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<FiguredBassAttr>(bit))
-    {
-    case FiguredBassAttr::parentheses:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case FiguredBassAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FiguredBassAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FiguredBassAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FiguredBassAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FiguredBassAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case FiguredBassAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case FiguredBassAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case FiguredBassAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case FiguredBassAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case FiguredBassAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case FiguredBassAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case FiguredBassAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case FiguredBassAttr::printDot:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case FiguredBassAttr::printLyric:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case FiguredBassAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case FiguredBassAttr::printSpacing:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case FiguredBassAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kFiguredBassFields = packFields({
+    packValue<YesNo>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packValue<Valign>(),
+    packValue<AboveBelow>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<Token>(),
+    packValue<PositiveDivisions>(),
+    packRequiredValue<EditorialGroup>(),
+    packRequiredList<Figure>(),
+});
+constinit const PackLayout kFiguredBassLayout = packLayout(kFiguredBassFields);
 
 OptRef<YesNo> FiguredBass::parentheses() const noexcept
 {
-    return m_attributes.get<YesNo>(FiguredBassAttr::parentheses);
+    return packOptional<YesNo>(handle(), kFiguredBassLayout, FiguredBassBit::parentheses);
 }
 
 void FiguredBass::setParentheses(std::optional<YesNo> value)
 {
-    m_attributes.set(FiguredBassAttr::parentheses, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::parentheses, std::move(value));
 }
 
 OptRef<Tenths> FiguredBass::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(FiguredBassAttr::defaultX);
+    return packOptional<Tenths>(handle(), kFiguredBassLayout, FiguredBassBit::defaultX);
 }
 
 void FiguredBass::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(FiguredBassAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> FiguredBass::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(FiguredBassAttr::defaultY);
+    return packOptional<Tenths>(handle(), kFiguredBassLayout, FiguredBassBit::defaultY);
 }
 
 void FiguredBass::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(FiguredBassAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> FiguredBass::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(FiguredBassAttr::relativeX);
+    return packOptional<Tenths>(handle(), kFiguredBassLayout, FiguredBassBit::relativeX);
 }
 
 void FiguredBass::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(FiguredBassAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> FiguredBass::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(FiguredBassAttr::relativeY);
+    return packOptional<Tenths>(handle(), kFiguredBassLayout, FiguredBassBit::relativeY);
 }
 
 void FiguredBass::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(FiguredBassAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> FiguredBass::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(FiguredBassAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kFiguredBassLayout, FiguredBassBit::fontFamily);
 }
 
 void FiguredBass::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(FiguredBassAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> FiguredBass::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(FiguredBassAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kFiguredBassLayout, FiguredBassBit::fontStyle);
 }
 
 void FiguredBass::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(FiguredBassAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> FiguredBass::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(FiguredBassAttr::fontSize);
+    return packOptional<FontSize>(handle(), kFiguredBassLayout, FiguredBassBit::fontSize);
 }
 
 void FiguredBass::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(FiguredBassAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> FiguredBass::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(FiguredBassAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kFiguredBassLayout, FiguredBassBit::fontWeight);
 }
 
 void FiguredBass::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(FiguredBassAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> FiguredBass::color() const noexcept
 {
-    return m_attributes.get<Color>(FiguredBassAttr::color);
+    return packOptional<Color>(handle(), kFiguredBassLayout, FiguredBassBit::color);
 }
 
 void FiguredBass::setColor(std::optional<Color> value)
 {
-    m_attributes.set(FiguredBassAttr::color, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> FiguredBass::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(FiguredBassAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kFiguredBassLayout, FiguredBassBit::halign);
 }
 
 void FiguredBass::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(FiguredBassAttr::halign, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::halign, std::move(value));
 }
 
 OptRef<Valign> FiguredBass::valign() const noexcept
 {
-    return m_attributes.get<Valign>(FiguredBassAttr::valign);
+    return packOptional<Valign>(handle(), kFiguredBassLayout, FiguredBassBit::valign);
 }
 
 void FiguredBass::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(FiguredBassAttr::valign, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::valign, std::move(value));
 }
 
 OptRef<AboveBelow> FiguredBass::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(FiguredBassAttr::placement);
+    return packOptional<AboveBelow>(handle(), kFiguredBassLayout, FiguredBassBit::placement);
 }
 
 void FiguredBass::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(FiguredBassAttr::placement, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::placement, std::move(value));
 }
 
 OptRef<YesNo> FiguredBass::printDot() const noexcept
 {
-    return m_attributes.get<YesNo>(FiguredBassAttr::printDot);
+    return packOptional<YesNo>(handle(), kFiguredBassLayout, FiguredBassBit::printDot);
 }
 
 void FiguredBass::setPrintDot(std::optional<YesNo> value)
 {
-    m_attributes.set(FiguredBassAttr::printDot, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::printDot, std::move(value));
 }
 
 OptRef<YesNo> FiguredBass::printLyric() const noexcept
 {
-    return m_attributes.get<YesNo>(FiguredBassAttr::printLyric);
+    return packOptional<YesNo>(handle(), kFiguredBassLayout, FiguredBassBit::printLyric);
 }
 
 void FiguredBass::setPrintLyric(std::optional<YesNo> value)
 {
-    m_attributes.set(FiguredBassAttr::printLyric, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::printLyric, std::move(value));
 }
 
 OptRef<YesNo> FiguredBass::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(FiguredBassAttr::printObject);
+    return packOptional<YesNo>(handle(), kFiguredBassLayout, FiguredBassBit::printObject);
 }
 
 void FiguredBass::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(FiguredBassAttr::printObject, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::printObject, std::move(value));
 }
 
 OptRef<YesNo> FiguredBass::printSpacing() const noexcept
 {
-    return m_attributes.get<YesNo>(FiguredBassAttr::printSpacing);
+    return packOptional<YesNo>(handle(), kFiguredBassLayout, FiguredBassBit::printSpacing);
 }
 
 void FiguredBass::setPrintSpacing(std::optional<YesNo> value)
 {
-    m_attributes.set(FiguredBassAttr::printSpacing, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::printSpacing, std::move(value));
 }
 
 OptRef<Token> FiguredBass::id() const noexcept
 {
-    return m_attributes.get<Token>(FiguredBassAttr::id);
+    return packOptional<Token>(handle(), kFiguredBassLayout, FiguredBassBit::id);
 }
 
 void FiguredBass::setID(std::optional<Token> value)
 {
-    m_attributes.set(FiguredBassAttr::id, std::move(value));
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::id, std::move(value));
 }
 
 std::span<const Figure> FiguredBass::figure() const noexcept
 {
-    return m_figure.items();
+    return packRequiredSpan<Figure>(handle(), kFiguredBassLayout, FiguredBassBit::figure);
 }
 
 void FiguredBass::addFigure(Figure value)
 {
-    m_figure.add(std::move(value));
+    packAdd<Figure>(handle(), kFiguredBassLayout, FiguredBassBit::figure, std::move(value));
 }
 
 void FiguredBass::setFigure(OneOrMore<Figure> value)
 {
-    m_figure = std::move(value);
+    packSetRequiredList(handle(), kFiguredBassLayout, FiguredBassBit::figure, std::move(value));
 }
 
 OptRef<PositiveDivisions> FiguredBass::duration() const noexcept
 {
-    return OptRef<PositiveDivisions>::of(m_duration);
+    return packOptional<PositiveDivisions>(handle(), kFiguredBassLayout, FiguredBassBit::duration);
 }
 
 void FiguredBass::setDuration(std::optional<PositiveDivisions> value)
 {
-    m_duration = std::move(value);
+    packSetOptional(handle(), kFiguredBassLayout, FiguredBassBit::duration, std::move(value));
 }
 
 const EditorialGroup &FiguredBass::editorial() const noexcept
 {
-    return m_editorial;
+    return packRequired<EditorialGroup>(handle(), kFiguredBassLayout, FiguredBassBit::editorial);
 }
 
 void FiguredBass::setEditorial(EditorialGroup value)
 {
-    m_editorial = std::move(value);
+    packSetRequired<EditorialGroup>(handle(), kFiguredBassLayout, FiguredBassBit::editorial, std::move(value));
 }
 
 FiguredBass parseFiguredBass(Cursor &in, const ParseContext &context)
 {
-    FiguredBass out;
+    PackStage stage{in.scratch(), kFiguredBassLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -306,107 +296,103 @@ FiguredBass parseFiguredBass(Cursor &in, const ParseContext &context)
         }
         if (a.name == "parentheses")
         {
-            out.setParentheses(parseValue<YesNo>(a.value, context, in, "parentheses"));
+            stage.set<YesNo>(FiguredBassBit::parentheses, parseValue<YesNo>(a.value, context, in, "parentheses"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(FiguredBassBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(FiguredBassBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(FiguredBassBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(FiguredBassBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(FiguredBassBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(FiguredBassBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(FiguredBassBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(FiguredBassBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(FiguredBassBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(FiguredBassBit::halign,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(FiguredBassBit::valign, parseValue<Valign>(a.value, context, in, "valign"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(FiguredBassBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "print-dot")
         {
-            out.setPrintDot(parseValue<YesNo>(a.value, context, in, "print-dot"));
+            stage.set<YesNo>(FiguredBassBit::printDot, parseValue<YesNo>(a.value, context, in, "print-dot"));
         }
         else if (a.name == "print-lyric")
         {
-            out.setPrintLyric(parseValue<YesNo>(a.value, context, in, "print-lyric"));
+            stage.set<YesNo>(FiguredBassBit::printLyric, parseValue<YesNo>(a.value, context, in, "print-lyric"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(FiguredBassBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "print-spacing")
         {
-            out.setPrintSpacing(parseValue<YesNo>(a.value, context, in, "print-spacing"));
+            stage.set<YesNo>(FiguredBassBit::printSpacing, parseValue<YesNo>(a.value, context, in, "print-spacing"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(FiguredBassBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseFiguredBassContent(out, in, context);
-    return out;
-}
-
-void parseFiguredBassContent(FiguredBass &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!in.is("figure"))
     {
         throwMissingOrMisplaced(in, "figure");
     }
-    out.setFigure(OneOrMore<Figure>{parseFigure(in, context)});
-    in.next();
-    while (in.is("figure"))
+    do
     {
-        out.addFigure(parseFigure(in, context));
+        stage.add<Figure>(FiguredBassBit::figure, parseFigure(in, context));
         in.next();
-    }
+    } while (in.is("figure"));
     if (in.is("duration"))
     {
-        out.setDuration(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        stage.set<PositiveDivisions>(FiguredBassBit::duration,
+                                     parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
         in.next();
     }
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(FiguredBassBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.atElement())
     {
@@ -417,82 +403,85 @@ void parseFiguredBassContent(FiguredBass &out, Cursor &in, const ParseContext &c
         throwUnknownElement(in);
     }
     in.ascend();
+    FiguredBass out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeFiguredBass(const FiguredBass &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.parentheses())
+    if (const auto present = v.parentheses())
     {
-        setAttribute(out, "parentheses", v.parentheses()->toString());
+        setAttribute(out, "parentheses", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.halign())
+    if (const auto present = v.halign())
     {
-        setAttribute(out, "halign", v.halign()->toString());
+        setAttribute(out, "halign", present->toString());
     }
-    if (v.valign())
+    if (const auto present = v.valign())
     {
-        setAttribute(out, "valign", v.valign()->toString());
+        setAttribute(out, "valign", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.printDot())
+    if (const auto present = v.printDot())
     {
-        setAttribute(out, "print-dot", v.printDot()->toString());
+        setAttribute(out, "print-dot", present->toString());
     }
-    if (v.printLyric())
+    if (const auto present = v.printLyric())
     {
-        setAttribute(out, "print-lyric", v.printLyric()->toString());
+        setAttribute(out, "print-lyric", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.printSpacing())
+    if (const auto present = v.printSpacing())
     {
-        setAttribute(out, "print-spacing", v.printSpacing()->toString());
+        setAttribute(out, "print-spacing", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeFiguredBassContent(v, out);
     out.end();
@@ -504,9 +493,9 @@ void serializeFiguredBassContent(const FiguredBass &v, Emitter &out)
     {
         serializeFigure(item, out, "figure");
     }
-    if (v.duration())
+    if (const auto present = v.duration())
     {
-        writeTextElement(out, "duration", v.duration()->toString());
+        writeTextElement(out, "duration", present->toString());
     }
     serializeEditorialGroup(v.editorial(), out);
 }

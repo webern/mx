@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GlassBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr auto kGlassFields = packFields({
+    packValue<SmuflPictogramGlyphName>(),
+    packRequiredValue<GlassValue>(),
+});
+constinit const PackLayout kGlassLayout = packLayout(kGlassFields);
+
 OptRef<SmuflPictogramGlyphName> Glass::smufl() const noexcept
 {
-    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
+    return packOptional<SmuflPictogramGlyphName>(handle(), kGlassLayout, GlassBit::smufl);
 }
 
 void Glass::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kGlassLayout, GlassBit::smufl, std::move(value));
 }
 
 const GlassValue &Glass::value() const noexcept
 {
-    return m_value;
+    return packRequired<GlassValue>(handle(), kGlassLayout, GlassBit::value);
 }
 
 void Glass::setValue(GlassValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<GlassValue>(handle(), kGlassLayout, GlassBit::value, std::move(value));
 }
 
 Glass parseGlass(Cursor &in, const ParseContext &context)
 {
-    Glass out;
+    PackStage stage{in.scratch(), kGlassLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,32 @@ Glass parseGlass(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflPictogramGlyphName>(GlassBit::smufl,
+                                               parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseGlassContent(out, in, context);
-    return out;
-}
-
-void parseGlassContent(Glass &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<GlassValue>(in.text(), context, in, nullptr));
+    stage.setRequired<GlassValue>(GlassBit::value, parseValue<GlassValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Glass out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeGlass(const Glass &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeGlassContent(v, out);
     out.end();

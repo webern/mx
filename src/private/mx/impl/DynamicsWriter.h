@@ -17,12 +17,14 @@ namespace impl
 class DynamicsWriter
 {
   public:
-    DynamicsWriter(const api::MarkData &inMark, MeasureCursor inCursor, DiagnosticsContext diagnostics = {});
+    DynamicsWriter(const api::MarkData &inMark, MeasureCursor inCursor, core::PackContext &packContext,
+                   DiagnosticsContext diagnostics = {});
     core::Dynamics getDynamics() const;
 
   private:
     const api::MarkData &myMarkData;
     const MeasureCursor myCursor;
+    core::PackContext &myPackContext;
     const Converter myConverter;
     DiagnosticsContext myDiagnostics;
 };

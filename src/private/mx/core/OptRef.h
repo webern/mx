@@ -4,31 +4,25 @@
 
 // Hand-written runtime for the generated mx::core model; never regenerated.
 
-// Reading order
-// -------------
-//   1. AttributeSlots.h    the storage: what is kept, and where
-//   2. AttributeSlots.cpp  adding, removing, copying and moving values
-//   3. OptRef.h            the view of a value that a getter returns
-//                          (you are here)
-//   4. AttributeSet.h      the typed layer that the element classes use
-//
-// AttributeSlots.h explains the layout and how to read the C++ notes.
-//
 // The getter of every optional attribute and child element returns an OptRef.
-// The value may be in a slot of an AttributeSet, in a std::optional member, or
-// on the heap behind a BoxedOptional, so a getter cannot always return a
-// reference to a std::optional. It could return a new std::optional, but that
-// would copy the value, and some values are whole elements. So it returns an
-// OptRef, which is a pointer to the value wherever it is, or null when the
-// value is absent. Rust would write Option<&T>.
+// An element stores only the members that are present (see Pack.h), so there is
+// not a std::optional that a getter could return a reference to. It could return
+// a new std::optional, but that would copy the value, and some values are whole
+// elements. So it returns an OptRef, which is a pointer to the value, or null
+// when the value is absent. Rust would write Option<&T>.
+//
+// The comments in this file say more than is usual here. The ones that start
+// with "C++ note" are meant for a programmer who does not write much C++.
 
 #pragma once
-
-#include "mx/core/BoxedOptional.h"
 
 #include <optional>
 #include <utility>
 
+// C++ note: undefined behavior, or UB. The standard says nothing about what a
+// program does after UB, so a mistake may seem to work and then fail with
+// another compiler or setting.
+//
 // C++ note: borrowing. An OptRef refers to memory that belongs to an element.
 // If the element goes away first, the OptRef is left dangling: it points to
 // memory that is no longer a value, and using it is UB. Rust's borrow checker
@@ -42,7 +36,7 @@
 //   const auto x = makeStem().defaultX(); // the Stem is gone after this line
 //
 // This is a warning about simple cases and not a proof. Clang does not see
-// that calling a setter ends a view, or that a reference taken from value()
+// that a setter can end a view, or that a reference taken from value()
 // has outlived its element.
 //
 // GCC and MSVC do not know this attribute and could warn about it, so for them
@@ -63,10 +57,12 @@ namespace mx::core
 /// std::optional, and every access is defined: an absent value reads as T's
 /// default-constructed value, so nothing here throws.
 ///
-/// The view borrows from the element it came from. Calling any setter on that
-/// element, or destroying it, ends the view, because setting one attribute
-/// can move the others. To keep a value longer, copy it or assign the view to
-/// a std::optional.
+/// The view borrows from the element it came from. Setting the member that it
+/// shows ends the view, and so do destroying, moving or packing the element. On
+/// an element that is packed, any setter ends it, because the setter opens the
+/// element and that moves every member. Pack.h has the exact rules. To keep a
+/// value longer, copy it or assign the view to a std::optional. Only the code
+/// that stores the values can make a view of one.
 template <typename T> class OptRef final
 {
   public:
@@ -76,29 +72,6 @@ template <typename T> class OptRef final
 
     /// An absent value.
     OptRef() noexcept = default;
-
-    // These are named functions and not constructors. With a constructor,
-    // passing a std::optional where an OptRef is expected could make a view
-    // without anyone noticing.
-
-    /// A view of the value in `member`, which must outlive the view.
-    static OptRef of(const std::optional<T> &member MX_LIFETIMEBOUND) noexcept
-    {
-        return member ? OptRef{&*member} : OptRef{};
-    }
-
-    /// A view of the value in `member`, which must outlive the view.
-    static OptRef of(const BoxedOptional<T> &member MX_LIFETIMEBOUND) noexcept
-    {
-        return member ? OptRef{&*member} : OptRef{};
-    }
-
-    // C++ note: = delete makes a call that picks this function an error. The
-    // compiler picks these two for a temporary, such as the result of a
-    // function. It is gone at the end of the statement, so a view of it would
-    // dangle.
-    static OptRef of(const std::optional<T> &&) = delete;
-    static OptRef of(const BoxedOptional<T> &&) = delete;
 
     bool has_value() const noexcept
     {
@@ -184,13 +157,11 @@ template <typename T> class OptRef final
     }
 
   private:
-    // C++ note: friend classes. This lets AttributeSet and PackAccess (Pack.h),
-    // and no other class, use the private members. The constructor below takes
-    // any pointer and cannot check it. It is correct only for a pointer to a
-    // live value that stays alive as long as the view is used. Keeping it
-    // private means that only the code that stores the values, and the functions
-    // named `of`, have to get this right.
-    template <typename Attr, auto Ops> friend class AttributeSet;
+    // C++ note: friend classes. This lets PackAccess (Pack.h), and no other
+    // class, use the private members. The constructor below takes any pointer
+    // and cannot check it. It is correct only for a pointer to a live value that
+    // stays alive as long as the view is used. Keeping it private means that only
+    // the code that stores the values has to get this right.
     friend struct PackAccess;
 
     /// A view of `*value`. `value` must not be nullptr.

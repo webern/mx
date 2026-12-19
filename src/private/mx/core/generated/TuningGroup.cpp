@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,42 +14,62 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TuningGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        tuningStep,
+        tuningAlter,
+        tuningOctave,
+    };
+};
+
+constexpr auto kTuningGroupFields = packFields({
+    packRequiredValue<Step>(),
+    packValue<Semitones>(),
+    packRequiredValue<Octave>(),
+});
+constinit const PackLayout kTuningGroupLayout = packLayout(kTuningGroupFields);
+
 const Step &TuningGroup::tuningStep() const noexcept
 {
-    return m_tuningStep;
+    return packRequired<Step>(handle(), kTuningGroupLayout, TuningGroupBit::tuningStep);
 }
 
 void TuningGroup::setTuningStep(Step value)
 {
-    m_tuningStep = std::move(value);
+    packSetRequired<Step>(handle(), kTuningGroupLayout, TuningGroupBit::tuningStep, std::move(value));
 }
 
 OptRef<Semitones> TuningGroup::tuningAlter() const noexcept
 {
-    return OptRef<Semitones>::of(m_tuningAlter);
+    return packOptional<Semitones>(handle(), kTuningGroupLayout, TuningGroupBit::tuningAlter);
 }
 
 void TuningGroup::setTuningAlter(std::optional<Semitones> value)
 {
-    m_tuningAlter = std::move(value);
+    packSetOptional(handle(), kTuningGroupLayout, TuningGroupBit::tuningAlter, std::move(value));
 }
 
 const Octave &TuningGroup::tuningOctave() const noexcept
 {
-    return m_tuningOctave;
+    return packRequired<Octave>(handle(), kTuningGroupLayout, TuningGroupBit::tuningOctave);
 }
 
 void TuningGroup::setTuningOctave(Octave value)
 {
-    m_tuningOctave = std::move(value);
+    packSetRequired<Octave>(handle(), kTuningGroupLayout, TuningGroupBit::tuningOctave, std::move(value));
 }
 
 TuningGroup parseTuningGroup(Cursor &in, const ParseContext &context)
 {
-    TuningGroup out;
+    PackStage stage{in.scratch(), kTuningGroupLayout};
     if (in.is("tuning-step"))
     {
-        out.setTuningStep(parseValue<Step>(in.text(), context, in, nullptr));
+        stage.setRequired<Step>(TuningGroupBit::tuningStep, parseValue<Step>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -57,27 +78,29 @@ TuningGroup parseTuningGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("tuning-alter"))
     {
-        out.setTuningAlter(parseValue<Semitones>(in.text(), context, in, nullptr));
+        stage.set<Semitones>(TuningGroupBit::tuningAlter, parseValue<Semitones>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("tuning-octave"))
     {
-        out.setTuningOctave(parseValue<Octave>(in.text(), context, in, nullptr));
+        stage.setRequired<Octave>(TuningGroupBit::tuningOctave, parseValue<Octave>(in.text(), context, in, nullptr));
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "tuning-octave");
     }
+    TuningGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
 void serializeTuningGroup(const TuningGroup &v, Emitter &out)
 {
     writeTextElement(out, "tuning-step", v.tuningStep().toString());
-    if (v.tuningAlter())
+    if (const auto present = v.tuningAlter())
     {
-        writeTextElement(out, "tuning-alter", v.tuningAlter()->toString());
+        writeTextElement(out, "tuning-alter", present->toString());
     }
     writeTextElement(out, "tuning-octave", v.tuningOctave().toString());
 }

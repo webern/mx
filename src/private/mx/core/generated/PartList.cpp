@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,49 +14,69 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PartListBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        scorePart,
+        partGroup,
+        choice,
+    };
+};
+
+constexpr auto kPartListFields = packFields({
+    packRequiredValue<ScorePart>(),
+    packList<PartGroup>(),
+    packList<PartListChoice>(),
+});
+constinit const PackLayout kPartListLayout = packLayout(kPartListFields);
+
 std::span<const PartGroup> PartList::partGroup() const noexcept
 {
-    return m_partGroup;
+    return packSpan<PartGroup>(handle(), kPartListLayout, PartListBit::partGroup);
 }
 
 void PartList::addPartGroup(PartGroup value)
 {
-    m_partGroup.push_back(std::move(value));
+    packAdd<PartGroup>(handle(), kPartListLayout, PartListBit::partGroup, std::move(value));
 }
 
 void PartList::setPartGroup(std::vector<PartGroup> value)
 {
-    m_partGroup = std::move(value);
+    packSetList(handle(), kPartListLayout, PartListBit::partGroup, std::move(value));
 }
 
 const ScorePart &PartList::scorePart() const noexcept
 {
-    return m_scorePart;
+    return packRequired<ScorePart>(handle(), kPartListLayout, PartListBit::scorePart);
 }
 
 void PartList::setScorePart(ScorePart value)
 {
-    m_scorePart = std::move(value);
+    packSetRequired<ScorePart>(handle(), kPartListLayout, PartListBit::scorePart, std::move(value));
 }
 
 std::span<const PartListChoice> PartList::choice() const noexcept
 {
-    return m_choice;
+    return packSpan<PartListChoice>(handle(), kPartListLayout, PartListBit::choice);
 }
 
 void PartList::addChoice(PartListChoice value)
 {
-    m_choice.push_back(std::move(value));
+    packAdd<PartListChoice>(handle(), kPartListLayout, PartListBit::choice, std::move(value));
 }
 
 void PartList::setChoice(std::vector<PartListChoice> value)
 {
-    m_choice = std::move(value);
+    packSetList(handle(), kPartListLayout, PartListBit::choice, std::move(value));
 }
 
 PartList parsePartList(Cursor &in, const ParseContext &context)
 {
-    PartList out;
+    PackStage stage{in.scratch(), kPartListLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -64,21 +85,15 @@ PartList parsePartList(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parsePartListContent(out, in, context);
-    return out;
-}
-
-void parsePartListContent(PartList &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while (in.is("part-group"))
     {
-        out.addPartGroup(parsePartGroup(in, context));
+        stage.add<PartGroup>(PartListBit::partGroup, parsePartGroup(in, context));
         in.next();
     }
     if (in.is("score-part"))
     {
-        out.setScorePart(parseScorePart(in, context));
+        stage.setRequired<ScorePart>(PartListBit::scorePart, parseScorePart(in, context));
         in.next();
     }
     else
@@ -87,7 +102,7 @@ void parsePartListContent(PartList &out, Cursor &in, const ParseContext &context
     }
     while ((in.is("part-group") || in.is("score-part")))
     {
-        out.addChoice(parsePartListChoice(in, context));
+        stage.add<PartListChoice>(PartListBit::choice, parsePartListChoice(in, context));
     }
     if (in.atElement())
     {
@@ -98,6 +113,9 @@ void parsePartListContent(PartList &out, Cursor &in, const ParseContext &context
         throwUnknownElement(in);
     }
     in.ascend();
+    PartList out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePartList(const PartList &v, Emitter &out, const char *tag)

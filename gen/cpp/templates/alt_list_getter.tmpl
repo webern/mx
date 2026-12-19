@@ -1,10 +1,9 @@
     std::span<const {{type_ref.ident}}> as{{name.pascal}}() const noexcept
     {
-        assert(is{{name.pascal}}());
 {{#min1}}
-        return std::get_if<{{index0}}>(&m_value)->items();
+        return packGetRequiredList<{{type_ref.ident}}>({{index0}});
 {{/min1}}
 {{^min1}}
-        return *std::get_if<{{index0}}>(&m_value);
+        return packGetList<{{type_ref.ident}}>({{index0}});
 {{/min1}}
     }

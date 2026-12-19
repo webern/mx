@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StaffLayoutBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        staffDistance,
+    };
+};
+
+constexpr auto kStaffLayoutFields = packFields({
+    packValue<StaffNumber>(),
+    packValue<Tenths>(),
+});
+constinit const PackLayout kStaffLayoutLayout = packLayout(kStaffLayoutFields);
+
 OptRef<StaffNumber> StaffLayout::number() const noexcept
 {
-    return OptRef<StaffNumber>::of(m_number);
+    return packOptional<StaffNumber>(handle(), kStaffLayoutLayout, StaffLayoutBit::number);
 }
 
 void StaffLayout::setNumber(std::optional<StaffNumber> value)
 {
-    m_number = std::move(value);
+    packSetOptional(handle(), kStaffLayoutLayout, StaffLayoutBit::number, std::move(value));
 }
 
 OptRef<Tenths> StaffLayout::staffDistance() const noexcept
 {
-    return OptRef<Tenths>::of(m_staffDistance);
+    return packOptional<Tenths>(handle(), kStaffLayoutLayout, StaffLayoutBit::staffDistance);
 }
 
 void StaffLayout::setStaffDistance(std::optional<Tenths> value)
 {
-    m_staffDistance = std::move(value);
+    packSetOptional(handle(), kStaffLayoutLayout, StaffLayoutBit::staffDistance, std::move(value));
 }
 
 StaffLayout parseStaffLayout(Cursor &in, const ParseContext &context)
 {
-    StaffLayout out;
+    PackStage stage{in.scratch(), kStaffLayoutLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,23 +63,17 @@ StaffLayout parseStaffLayout(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
+            stage.set<StaffNumber>(StaffLayoutBit::number, parseValue<StaffNumber>(a.value, context, in, "number"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseStaffLayoutContent(out, in, context);
-    return out;
-}
-
-void parseStaffLayoutContent(StaffLayout &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("staff-distance"))
     {
-        out.setStaffDistance(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.set<Tenths>(StaffLayoutBit::staffDistance, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.atElement())
@@ -72,14 +85,17 @@ void parseStaffLayoutContent(StaffLayout &out, Cursor &in, const ParseContext &c
         throwUnknownElement(in);
     }
     in.ascend();
+    StaffLayout out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeStaffLayout(const StaffLayout &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
     serializeStaffLayoutContent(v, out);
     out.end();
@@ -87,9 +103,9 @@ void serializeStaffLayout(const StaffLayout &v, Emitter &out, const char *tag)
 
 void serializeStaffLayoutContent(const StaffLayout &v, Emitter &out)
 {
-    if (v.staffDistance())
+    if (const auto present = v.staffDistance())
     {
-        writeTextElement(out, "staff-distance", v.staffDistance()->toString());
+        writeTextElement(out, "staff-distance", present->toString());
     }
 }
 

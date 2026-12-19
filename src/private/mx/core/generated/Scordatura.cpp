@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,34 +14,52 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ScordaturaBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        accord,
+    };
+};
+
+constexpr auto kScordaturaFields = packFields({
+    packValue<Token>(),
+    packRequiredList<Accord>(),
+});
+constinit const PackLayout kScordaturaLayout = packLayout(kScordaturaFields);
+
 OptRef<Token> Scordatura::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kScordaturaLayout, ScordaturaBit::id);
 }
 
 void Scordatura::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kScordaturaLayout, ScordaturaBit::id, std::move(value));
 }
 
 std::span<const Accord> Scordatura::accord() const noexcept
 {
-    return m_accord.items();
+    return packRequiredSpan<Accord>(handle(), kScordaturaLayout, ScordaturaBit::accord);
 }
 
 void Scordatura::addAccord(Accord value)
 {
-    m_accord.add(std::move(value));
+    packAdd<Accord>(handle(), kScordaturaLayout, ScordaturaBit::accord, std::move(value));
 }
 
 void Scordatura::setAccord(OneOrMore<Accord> value)
 {
-    m_accord = std::move(value);
+    packSetRequiredList(handle(), kScordaturaLayout, ScordaturaBit::accord, std::move(value));
 }
 
 Scordatura parseScordatura(Cursor &in, const ParseContext &context)
 {
-    Scordatura out;
+    PackStage stage{in.scratch(), kScordaturaLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -49,31 +68,23 @@ Scordatura parseScordatura(Cursor &in, const ParseContext &context)
         }
         if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(ScordaturaBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseScordaturaContent(out, in, context);
-    return out;
-}
-
-void parseScordaturaContent(Scordatura &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!in.is("accord"))
     {
         throwMissingOrMisplaced(in, "accord");
     }
-    out.setAccord(OneOrMore<Accord>{parseAccord(in, context)});
-    in.next();
-    while (in.is("accord"))
+    do
     {
-        out.addAccord(parseAccord(in, context));
+        stage.add<Accord>(ScordaturaBit::accord, parseAccord(in, context));
         in.next();
-    }
+    } while (in.is("accord"));
     if (in.atElement())
     {
         if (in.is("accord"))
@@ -83,14 +94,17 @@ void parseScordaturaContent(Scordatura &out, Cursor &in, const ParseContext &con
         throwUnknownElement(in);
     }
     in.ascend();
+    Scordatura out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeScordatura(const Scordatura &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeScordaturaContent(v, out);
     out.end();

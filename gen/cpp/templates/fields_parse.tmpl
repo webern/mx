@@ -6,7 +6,7 @@
 {{#is_required}}
     if (in.is({{tag_q}}))
     {
-        out.set{{name.pascal}}({{>field_parse_expr}});
+        stage.setRequired<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}}, {{>field_parse_expr}});
         in.next();
     }
     else
@@ -19,10 +19,10 @@
     {
 {{#presence}}
         parse{{type_ref.ident}}(in, context);
-        out.set{{name.pascal}}(true);
+        stage.setFlag({{type.ident}}Bit::{{ident}});
 {{/presence}}
 {{^presence}}
-        out.set{{name.pascal}}({{>field_parse_expr}});
+        stage.set<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}}, {{>field_parse_expr}});
 {{/presence}}
         in.next();
     }
@@ -33,25 +33,23 @@
     {
         throwMissingOrMisplaced(in, {{tag_q}});
     }
-    out.set{{name.pascal}}(OneOrMore<{{type_ref.ident}}>{ {{>field_parse_expr}} });
-    in.next();
-    while (in.is({{tag_q}}))
+    do
     {
-        out.add{{name.pascal}}({{>field_parse_expr}});
+        stage.add<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}}, {{>field_parse_expr}});
         in.next();
-    }
+    } while (in.is({{tag_q}}));
 {{/min1}}
 {{^min1}}
     while (in.is({{tag_q}}))
     {
 {{#max}}
-        if (!out.add{{name.pascal}}({{>field_parse_expr}}))
+        if (!stage.addUpTo<{{type_ref.ident}}>({{max}}, {{type.ident}}Bit::{{ident}}, {{>field_parse_expr}}))
         {
             throwTooManyElements(in);
         }
 {{/max}}
 {{^max}}
-        out.add{{name.pascal}}({{>field_parse_expr}});
+        stage.add<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}}, {{>field_parse_expr}});
 {{/max}}
         in.next();
     }
@@ -62,7 +60,7 @@
 {{#is_required}}
     if ({{>field_first_match}})
     {
-        out.set{{name.pascal}}(parse{{type_ref.ident}}(in, context));
+        stage.setRequired<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}}, parse{{type_ref.ident}}(in, context));
     }
 {{^nullable}}
     else
@@ -74,7 +72,7 @@
 {{#is_optional}}
     if ({{>field_first_match}})
     {
-        out.set{{name.pascal}}(parse{{type_ref.ident}}(in, context));
+        stage.set<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}}, parse{{type_ref.ident}}(in, context));
     }
 {{/is_optional}}
 {{#is_vector}}
@@ -83,16 +81,15 @@
     {
         throwMissingElement(in, {{#first}}{{#is_first}}{{value_q}}{{/is_first}}{{/first}});
     }
-    out.set{{name.pascal}}(OneOrMore<{{type_ref.ident}}>{parse{{type_ref.ident}}(in, context)});
-    while ({{>field_first_match}})
+    do
     {
-        out.add{{name.pascal}}(parse{{type_ref.ident}}(in, context));
-    }
+        stage.add<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}}, parse{{type_ref.ident}}(in, context));
+    } while ({{>field_first_match}});
 {{/min1}}
 {{^min1}}
     while ({{>field_first_match}})
     {
-        out.add{{name.pascal}}(parse{{type_ref.ident}}(in, context));
+        stage.add<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}}, parse{{type_ref.ident}}(in, context));
     }
 {{/min1}}
 {{/is_vector}}

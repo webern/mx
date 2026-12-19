@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,218 +14,215 @@
 namespace mx::core
 {
 
-// The optional attributes of Lyric, numbered in schema order.
-enum class LyricAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LyricBit
 {
-    number,
-    name,
-    timeOnly,
-    justify,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    placement,
-    color,
-    printObject,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        name,
+        timeOnly,
+        justify,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        placement,
+        color,
+        printObject,
+        id,
+        choice,
+        endLine,
+        endParagraph,
+        editorial,
+    };
 };
 
-bool attributeOpsLyric(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<LyricAttr>(bit))
-    {
-    case LyricAttr::number:
-        return attributeSlotOp<NameToken>(op, to, from);
-    case LyricAttr::name:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case LyricAttr::timeOnly:
-        return attributeSlotOp<TimeOnly>(op, to, from);
-    case LyricAttr::justify:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case LyricAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case LyricAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case LyricAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case LyricAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case LyricAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case LyricAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case LyricAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case LyricAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kLyricFields = packFields({
+    packValue<NameToken>(),
+    packValue<CompactString>(),
+    packValue<TimeOnly>(),
+    packValue<LeftCenterRight>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<AboveBelow>(),
+    packValue<Color>(),
+    packValue<YesNo>(),
+    packValue<Token>(),
+    packRequiredValue<LyricChoice>(),
+    packFlag(),
+    packFlag(),
+    packRequiredValue<EditorialGroup>(),
+});
+constinit const PackLayout kLyricLayout = packLayout(kLyricFields);
 
 OptRef<NameToken> Lyric::number() const noexcept
 {
-    return m_attributes.get<NameToken>(LyricAttr::number);
+    return packOptional<NameToken>(handle(), kLyricLayout, LyricBit::number);
 }
 
 void Lyric::setNumber(std::optional<NameToken> value)
 {
-    m_attributes.set(LyricAttr::number, std::move(value));
+    packSetOptional(handle(), kLyricLayout, LyricBit::number, std::move(value));
 }
 
 OptRef<CompactString> Lyric::name() const noexcept
 {
-    return m_attributes.get<CompactString>(LyricAttr::name);
+    return packOptional<CompactString>(handle(), kLyricLayout, LyricBit::name);
 }
 
 void Lyric::setName(std::optional<CompactString> value)
 {
-    m_attributes.set(LyricAttr::name, std::move(value));
+    packSetOptional(handle(), kLyricLayout, LyricBit::name, std::move(value));
 }
 
 OptRef<TimeOnly> Lyric::timeOnly() const noexcept
 {
-    return m_attributes.get<TimeOnly>(LyricAttr::timeOnly);
+    return packOptional<TimeOnly>(handle(), kLyricLayout, LyricBit::timeOnly);
 }
 
 void Lyric::setTimeOnly(std::optional<TimeOnly> value)
 {
-    m_attributes.set(LyricAttr::timeOnly, std::move(value));
+    packSetOptional(handle(), kLyricLayout, LyricBit::timeOnly, std::move(value));
 }
 
 OptRef<LeftCenterRight> Lyric::justify() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(LyricAttr::justify);
+    return packOptional<LeftCenterRight>(handle(), kLyricLayout, LyricBit::justify);
 }
 
 void Lyric::setJustify(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(LyricAttr::justify, std::move(value));
+    packSetOptional(handle(), kLyricLayout, LyricBit::justify, std::move(value));
 }
 
 OptRef<Tenths> Lyric::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(LyricAttr::defaultX);
+    return packOptional<Tenths>(handle(), kLyricLayout, LyricBit::defaultX);
 }
 
 void Lyric::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(LyricAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kLyricLayout, LyricBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Lyric::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(LyricAttr::defaultY);
+    return packOptional<Tenths>(handle(), kLyricLayout, LyricBit::defaultY);
 }
 
 void Lyric::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(LyricAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kLyricLayout, LyricBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Lyric::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(LyricAttr::relativeX);
+    return packOptional<Tenths>(handle(), kLyricLayout, LyricBit::relativeX);
 }
 
 void Lyric::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(LyricAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kLyricLayout, LyricBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Lyric::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(LyricAttr::relativeY);
+    return packOptional<Tenths>(handle(), kLyricLayout, LyricBit::relativeY);
 }
 
 void Lyric::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(LyricAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kLyricLayout, LyricBit::relativeY, std::move(value));
 }
 
 OptRef<AboveBelow> Lyric::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(LyricAttr::placement);
+    return packOptional<AboveBelow>(handle(), kLyricLayout, LyricBit::placement);
 }
 
 void Lyric::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(LyricAttr::placement, std::move(value));
+    packSetOptional(handle(), kLyricLayout, LyricBit::placement, std::move(value));
 }
 
 OptRef<Color> Lyric::color() const noexcept
 {
-    return m_attributes.get<Color>(LyricAttr::color);
+    return packOptional<Color>(handle(), kLyricLayout, LyricBit::color);
 }
 
 void Lyric::setColor(std::optional<Color> value)
 {
-    m_attributes.set(LyricAttr::color, std::move(value));
+    packSetOptional(handle(), kLyricLayout, LyricBit::color, std::move(value));
 }
 
 OptRef<YesNo> Lyric::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(LyricAttr::printObject);
+    return packOptional<YesNo>(handle(), kLyricLayout, LyricBit::printObject);
 }
 
 void Lyric::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(LyricAttr::printObject, std::move(value));
+    packSetOptional(handle(), kLyricLayout, LyricBit::printObject, std::move(value));
 }
 
 OptRef<Token> Lyric::id() const noexcept
 {
-    return m_attributes.get<Token>(LyricAttr::id);
+    return packOptional<Token>(handle(), kLyricLayout, LyricBit::id);
 }
 
 void Lyric::setID(std::optional<Token> value)
 {
-    m_attributes.set(LyricAttr::id, std::move(value));
+    packSetOptional(handle(), kLyricLayout, LyricBit::id, std::move(value));
 }
 
 const LyricChoice &Lyric::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<LyricChoice>(handle(), kLyricLayout, LyricBit::choice);
 }
 
 void Lyric::setChoice(LyricChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<LyricChoice>(handle(), kLyricLayout, LyricBit::choice, std::move(value));
 }
 
 bool Lyric::endLine() const noexcept
 {
-    return m_endLine;
+    return packHas(handle(), kLyricLayout, LyricBit::endLine);
 }
 
-void Lyric::setEndLine(bool value) noexcept
+void Lyric::setEndLine(bool value)
 {
-    m_endLine = value;
+    packSetFlag(handle(), kLyricLayout, LyricBit::endLine, value);
 }
 
 bool Lyric::endParagraph() const noexcept
 {
-    return m_endParagraph;
+    return packHas(handle(), kLyricLayout, LyricBit::endParagraph);
 }
 
-void Lyric::setEndParagraph(bool value) noexcept
+void Lyric::setEndParagraph(bool value)
 {
-    m_endParagraph = value;
+    packSetFlag(handle(), kLyricLayout, LyricBit::endParagraph, value);
 }
 
 const EditorialGroup &Lyric::editorial() const noexcept
 {
-    return m_editorial;
+    return packRequired<EditorialGroup>(handle(), kLyricLayout, LyricBit::editorial);
 }
 
 void Lyric::setEditorial(EditorialGroup value)
 {
-    m_editorial = std::move(value);
+    packSetRequired<EditorialGroup>(handle(), kLyricLayout, LyricBit::editorial, std::move(value));
 }
 
 Lyric parseLyric(Cursor &in, const ParseContext &context)
 {
-    Lyric out;
+    PackStage stage{in.scratch(), kLyricLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -233,67 +231,61 @@ Lyric parseLyric(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<NameToken>(a.value, context, in, "number"));
+            stage.set<NameToken>(LyricBit::number, parseValue<NameToken>(a.value, context, in, "number"));
         }
         else if (a.name == "name")
         {
-            out.setName(a.value);
+            stage.set<CompactString>(LyricBit::name, a.value);
         }
         else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
+            stage.set<TimeOnly>(LyricBit::timeOnly, parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else if (a.name == "justify")
         {
-            out.setJustify(parseValue<LeftCenterRight>(a.value, context, in, "justify"));
+            stage.set<LeftCenterRight>(LyricBit::justify, parseValue<LeftCenterRight>(a.value, context, in, "justify"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(LyricBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(LyricBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(LyricBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(LyricBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(LyricBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(LyricBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(LyricBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(LyricBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseLyricContent(out, in, context);
-    return out;
-}
-
-void parseLyricContent(Lyric &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("syllabic") || in.is("text") || in.is("extend") || in.is("laughing") || in.is("humming")))
     {
-        out.setChoice(parseLyricChoice(in, context));
+        stage.setRequired<LyricChoice>(LyricBit::choice, parseLyricChoice(in, context));
     }
     else
     {
@@ -302,18 +294,18 @@ void parseLyricContent(Lyric &out, Cursor &in, const ParseContext &context)
     if (in.is("end-line"))
     {
         parseEmpty(in, context);
-        out.setEndLine(true);
+        stage.setFlag(LyricBit::endLine);
         in.next();
     }
     if (in.is("end-paragraph"))
     {
         parseEmpty(in, context);
-        out.setEndParagraph(true);
+        stage.setFlag(LyricBit::endParagraph);
         in.next();
     }
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(LyricBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.atElement())
     {
@@ -325,58 +317,61 @@ void parseLyricContent(Lyric &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Lyric out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeLyric(const Lyric &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.name())
+    if (const auto present = v.name())
     {
-        setAttribute(out, "name", *v.name());
+        setAttribute(out, "name", *present);
     }
-    if (v.timeOnly())
+    if (const auto present = v.timeOnly())
     {
-        setAttribute(out, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", present->toString());
     }
-    if (v.justify())
+    if (const auto present = v.justify())
     {
-        setAttribute(out, "justify", v.justify()->toString());
+        setAttribute(out, "justify", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeLyricContent(v, out);
     out.end();
@@ -385,12 +380,12 @@ void serializeLyric(const Lyric &v, Emitter &out, const char *tag)
 void serializeLyricContent(const Lyric &v, Emitter &out)
 {
     serializeLyricChoice(v.choice(), out);
-    if (v.endLine())
+    if (const auto present = v.endLine())
     {
         out.start("end-line");
         out.end();
     }
-    if (v.endParagraph())
+    if (const auto present = v.endParagraph())
     {
         out.start("end-paragraph");
         out.end();

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,38 +14,35 @@
 namespace {{vars.namespace}}
 {
 
+{{>layout}}
 {{>attributes_impl}}
 {{#value}}
 {{>required_getter_type}}{{type.ident}}::{{ident}}() const noexcept
 {
-    return m_{{ident}};
+    return packRequired<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}});
 }
 
 void {{type.ident}}::set{{name.pascal}}({{type_ref.ident}} value)
 {
-    m_{{ident}} = std::move(value);
+    packSetRequired<{{type_ref.ident}}>(handle(), k{{type.ident}}Layout, {{type.ident}}Bit::{{ident}}, std::move(value));
 }
 
 {{/value}}
 {{ident}} parse{{ident}}(Cursor &in, const ParseContext &context)
 {
-    {{ident}} out;
+{{#is_base}}
+    static_assert(false, "{{ident}}: the templates cannot parse a class that derives from a value class. "
+                         "They do not write a parser for the content of {{ident}}.");
+{{/is_base}}
+    PackStage stage{in.scratch(), k{{ident}}Layout};
 {{>attributes_parse}}
-    parse{{ident}}Content(out, in, context);
-    return out;
-}
-
-void parse{{ident}}Content({{ident}} &out, Cursor &in, const ParseContext &context)
-{
 {{#value}}
-    out.set{{name.pascal}}({{#type_ref.is_value}}parseValue<{{type_ref.ident}}>(in.text(), context, in, nullptr){{/type_ref.is_value}}{{#type_ref.is_primitive_string}}in.text(){{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}parseIntegerValue(in.text(), context, in, nullptr){{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}parseDecimalValue(in.text(), context, in, nullptr){{/type_ref.is_primitive_decimal}});
+    stage.setRequired<{{type_ref.ident}}>({{type.ident}}Bit::{{ident}}, {{#type_ref.is_value}}parseValue<{{type_ref.ident}}>(in.text(), context, in, nullptr){{/type_ref.is_value}}{{#type_ref.is_primitive_string}}in.text(){{/type_ref.is_primitive_string}}{{#type_ref.is_primitive_integer}}parseIntegerValue(in.text(), context, in, nullptr){{/type_ref.is_primitive_integer}}{{#type_ref.is_primitive_decimal}}parseDecimalValue(in.text(), context, in, nullptr){{/type_ref.is_primitive_decimal}});
 {{/value}}
-    in.descend();
-    if (in.atElement())
-    {
-        throwUnknownElement(in);
-    }
-    in.ascend();
+{{>no_children_parse}}
+    {{ident}} out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serialize{{ident}}(const {{ident}} &v, Emitter &out, const char *tag)

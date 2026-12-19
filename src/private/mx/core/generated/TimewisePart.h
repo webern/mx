@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/MusicDataChoice.h"
 
@@ -20,29 +20,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTimewisePartLayout;
+
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class TimewisePart final
+class TimewisePart final : public Packed<kTimewisePartLayout>
 {
   public:
+    using Packed::Packed;
+
     const Token &id() const noexcept;
     void setID(Token value);
     std::span<const MusicDataChoice> musicData() const noexcept;
     void addMusicData(MusicDataChoice value);
     void setMusicData(std::vector<MusicDataChoice> value);
-    bool operator==(const TimewisePart &other) const = default;
-
-  private:
-    Token m_id{};
-    std::vector<MusicDataChoice> m_musicData;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 TimewisePart parseTimewisePart(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseTimewisePartContent(TimewisePart &out, Cursor &in, const ParseContext &context);
 
 void serializeTimewisePart(const TimewisePart &v, Emitter &out, const char *tag);
 

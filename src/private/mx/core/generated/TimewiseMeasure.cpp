@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,112 +14,112 @@
 namespace mx::core
 {
 
-// The optional attributes of TimewiseMeasure, numbered in schema order.
-enum class TimewiseMeasureAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TimewiseMeasureBit
 {
-    text,
-    implicit,
-    nonControlling,
-    width,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        text,
+        implicit,
+        nonControlling,
+        width,
+        id,
+        part,
+    };
 };
 
-bool attributeOpsTimewiseMeasure(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<TimewiseMeasureAttr>(bit))
-    {
-    case TimewiseMeasureAttr::text:
-        return attributeSlotOp<MeasureText>(op, to, from);
-    case TimewiseMeasureAttr::implicit:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case TimewiseMeasureAttr::nonControlling:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case TimewiseMeasureAttr::width:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case TimewiseMeasureAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kTimewiseMeasureFields = packFields({
+    packRequiredValue<CompactString>(),
+    packValue<MeasureText>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<Tenths>(),
+    packValue<Token>(),
+    packRequiredList<TimewisePart>(),
+});
+constinit const PackLayout kTimewiseMeasureLayout = packLayout(kTimewiseMeasureFields);
 
 std::string_view TimewiseMeasure::number() const noexcept
 {
-    return m_number;
+    return packRequired<CompactString>(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::number);
 }
 
 void TimewiseMeasure::setNumber(CompactString value)
 {
-    m_number = std::move(value);
+    packSetRequired<CompactString>(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::number, std::move(value));
 }
 
 OptRef<MeasureText> TimewiseMeasure::text() const noexcept
 {
-    return m_attributes.get<MeasureText>(TimewiseMeasureAttr::text);
+    return packOptional<MeasureText>(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::text);
 }
 
 void TimewiseMeasure::setText(std::optional<MeasureText> value)
 {
-    m_attributes.set(TimewiseMeasureAttr::text, std::move(value));
+    packSetOptional(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::text, std::move(value));
 }
 
 OptRef<YesNo> TimewiseMeasure::implicit() const noexcept
 {
-    return m_attributes.get<YesNo>(TimewiseMeasureAttr::implicit);
+    return packOptional<YesNo>(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::implicit);
 }
 
 void TimewiseMeasure::setImplicit(std::optional<YesNo> value)
 {
-    m_attributes.set(TimewiseMeasureAttr::implicit, std::move(value));
+    packSetOptional(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::implicit, std::move(value));
 }
 
 OptRef<YesNo> TimewiseMeasure::nonControlling() const noexcept
 {
-    return m_attributes.get<YesNo>(TimewiseMeasureAttr::nonControlling);
+    return packOptional<YesNo>(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::nonControlling);
 }
 
 void TimewiseMeasure::setNonControlling(std::optional<YesNo> value)
 {
-    m_attributes.set(TimewiseMeasureAttr::nonControlling, std::move(value));
+    packSetOptional(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::nonControlling, std::move(value));
 }
 
 OptRef<Tenths> TimewiseMeasure::width() const noexcept
 {
-    return m_attributes.get<Tenths>(TimewiseMeasureAttr::width);
+    return packOptional<Tenths>(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::width);
 }
 
 void TimewiseMeasure::setWidth(std::optional<Tenths> value)
 {
-    m_attributes.set(TimewiseMeasureAttr::width, std::move(value));
+    packSetOptional(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::width, std::move(value));
 }
 
 OptRef<Token> TimewiseMeasure::id() const noexcept
 {
-    return m_attributes.get<Token>(TimewiseMeasureAttr::id);
+    return packOptional<Token>(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::id);
 }
 
 void TimewiseMeasure::setID(std::optional<Token> value)
 {
-    m_attributes.set(TimewiseMeasureAttr::id, std::move(value));
+    packSetOptional(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::id, std::move(value));
 }
 
 std::span<const TimewisePart> TimewiseMeasure::part() const noexcept
 {
-    return m_part.items();
+    return packRequiredSpan<TimewisePart>(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::part);
 }
 
 void TimewiseMeasure::addPart(TimewisePart value)
 {
-    m_part.add(std::move(value));
+    packAdd<TimewisePart>(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::part, std::move(value));
 }
 
 void TimewiseMeasure::setPart(OneOrMore<TimewisePart> value)
 {
-    m_part = std::move(value);
+    packSetRequiredList(handle(), kTimewiseMeasureLayout, TimewiseMeasureBit::part, std::move(value));
 }
 
 TimewiseMeasure parseTimewiseMeasure(Cursor &in, const ParseContext &context)
 {
-    TimewiseMeasure out;
+    PackStage stage{in.scratch(), kTimewiseMeasureLayout};
     bool seen_number = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -129,27 +130,28 @@ TimewiseMeasure parseTimewiseMeasure(Cursor &in, const ParseContext &context)
         if (a.name == "number")
         {
             seen_number = true;
-            out.setNumber(a.value);
+            stage.setRequired<CompactString>(TimewiseMeasureBit::number, a.value);
         }
         else if (a.name == "text")
         {
-            out.setText(parseValue<MeasureText>(a.value, context, in, "text"));
+            stage.set<MeasureText>(TimewiseMeasureBit::text, parseValue<MeasureText>(a.value, context, in, "text"));
         }
         else if (a.name == "implicit")
         {
-            out.setImplicit(parseValue<YesNo>(a.value, context, in, "implicit"));
+            stage.set<YesNo>(TimewiseMeasureBit::implicit, parseValue<YesNo>(a.value, context, in, "implicit"));
         }
         else if (a.name == "non-controlling")
         {
-            out.setNonControlling(parseValue<YesNo>(a.value, context, in, "non-controlling"));
+            stage.set<YesNo>(TimewiseMeasureBit::nonControlling,
+                             parseValue<YesNo>(a.value, context, in, "non-controlling"));
         }
         else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
+            stage.set<Tenths>(TimewiseMeasureBit::width, parseValue<Tenths>(a.value, context, in, "width"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(TimewiseMeasureBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -160,24 +162,16 @@ TimewiseMeasure parseTimewiseMeasure(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "number");
     }
-    parseTimewiseMeasureContent(out, in, context);
-    return out;
-}
-
-void parseTimewiseMeasureContent(TimewiseMeasure &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!in.is("part"))
     {
         throwMissingOrMisplaced(in, "part");
     }
-    out.setPart(OneOrMore<TimewisePart>{parseTimewisePart(in, context)});
-    in.next();
-    while (in.is("part"))
+    do
     {
-        out.addPart(parseTimewisePart(in, context));
+        stage.add<TimewisePart>(TimewiseMeasureBit::part, parseTimewisePart(in, context));
         in.next();
-    }
+    } while (in.is("part"));
     if (in.atElement())
     {
         if (in.is("part"))
@@ -187,31 +181,34 @@ void parseTimewiseMeasureContent(TimewiseMeasure &out, Cursor &in, const ParseCo
         throwUnknownElement(in);
     }
     in.ascend();
+    TimewiseMeasure out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeTimewiseMeasure(const TimewiseMeasure &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "number", v.number());
-    if (v.text())
+    if (const auto present = v.text())
     {
-        setAttribute(out, "text", v.text()->toString());
+        setAttribute(out, "text", present->toString());
     }
-    if (v.implicit())
+    if (const auto present = v.implicit())
     {
-        setAttribute(out, "implicit", v.implicit()->toString());
+        setAttribute(out, "implicit", present->toString());
     }
-    if (v.nonControlling())
+    if (const auto present = v.nonControlling())
     {
-        setAttribute(out, "non-controlling", v.nonControlling()->toString());
+        setAttribute(out, "non-controlling", present->toString());
     }
-    if (v.width())
+    if (const auto present = v.width())
     {
-        setAttribute(out, "width", v.width()->toString());
+        setAttribute(out, "width", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeTimewiseMeasureContent(v, out);
     out.end();

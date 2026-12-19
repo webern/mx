@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct WaitBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        player,
+        timeOnly,
+    };
+};
+
+constexpr auto kWaitFields = packFields({
+    packValue<Token>(),
+    packValue<TimeOnly>(),
+});
+constinit const PackLayout kWaitLayout = packLayout(kWaitFields);
+
 OptRef<Token> Wait::player() const noexcept
 {
-    return OptRef<Token>::of(m_player);
+    return packOptional<Token>(handle(), kWaitLayout, WaitBit::player);
 }
 
 void Wait::setPlayer(std::optional<Token> value)
 {
-    m_player = std::move(value);
+    packSetOptional(handle(), kWaitLayout, WaitBit::player, std::move(value));
 }
 
 OptRef<TimeOnly> Wait::timeOnly() const noexcept
 {
-    return OptRef<TimeOnly>::of(m_timeOnly);
+    return packOptional<TimeOnly>(handle(), kWaitLayout, WaitBit::timeOnly);
 }
 
 void Wait::setTimeOnly(std::optional<TimeOnly> value)
 {
-    m_timeOnly = std::move(value);
+    packSetOptional(handle(), kWaitLayout, WaitBit::timeOnly, std::move(value));
 }
 
 Wait parseWait(Cursor &in, const ParseContext &context)
 {
-    Wait out;
+    PackStage stage{in.scratch(), kWaitLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,43 +63,38 @@ Wait parseWait(Cursor &in, const ParseContext &context)
         }
         if (a.name == "player")
         {
-            out.setPlayer(parseValue<Token>(a.value, context, in, "player"));
+            stage.set<Token>(WaitBit::player, parseValue<Token>(a.value, context, in, "player"));
         }
         else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
+            stage.set<TimeOnly>(WaitBit::timeOnly, parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseWaitContent(out, in, context);
-    return out;
-}
-
-void parseWaitContent(Wait &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Wait out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeWait(const Wait &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.player())
+    if (const auto present = v.player())
     {
-        setAttribute(out, "player", v.player()->toString());
+        setAttribute(out, "player", present->toString());
     }
-    if (v.timeOnly())
+    if (const auto present = v.timeOnly())
     {
-        setAttribute(out, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", present->toString());
     }
     serializeWaitContent(v, out);
     out.end();

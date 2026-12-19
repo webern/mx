@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,162 +14,155 @@
 namespace mx::core
 {
 
-// The optional attributes of Inversion, numbered in schema order.
-enum class InversionAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct InversionBit
 {
-    text,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        text,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsInversion(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<InversionAttr>(bit))
-    {
-    case InversionAttr::text:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case InversionAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case InversionAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case InversionAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case InversionAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case InversionAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case InversionAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case InversionAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case InversionAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case InversionAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kInversionFields = packFields({
+    packValue<CompactString>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packRequiredValue<NonNegativeInteger>(),
+});
+constinit const PackLayout kInversionLayout = packLayout(kInversionFields);
 
 OptRef<CompactString> Inversion::text() const noexcept
 {
-    return m_attributes.get<CompactString>(InversionAttr::text);
+    return packOptional<CompactString>(handle(), kInversionLayout, InversionBit::text);
 }
 
 void Inversion::setText(std::optional<CompactString> value)
 {
-    m_attributes.set(InversionAttr::text, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::text, std::move(value));
 }
 
 OptRef<Tenths> Inversion::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(InversionAttr::defaultX);
+    return packOptional<Tenths>(handle(), kInversionLayout, InversionBit::defaultX);
 }
 
 void Inversion::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(InversionAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Inversion::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(InversionAttr::defaultY);
+    return packOptional<Tenths>(handle(), kInversionLayout, InversionBit::defaultY);
 }
 
 void Inversion::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(InversionAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Inversion::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(InversionAttr::relativeX);
+    return packOptional<Tenths>(handle(), kInversionLayout, InversionBit::relativeX);
 }
 
 void Inversion::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(InversionAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Inversion::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(InversionAttr::relativeY);
+    return packOptional<Tenths>(handle(), kInversionLayout, InversionBit::relativeY);
 }
 
 void Inversion::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(InversionAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Inversion::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(InversionAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kInversionLayout, InversionBit::fontFamily);
 }
 
 void Inversion::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(InversionAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Inversion::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(InversionAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kInversionLayout, InversionBit::fontStyle);
 }
 
 void Inversion::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(InversionAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Inversion::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(InversionAttr::fontSize);
+    return packOptional<FontSize>(handle(), kInversionLayout, InversionBit::fontSize);
 }
 
 void Inversion::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(InversionAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Inversion::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(InversionAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kInversionLayout, InversionBit::fontWeight);
 }
 
 void Inversion::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(InversionAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Inversion::color() const noexcept
 {
-    return m_attributes.get<Color>(InversionAttr::color);
+    return packOptional<Color>(handle(), kInversionLayout, InversionBit::color);
 }
 
 void Inversion::setColor(std::optional<Color> value)
 {
-    m_attributes.set(InversionAttr::color, std::move(value));
+    packSetOptional(handle(), kInversionLayout, InversionBit::color, std::move(value));
 }
 
 const NonNegativeInteger &Inversion::value() const noexcept
 {
-    return m_value;
+    return packRequired<NonNegativeInteger>(handle(), kInversionLayout, InversionBit::value);
 }
 
 void Inversion::setValue(NonNegativeInteger value)
 {
-    m_value = std::move(value);
+    packSetRequired<NonNegativeInteger>(handle(), kInversionLayout, InversionBit::value, std::move(value));
 }
 
 Inversion parseInversion(Cursor &in, const ParseContext &context)
 {
-    Inversion out;
+    PackStage stage{in.scratch(), kInversionLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -177,106 +171,106 @@ Inversion parseInversion(Cursor &in, const ParseContext &context)
         }
         if (a.name == "text")
         {
-            out.setText(a.value);
+            stage.set<CompactString>(InversionBit::text, a.value);
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(InversionBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(InversionBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(InversionBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(InversionBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(InversionBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(InversionBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(InversionBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(InversionBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(InversionBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseInversionContent(out, in, context);
-    return out;
-}
-
-void parseInversionContent(Inversion &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+    stage.setRequired<NonNegativeInteger>(InversionBit::value,
+                                          parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Inversion out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeInversion(const Inversion &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.text())
+    if (const auto present = v.text())
     {
-        setAttribute(out, "text", *v.text());
+        setAttribute(out, "text", *present);
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeInversionContent(v, out);
     out.end();

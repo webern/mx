@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,159 +14,197 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct AttributesBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        editorial,
+        divisions,
+        staves,
+        partSymbol,
+        instruments,
+        choice,
+        key,
+        time,
+        clef,
+        staffDetails,
+        directive,
+        measureStyle,
+    };
+};
+
+constexpr auto kAttributesFields = packFields({
+    packRequiredValue<EditorialGroup>(),
+    packValue<PositiveDivisions>(),
+    packValue<NonNegativeInteger>(),
+    packValue<PartSymbol>(),
+    packValue<NonNegativeInteger>(),
+    packRequiredValue<AttributesChoice>(),
+    packList<Key>(),
+    packList<Time>(),
+    packList<Clef>(),
+    packList<StaffDetails>(),
+    packList<Directive>(),
+    packList<MeasureStyle>(),
+});
+constinit const PackLayout kAttributesLayout = packLayout(kAttributesFields);
+
 const EditorialGroup &Attributes::editorial() const noexcept
 {
-    return m_editorial;
+    return packRequired<EditorialGroup>(handle(), kAttributesLayout, AttributesBit::editorial);
 }
 
 void Attributes::setEditorial(EditorialGroup value)
 {
-    m_editorial = std::move(value);
+    packSetRequired<EditorialGroup>(handle(), kAttributesLayout, AttributesBit::editorial, std::move(value));
 }
 
 OptRef<PositiveDivisions> Attributes::divisions() const noexcept
 {
-    return OptRef<PositiveDivisions>::of(m_divisions);
+    return packOptional<PositiveDivisions>(handle(), kAttributesLayout, AttributesBit::divisions);
 }
 
 void Attributes::setDivisions(std::optional<PositiveDivisions> value)
 {
-    m_divisions = std::move(value);
+    packSetOptional(handle(), kAttributesLayout, AttributesBit::divisions, std::move(value));
 }
 
 std::span<const Key> Attributes::key() const noexcept
 {
-    return m_key;
+    return packSpan<Key>(handle(), kAttributesLayout, AttributesBit::key);
 }
 
 void Attributes::addKey(Key value)
 {
-    m_key.push_back(std::move(value));
+    packAdd<Key>(handle(), kAttributesLayout, AttributesBit::key, std::move(value));
 }
 
 void Attributes::setKey(std::vector<Key> value)
 {
-    m_key = std::move(value);
+    packSetList(handle(), kAttributesLayout, AttributesBit::key, std::move(value));
 }
 
 std::span<const Time> Attributes::time() const noexcept
 {
-    return m_time;
+    return packSpan<Time>(handle(), kAttributesLayout, AttributesBit::time);
 }
 
 void Attributes::addTime(Time value)
 {
-    m_time.push_back(std::move(value));
+    packAdd<Time>(handle(), kAttributesLayout, AttributesBit::time, std::move(value));
 }
 
 void Attributes::setTime(std::vector<Time> value)
 {
-    m_time = std::move(value);
+    packSetList(handle(), kAttributesLayout, AttributesBit::time, std::move(value));
 }
 
 OptRef<NonNegativeInteger> Attributes::staves() const noexcept
 {
-    return OptRef<NonNegativeInteger>::of(m_staves);
+    return packOptional<NonNegativeInteger>(handle(), kAttributesLayout, AttributesBit::staves);
 }
 
 void Attributes::setStaves(std::optional<NonNegativeInteger> value)
 {
-    m_staves = std::move(value);
+    packSetOptional(handle(), kAttributesLayout, AttributesBit::staves, std::move(value));
 }
 
 OptRef<PartSymbol> Attributes::partSymbol() const noexcept
 {
-    return OptRef<PartSymbol>::of(m_partSymbol);
+    return packOptional<PartSymbol>(handle(), kAttributesLayout, AttributesBit::partSymbol);
 }
 
 void Attributes::setPartSymbol(std::optional<PartSymbol> value)
 {
-    m_partSymbol = std::move(value);
+    packSetOptional(handle(), kAttributesLayout, AttributesBit::partSymbol, std::move(value));
 }
 
 OptRef<NonNegativeInteger> Attributes::instruments() const noexcept
 {
-    return OptRef<NonNegativeInteger>::of(m_instruments);
+    return packOptional<NonNegativeInteger>(handle(), kAttributesLayout, AttributesBit::instruments);
 }
 
 void Attributes::setInstruments(std::optional<NonNegativeInteger> value)
 {
-    m_instruments = std::move(value);
+    packSetOptional(handle(), kAttributesLayout, AttributesBit::instruments, std::move(value));
 }
 
 std::span<const Clef> Attributes::clef() const noexcept
 {
-    return m_clef;
+    return packSpan<Clef>(handle(), kAttributesLayout, AttributesBit::clef);
 }
 
 void Attributes::addClef(Clef value)
 {
-    m_clef.push_back(std::move(value));
+    packAdd<Clef>(handle(), kAttributesLayout, AttributesBit::clef, std::move(value));
 }
 
 void Attributes::setClef(std::vector<Clef> value)
 {
-    m_clef = std::move(value);
+    packSetList(handle(), kAttributesLayout, AttributesBit::clef, std::move(value));
 }
 
 std::span<const StaffDetails> Attributes::staffDetails() const noexcept
 {
-    return m_staffDetails;
+    return packSpan<StaffDetails>(handle(), kAttributesLayout, AttributesBit::staffDetails);
 }
 
 void Attributes::addStaffDetails(StaffDetails value)
 {
-    m_staffDetails.push_back(std::move(value));
+    packAdd<StaffDetails>(handle(), kAttributesLayout, AttributesBit::staffDetails, std::move(value));
 }
 
 void Attributes::setStaffDetails(std::vector<StaffDetails> value)
 {
-    m_staffDetails = std::move(value);
+    packSetList(handle(), kAttributesLayout, AttributesBit::staffDetails, std::move(value));
 }
 
 const AttributesChoice &Attributes::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<AttributesChoice>(handle(), kAttributesLayout, AttributesBit::choice);
 }
 
 void Attributes::setChoice(AttributesChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<AttributesChoice>(handle(), kAttributesLayout, AttributesBit::choice, std::move(value));
 }
 
 std::span<const Directive> Attributes::directive() const noexcept
 {
-    return m_directive;
+    return packSpan<Directive>(handle(), kAttributesLayout, AttributesBit::directive);
 }
 
 void Attributes::addDirective(Directive value)
 {
-    m_directive.push_back(std::move(value));
+    packAdd<Directive>(handle(), kAttributesLayout, AttributesBit::directive, std::move(value));
 }
 
 void Attributes::setDirective(std::vector<Directive> value)
 {
-    m_directive = std::move(value);
+    packSetList(handle(), kAttributesLayout, AttributesBit::directive, std::move(value));
 }
 
 std::span<const MeasureStyle> Attributes::measureStyle() const noexcept
 {
-    return m_measureStyle;
+    return packSpan<MeasureStyle>(handle(), kAttributesLayout, AttributesBit::measureStyle);
 }
 
 void Attributes::addMeasureStyle(MeasureStyle value)
 {
-    m_measureStyle.push_back(std::move(value));
+    packAdd<MeasureStyle>(handle(), kAttributesLayout, AttributesBit::measureStyle, std::move(value));
 }
 
 void Attributes::setMeasureStyle(std::vector<MeasureStyle> value)
 {
-    m_measureStyle = std::move(value);
+    packSetList(handle(), kAttributesLayout, AttributesBit::measureStyle, std::move(value));
 }
 
 Attributes parseAttributes(Cursor &in, const ParseContext &context)
 {
-    Attributes out;
+    PackStage stage{in.scratch(), kAttributesLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -174,69 +213,66 @@ Attributes parseAttributes(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseAttributesContent(out, in, context);
-    return out;
-}
-
-void parseAttributesContent(Attributes &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(AttributesBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.is("divisions"))
     {
-        out.setDivisions(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        stage.set<PositiveDivisions>(AttributesBit::divisions,
+                                     parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
         in.next();
     }
     while (in.is("key"))
     {
-        out.addKey(parseKey(in, context));
+        stage.add<Key>(AttributesBit::key, parseKey(in, context));
         in.next();
     }
     while (in.is("time"))
     {
-        out.addTime(parseTime(in, context));
+        stage.add<Time>(AttributesBit::time, parseTime(in, context));
         in.next();
     }
     if (in.is("staves"))
     {
-        out.setStaves(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        stage.set<NonNegativeInteger>(AttributesBit::staves,
+                                      parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("part-symbol"))
     {
-        out.setPartSymbol(parsePartSymbol(in, context));
+        stage.set<PartSymbol>(AttributesBit::partSymbol, parsePartSymbol(in, context));
         in.next();
     }
     if (in.is("instruments"))
     {
-        out.setInstruments(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        stage.set<NonNegativeInteger>(AttributesBit::instruments,
+                                      parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     while (in.is("clef"))
     {
-        out.addClef(parseClef(in, context));
+        stage.add<Clef>(AttributesBit::clef, parseClef(in, context));
         in.next();
     }
     while (in.is("staff-details"))
     {
-        out.addStaffDetails(parseStaffDetails(in, context));
+        stage.add<StaffDetails>(AttributesBit::staffDetails, parseStaffDetails(in, context));
         in.next();
     }
     if ((in.is("transpose") || in.is("for-part")))
     {
-        out.setChoice(parseAttributesChoice(in, context));
+        stage.setRequired<AttributesChoice>(AttributesBit::choice, parseAttributesChoice(in, context));
     }
     while (in.is("directive"))
     {
-        out.addDirective(parseDirective(in, context));
+        stage.add<Directive>(AttributesBit::directive, parseDirective(in, context));
         in.next();
     }
     while (in.is("measure-style"))
     {
-        out.addMeasureStyle(parseMeasureStyle(in, context));
+        stage.add<MeasureStyle>(AttributesBit::measureStyle, parseMeasureStyle(in, context));
         in.next();
     }
     if (in.atElement())
@@ -251,6 +287,9 @@ void parseAttributesContent(Attributes &out, Cursor &in, const ParseContext &con
         throwUnknownElement(in);
     }
     in.ascend();
+    Attributes out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeAttributes(const Attributes &v, Emitter &out, const char *tag)
@@ -263,9 +302,9 @@ void serializeAttributes(const Attributes &v, Emitter &out, const char *tag)
 void serializeAttributesContent(const Attributes &v, Emitter &out)
 {
     serializeEditorialGroup(v.editorial(), out);
-    if (v.divisions())
+    if (const auto present = v.divisions())
     {
-        writeTextElement(out, "divisions", v.divisions()->toString());
+        writeTextElement(out, "divisions", present->toString());
     }
     for (const auto &item : v.key())
     {
@@ -275,17 +314,17 @@ void serializeAttributesContent(const Attributes &v, Emitter &out)
     {
         serializeTime(item, out, "time");
     }
-    if (v.staves())
+    if (const auto present = v.staves())
     {
-        writeTextElement(out, "staves", v.staves()->toString());
+        writeTextElement(out, "staves", present->toString());
     }
-    if (v.partSymbol())
+    if (const auto present = v.partSymbol())
     {
-        serializePartSymbol(*v.partSymbol(), out, "part-symbol");
+        serializePartSymbol(*present, out, "part-symbol");
     }
-    if (v.instruments())
+    if (const auto present = v.instruments())
     {
-        writeTextElement(out, "instruments", v.instruments()->toString());
+        writeTextElement(out, "instruments", present->toString());
     }
     for (const auto &item : v.clef())
     {

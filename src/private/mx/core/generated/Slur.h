@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
@@ -15,7 +15,6 @@
 #include "mx/core/generated/StartStopContinue.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -26,15 +25,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class SlurAttr : std::uint32_t;
-bool attributeOpsSlur(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kSlurLayout;
 
 /// Slur types are empty. Most slurs are represented with two elements: one with a start type, and
 /// one with a stop type. Slurs can add more elements using a continue type. This is typically used
 /// to specify the formatting of cross-system slurs, or to specify the shape of very complex slurs.
-class Slur final
+class Slur final : public Packed<kSlurLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStopContinue &type() const noexcept;
     void setType(StartStopContinue value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
@@ -73,19 +73,11 @@ class Slur final
     void setColor(std::optional<Color> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const Slur &other) const = default;
-
-  private:
-    AttributeSet<SlurAttr, &attributeOpsSlur> m_attributes;
-    StartStopContinue m_type{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Slur parseSlur(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseSlurContent(Slur &out, Cursor &in, const ParseContext &context);
 
 void serializeSlur(const Slur &v, Emitter &out, const char *tag);
 

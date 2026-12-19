@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,37 +14,60 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MetronomeChoiceGroup2GroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        metronomeRelation,
+        metronomeNote,
+    };
+};
+
+constexpr auto kMetronomeChoiceGroup2GroupFields = packFields({
+    packRequiredValue<CompactString>(),
+    packRequiredList<MetronomeNote>(),
+});
+constinit const PackLayout kMetronomeChoiceGroup2GroupLayout = packLayout(kMetronomeChoiceGroup2GroupFields);
+
 std::string_view MetronomeChoiceGroup2Group::metronomeRelation() const noexcept
 {
-    return m_metronomeRelation;
+    return packRequired<CompactString>(handle(), kMetronomeChoiceGroup2GroupLayout,
+                                       MetronomeChoiceGroup2GroupBit::metronomeRelation);
 }
 
 void MetronomeChoiceGroup2Group::setMetronomeRelation(CompactString value)
 {
-    m_metronomeRelation = std::move(value);
+    packSetRequired<CompactString>(handle(), kMetronomeChoiceGroup2GroupLayout,
+                                   MetronomeChoiceGroup2GroupBit::metronomeRelation, std::move(value));
 }
 
 std::span<const MetronomeNote> MetronomeChoiceGroup2Group::metronomeNote() const noexcept
 {
-    return m_metronomeNote.items();
+    return packRequiredSpan<MetronomeNote>(handle(), kMetronomeChoiceGroup2GroupLayout,
+                                           MetronomeChoiceGroup2GroupBit::metronomeNote);
 }
 
 void MetronomeChoiceGroup2Group::addMetronomeNote(MetronomeNote value)
 {
-    m_metronomeNote.add(std::move(value));
+    packAdd<MetronomeNote>(handle(), kMetronomeChoiceGroup2GroupLayout, MetronomeChoiceGroup2GroupBit::metronomeNote,
+                           std::move(value));
 }
 
 void MetronomeChoiceGroup2Group::setMetronomeNote(OneOrMore<MetronomeNote> value)
 {
-    m_metronomeNote = std::move(value);
+    packSetRequiredList(handle(), kMetronomeChoiceGroup2GroupLayout, MetronomeChoiceGroup2GroupBit::metronomeNote,
+                        std::move(value));
 }
 
 MetronomeChoiceGroup2Group parseMetronomeChoiceGroup2Group(Cursor &in, const ParseContext &context)
 {
-    MetronomeChoiceGroup2Group out;
+    PackStage stage{in.scratch(), kMetronomeChoiceGroup2GroupLayout};
     if (in.is("metronome-relation"))
     {
-        out.setMetronomeRelation(in.text());
+        stage.setRequired<CompactString>(MetronomeChoiceGroup2GroupBit::metronomeRelation, in.text());
         in.next();
     }
     else
@@ -54,13 +78,13 @@ MetronomeChoiceGroup2Group parseMetronomeChoiceGroup2Group(Cursor &in, const Par
     {
         throwMissingOrMisplaced(in, "metronome-note");
     }
-    out.setMetronomeNote(OneOrMore<MetronomeNote>{parseMetronomeNote(in, context)});
-    in.next();
-    while (in.is("metronome-note"))
+    do
     {
-        out.addMetronomeNote(parseMetronomeNote(in, context));
+        stage.add<MetronomeNote>(MetronomeChoiceGroup2GroupBit::metronomeNote, parseMetronomeNote(in, context));
         in.next();
-    }
+    } while (in.is("metronome-note"));
+    MetronomeChoiceGroup2Group out;
+    PackParsing::build(out, stage);
     return out;
 }
 

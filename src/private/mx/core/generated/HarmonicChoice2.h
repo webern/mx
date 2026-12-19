@@ -2,12 +2,14 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/Empty.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -17,11 +19,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kHarmonicChoice2Layout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class HarmonicChoice2 final
+class HarmonicChoice2 final : public PackedChoice<kHarmonicChoice2Layout>
 {
   public:
     enum class Kind
@@ -40,59 +44,53 @@ class HarmonicChoice2 final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isBasePitch() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::basePitch;
     }
 
-    /// Precondition: isBasePitch().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asBasePitch() const noexcept
     {
-        assert(isBasePitch());
-        return *std::get_if<0>(&m_value);
+        return packGet<Empty>(0);
     }
 
     bool isTouchingPitch() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::touchingPitch;
     }
 
-    /// Precondition: isTouchingPitch().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asTouchingPitch() const noexcept
     {
-        assert(isTouchingPitch());
-        return *std::get_if<1>(&m_value);
+        return packGet<Empty>(1);
     }
 
     bool isSoundingPitch() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::soundingPitch;
     }
 
-    /// Precondition: isSoundingPitch().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asSoundingPitch() const noexcept
     {
-        assert(isSoundingPitch());
-        return *std::get_if<2>(&m_value);
+        return packGet<Empty>(2);
     }
-
-    bool operator==(const HarmonicChoice2 &other) const = default;
 
   private:
-    using Storage = std::variant<Empty, Empty, Empty>;
-
-    explicit HarmonicChoice2(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    HarmonicChoice2(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 HarmonicChoice2 parseHarmonicChoice2(Cursor &in, const ParseContext &context);
 
 void serializeHarmonicChoice2(const HarmonicChoice2 &v, Emitter &out);

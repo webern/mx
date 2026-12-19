@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,49 +14,71 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DegreeBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        printObject,
+        degreeValue,
+        degreeAlter,
+        degreeType,
+    };
+};
+
+constexpr auto kDegreeFields = packFields({
+    packValue<YesNo>(),
+    packRequiredValue<DegreeValue>(),
+    packRequiredValue<DegreeAlter>(),
+    packRequiredValue<DegreeType>(),
+});
+constinit const PackLayout kDegreeLayout = packLayout(kDegreeFields);
+
 OptRef<YesNo> Degree::printObject() const noexcept
 {
-    return OptRef<YesNo>::of(m_printObject);
+    return packOptional<YesNo>(handle(), kDegreeLayout, DegreeBit::printObject);
 }
 
 void Degree::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    packSetOptional(handle(), kDegreeLayout, DegreeBit::printObject, std::move(value));
 }
 
 const DegreeValue &Degree::degreeValue() const noexcept
 {
-    return m_degreeValue;
+    return packRequired<DegreeValue>(handle(), kDegreeLayout, DegreeBit::degreeValue);
 }
 
 void Degree::setDegreeValue(DegreeValue value)
 {
-    m_degreeValue = std::move(value);
+    packSetRequired<DegreeValue>(handle(), kDegreeLayout, DegreeBit::degreeValue, std::move(value));
 }
 
 const DegreeAlter &Degree::degreeAlter() const noexcept
 {
-    return m_degreeAlter;
+    return packRequired<DegreeAlter>(handle(), kDegreeLayout, DegreeBit::degreeAlter);
 }
 
 void Degree::setDegreeAlter(DegreeAlter value)
 {
-    m_degreeAlter = std::move(value);
+    packSetRequired<DegreeAlter>(handle(), kDegreeLayout, DegreeBit::degreeAlter, std::move(value));
 }
 
 const DegreeType &Degree::degreeType() const noexcept
 {
-    return m_degreeType;
+    return packRequired<DegreeType>(handle(), kDegreeLayout, DegreeBit::degreeType);
 }
 
 void Degree::setDegreeType(DegreeType value)
 {
-    m_degreeType = std::move(value);
+    packSetRequired<DegreeType>(handle(), kDegreeLayout, DegreeBit::degreeType, std::move(value));
 }
 
 Degree parseDegree(Cursor &in, const ParseContext &context)
 {
-    Degree out;
+    PackStage stage{in.scratch(), kDegreeLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -64,23 +87,17 @@ Degree parseDegree(Cursor &in, const ParseContext &context)
         }
         if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(DegreeBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseDegreeContent(out, in, context);
-    return out;
-}
-
-void parseDegreeContent(Degree &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("degree-value"))
     {
-        out.setDegreeValue(parseDegreeValue(in, context));
+        stage.setRequired<DegreeValue>(DegreeBit::degreeValue, parseDegreeValue(in, context));
         in.next();
     }
     else
@@ -89,7 +106,7 @@ void parseDegreeContent(Degree &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("degree-alter"))
     {
-        out.setDegreeAlter(parseDegreeAlter(in, context));
+        stage.setRequired<DegreeAlter>(DegreeBit::degreeAlter, parseDegreeAlter(in, context));
         in.next();
     }
     else
@@ -98,7 +115,7 @@ void parseDegreeContent(Degree &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("degree-type"))
     {
-        out.setDegreeType(parseDegreeType(in, context));
+        stage.setRequired<DegreeType>(DegreeBit::degreeType, parseDegreeType(in, context));
         in.next();
     }
     else
@@ -114,14 +131,17 @@ void parseDegreeContent(Degree &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Degree out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeDegree(const Degree &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
     serializeDegreeContent(v, out);
     out.end();

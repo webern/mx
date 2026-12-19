@@ -13,19 +13,23 @@
 namespace mx::core
 {
 
-MetronomeChoice::MetronomeChoice()
-{
-    *this = MetronomeChoice::group(MetronomeChoiceGroup{});
-}
+// In the order of MetronomeChoice::Kind.
+constexpr PackAlternative kMetronomeChoiceAlternatives[] = {
+    packAlternative<MetronomeChoiceGroup>(),
+    packAlternative<MetronomeChoiceGroup2>(),
+};
+constinit const PackChoiceLayout kMetronomeChoiceLayout = packChoiceLayout(kMetronomeChoiceAlternatives, 0);
+
+MetronomeChoice::MetronomeChoice() = default;
 
 MetronomeChoice MetronomeChoice::group(MetronomeChoiceGroup value)
 {
-    return MetronomeChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return MetronomeChoice{Kind::group, std::move(value)};
 }
 
 MetronomeChoice MetronomeChoice::group2(MetronomeChoiceGroup2 value)
 {
-    return MetronomeChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return MetronomeChoice{Kind::group2, std::move(value)};
 }
 
 MetronomeChoice parseMetronomeChoice(Cursor &in, const ParseContext &context)

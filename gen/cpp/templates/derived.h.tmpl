@@ -18,11 +18,9 @@
 {{#any_language}}
 #include "mx/core/Language.h"
 {{/any_language}}
-{{>attributes_include}}
+#include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
-{{#attribute_set}}
-#include <cstdint>
-{{/attribute_set}}
 #include <optional>
 #include <string>
 
@@ -33,7 +31,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-{{>attributes_decl}}
+/// The layout of the attributes that {{ident}} adds to its base class.
+extern const PackLayout k{{ident}}Layout;
+
 {{#doc_lines}}
 /// {{value}}
 {{/doc_lines}}
@@ -42,15 +42,59 @@ class ParseContext;
 class {{ident}} : public {{base.ident}}
 {
 public:
+    {{ident}}() = default;
+
+    /// See Packed.
+    explicit {{ident}}(PackContext &context) : {{base.ident}}{packMakeWith<{{base.ident}}>(context)}, m_added{context}
+    {
+    }
+
+    /// See Packed.
+    {{ident}}(PackPackedCopy, const {{ident}} &other)
+        : {{base.ident}}{packPackedCopyOf<{{base.ident}}>(other)}, m_added{kPackPackedCopy, other.m_added}
+    {
+    }
+
 {{>attributes_api}}
     bool operator==(const {{ident}} &other) const = default;
 
+    /// See Packed. A class that has two handles has to do this for both.
+    void packSettle(PackArena *arena);
+
 private:
-{{>attributes_members}}
+    friend struct PackParsing;
+
+    /// See PackParsing::seal.
+    void packSeal(PackArena *arena);
+
+    // The handle in the base class only has the members of the base class. The
+    // attributes that are added here have a handle of their own.
+    class Added final : public Packed<k{{ident}}Layout>
+    {
+    public:
+        using Packed::Packed;
+        using Packed::handle;
+    };
+
+    // These hide the functions of the base class, which return the first handle.
+    const PackHandle &handle() const noexcept
+    {
+        return m_added.handle();
+    }
+
+    PackHandle &handle() noexcept
+    {
+        return m_added.handle();
+    }
+
+    Added m_added;
 };
 
+/// Both handles can be moved by copying their bytes. See PackHandle.
+template <> inline constexpr bool kRelocatable<{{ident}}> = true;
+
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 {{ident}} parse{{ident}}(Cursor &in, const ParseContext &context);
 
 void serialize{{ident}}(const {{ident}} &v, Emitter &out, const char *tag);

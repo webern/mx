@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LineWidthBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        value,
+    };
+};
+
+constexpr auto kLineWidthFields = packFields({
+    packRequiredValue<LineWidthType>(),
+    packRequiredValue<Tenths>(),
+});
+constinit const PackLayout kLineWidthLayout = packLayout(kLineWidthFields);
+
 const LineWidthType &LineWidth::type() const noexcept
 {
-    return m_type;
+    return packRequired<LineWidthType>(handle(), kLineWidthLayout, LineWidthBit::type);
 }
 
 void LineWidth::setType(LineWidthType value)
 {
-    m_type = std::move(value);
+    packSetRequired<LineWidthType>(handle(), kLineWidthLayout, LineWidthBit::type, std::move(value));
 }
 
 const Tenths &LineWidth::value() const noexcept
 {
-    return m_value;
+    return packRequired<Tenths>(handle(), kLineWidthLayout, LineWidthBit::value);
 }
 
 void LineWidth::setValue(Tenths value)
 {
-    m_value = std::move(value);
+    packSetRequired<Tenths>(handle(), kLineWidthLayout, LineWidthBit::value, std::move(value));
 }
 
 LineWidth parseLineWidth(Cursor &in, const ParseContext &context)
 {
-    LineWidth out;
+    PackStage stage{in.scratch(), kLineWidthLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -46,7 +65,8 @@ LineWidth parseLineWidth(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<LineWidthType>(a.value, context, in, "type"));
+            stage.setRequired<LineWidthType>(LineWidthBit::type,
+                                             parseValue<LineWidthType>(a.value, context, in, "type"));
         }
         else
         {
@@ -57,19 +77,16 @@ LineWidth parseLineWidth(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseLineWidthContent(out, in, context);
-    return out;
-}
-
-void parseLineWidthContent(LineWidth &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<Tenths>(in.text(), context, in, nullptr));
+    stage.setRequired<Tenths>(LineWidthBit::value, parseValue<Tenths>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    LineWidth out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeLineWidth(const LineWidth &v, Emitter &out, const char *tag)

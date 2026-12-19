@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 
 #include <optional>
@@ -20,32 +20,28 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPlayerLayout;
+
 /// The player type allows for multiple players per score-part for use in listening applications. One
 /// player may play multiple instruments, while a single instrument may include multiple players in
 /// divisi sections.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Player final
+class Player final : public Packed<kPlayerLayout>
 {
   public:
+    using Packed::Packed;
+
     const Token &id() const noexcept;
     void setID(Token value);
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view playerName() const noexcept MX_LIFETIMEBOUND;
     void setPlayerName(CompactString value);
-    bool operator==(const Player &other) const = default;
-
-  private:
-    Token m_id{};
-    CompactString m_playerName{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Player parsePlayer(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parsePlayerContent(Player &out, Cursor &in, const ParseContext &context);
 
 void serializePlayer(const Player &v, Emitter &out, const char *tag);
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,32 +14,51 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GraceNoteGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        grace,
+        graceNoteChoice,
+    };
+};
+
+constexpr auto kGraceNoteGroupFields = packFields({
+    packRequiredValue<Grace>(),
+    packRequiredValue<GraceNoteChoice>(),
+});
+constinit const PackLayout kGraceNoteGroupLayout = packLayout(kGraceNoteGroupFields);
+
 const Grace &GraceNoteGroup::grace() const noexcept
 {
-    return m_grace;
+    return packRequired<Grace>(handle(), kGraceNoteGroupLayout, GraceNoteGroupBit::grace);
 }
 
 void GraceNoteGroup::setGrace(Grace value)
 {
-    m_grace = std::move(value);
+    packSetRequired<Grace>(handle(), kGraceNoteGroupLayout, GraceNoteGroupBit::grace, std::move(value));
 }
 
 const GraceNoteChoice &GraceNoteGroup::graceNoteChoice() const noexcept
 {
-    return m_graceNoteChoice;
+    return packRequired<GraceNoteChoice>(handle(), kGraceNoteGroupLayout, GraceNoteGroupBit::graceNoteChoice);
 }
 
 void GraceNoteGroup::setGraceNoteChoice(GraceNoteChoice value)
 {
-    m_graceNoteChoice = std::move(value);
+    packSetRequired<GraceNoteChoice>(handle(), kGraceNoteGroupLayout, GraceNoteGroupBit::graceNoteChoice,
+                                     std::move(value));
 }
 
 GraceNoteGroup parseGraceNoteGroup(Cursor &in, const ParseContext &context)
 {
-    GraceNoteGroup out;
+    PackStage stage{in.scratch(), kGraceNoteGroupLayout};
     if (in.is("grace"))
     {
-        out.setGrace(parseGrace(in, context));
+        stage.setRequired<Grace>(GraceNoteGroupBit::grace, parseGrace(in, context));
         in.next();
     }
     else
@@ -47,12 +67,14 @@ GraceNoteGroup parseGraceNoteGroup(Cursor &in, const ParseContext &context)
     }
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest") || in.is("cue")))
     {
-        out.setGraceNoteChoice(parseGraceNoteChoice(in, context));
+        stage.setRequired<GraceNoteChoice>(GraceNoteGroupBit::graceNoteChoice, parseGraceNoteChoice(in, context));
     }
     else
     {
         throwMissingElement(in, "chord");
     }
+    GraceNoteGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

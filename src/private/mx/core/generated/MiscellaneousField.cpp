@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MiscellaneousFieldBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        name,
+        value,
+    };
+};
+
+constexpr auto kMiscellaneousFieldFields = packFields({
+    packRequiredValue<CompactString>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kMiscellaneousFieldLayout = packLayout(kMiscellaneousFieldFields);
+
 std::string_view MiscellaneousField::name() const noexcept
 {
-    return m_name;
+    return packRequired<CompactString>(handle(), kMiscellaneousFieldLayout, MiscellaneousFieldBit::name);
 }
 
 void MiscellaneousField::setName(CompactString value)
 {
-    m_name = std::move(value);
+    packSetRequired<CompactString>(handle(), kMiscellaneousFieldLayout, MiscellaneousFieldBit::name, std::move(value));
 }
 
 std::string_view MiscellaneousField::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kMiscellaneousFieldLayout, MiscellaneousFieldBit::value);
 }
 
 void MiscellaneousField::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kMiscellaneousFieldLayout, MiscellaneousFieldBit::value, std::move(value));
 }
 
 MiscellaneousField parseMiscellaneousField(Cursor &in, const ParseContext &context)
 {
-    MiscellaneousField out;
+    PackStage stage{in.scratch(), kMiscellaneousFieldLayout};
     bool seen_name = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -46,7 +65,7 @@ MiscellaneousField parseMiscellaneousField(Cursor &in, const ParseContext &conte
         if (a.name == "name")
         {
             seen_name = true;
-            out.setName(a.value);
+            stage.setRequired<CompactString>(MiscellaneousFieldBit::name, a.value);
         }
         else
         {
@@ -57,19 +76,16 @@ MiscellaneousField parseMiscellaneousField(Cursor &in, const ParseContext &conte
     {
         throwMissingAttribute(in, "name");
     }
-    parseMiscellaneousFieldContent(out, in, context);
-    return out;
-}
-
-void parseMiscellaneousFieldContent(MiscellaneousField &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(MiscellaneousFieldBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    MiscellaneousField out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeMiscellaneousField(const MiscellaneousField &v, Emitter &out, const char *tag)

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,227 +14,215 @@
 namespace mx::core
 {
 
-// The optional attributes of Clef, numbered in schema order.
-enum class ClefAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ClefBit
 {
-    number,
-    additional,
-    size,
-    afterBarline,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    printObject,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        additional,
+        size,
+        afterBarline,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        printObject,
+        id,
+        clef,
+    };
 };
 
-bool attributeOpsClef(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<ClefAttr>(bit))
-    {
-    case ClefAttr::number:
-        return attributeSlotOp<StaffNumber>(op, to, from);
-    case ClefAttr::additional:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case ClefAttr::size:
-        return attributeSlotOp<SymbolSize>(op, to, from);
-    case ClefAttr::afterBarline:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case ClefAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ClefAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ClefAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ClefAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ClefAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case ClefAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case ClefAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case ClefAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case ClefAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case ClefAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case ClefAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kClefFields = packFields({
+    packValue<StaffNumber>(),
+    packValue<YesNo>(),
+    packValue<SymbolSize>(),
+    packValue<YesNo>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<YesNo>(),
+    packValue<Token>(),
+    packRequiredValue<ClefGroup>(),
+});
+constinit const PackLayout kClefLayout = packLayout(kClefFields);
 
 OptRef<StaffNumber> Clef::number() const noexcept
 {
-    return m_attributes.get<StaffNumber>(ClefAttr::number);
+    return packOptional<StaffNumber>(handle(), kClefLayout, ClefBit::number);
 }
 
 void Clef::setNumber(std::optional<StaffNumber> value)
 {
-    m_attributes.set(ClefAttr::number, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::number, std::move(value));
 }
 
 OptRef<YesNo> Clef::additional() const noexcept
 {
-    return m_attributes.get<YesNo>(ClefAttr::additional);
+    return packOptional<YesNo>(handle(), kClefLayout, ClefBit::additional);
 }
 
 void Clef::setAdditional(std::optional<YesNo> value)
 {
-    m_attributes.set(ClefAttr::additional, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::additional, std::move(value));
 }
 
 OptRef<SymbolSize> Clef::size() const noexcept
 {
-    return m_attributes.get<SymbolSize>(ClefAttr::size);
+    return packOptional<SymbolSize>(handle(), kClefLayout, ClefBit::size);
 }
 
 void Clef::setSize(std::optional<SymbolSize> value)
 {
-    m_attributes.set(ClefAttr::size, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::size, std::move(value));
 }
 
 OptRef<YesNo> Clef::afterBarline() const noexcept
 {
-    return m_attributes.get<YesNo>(ClefAttr::afterBarline);
+    return packOptional<YesNo>(handle(), kClefLayout, ClefBit::afterBarline);
 }
 
 void Clef::setAfterBarline(std::optional<YesNo> value)
 {
-    m_attributes.set(ClefAttr::afterBarline, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::afterBarline, std::move(value));
 }
 
 OptRef<Tenths> Clef::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(ClefAttr::defaultX);
+    return packOptional<Tenths>(handle(), kClefLayout, ClefBit::defaultX);
 }
 
 void Clef::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(ClefAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Clef::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(ClefAttr::defaultY);
+    return packOptional<Tenths>(handle(), kClefLayout, ClefBit::defaultY);
 }
 
 void Clef::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(ClefAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Clef::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(ClefAttr::relativeX);
+    return packOptional<Tenths>(handle(), kClefLayout, ClefBit::relativeX);
 }
 
 void Clef::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(ClefAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Clef::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(ClefAttr::relativeY);
+    return packOptional<Tenths>(handle(), kClefLayout, ClefBit::relativeY);
 }
 
 void Clef::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(ClefAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Clef::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(ClefAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kClefLayout, ClefBit::fontFamily);
 }
 
 void Clef::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(ClefAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Clef::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(ClefAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kClefLayout, ClefBit::fontStyle);
 }
 
 void Clef::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(ClefAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Clef::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(ClefAttr::fontSize);
+    return packOptional<FontSize>(handle(), kClefLayout, ClefBit::fontSize);
 }
 
 void Clef::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(ClefAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Clef::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(ClefAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kClefLayout, ClefBit::fontWeight);
 }
 
 void Clef::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(ClefAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Clef::color() const noexcept
 {
-    return m_attributes.get<Color>(ClefAttr::color);
+    return packOptional<Color>(handle(), kClefLayout, ClefBit::color);
 }
 
 void Clef::setColor(std::optional<Color> value)
 {
-    m_attributes.set(ClefAttr::color, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::color, std::move(value));
 }
 
 OptRef<YesNo> Clef::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(ClefAttr::printObject);
+    return packOptional<YesNo>(handle(), kClefLayout, ClefBit::printObject);
 }
 
 void Clef::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(ClefAttr::printObject, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::printObject, std::move(value));
 }
 
 OptRef<Token> Clef::id() const noexcept
 {
-    return m_attributes.get<Token>(ClefAttr::id);
+    return packOptional<Token>(handle(), kClefLayout, ClefBit::id);
 }
 
 void Clef::setID(std::optional<Token> value)
 {
-    m_attributes.set(ClefAttr::id, std::move(value));
+    packSetOptional(handle(), kClefLayout, ClefBit::id, std::move(value));
 }
 
 const ClefGroup &Clef::clef() const noexcept
 {
-    return m_clef;
+    return packRequired<ClefGroup>(handle(), kClefLayout, ClefBit::clef);
 }
 
 void Clef::setClef(ClefGroup value)
 {
-    m_clef = std::move(value);
+    packSetRequired<ClefGroup>(handle(), kClefLayout, ClefBit::clef, std::move(value));
 }
 
 Clef parseClef(Cursor &in, const ParseContext &context)
 {
-    Clef out;
+    PackStage stage{in.scratch(), kClefLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -242,79 +231,73 @@ Clef parseClef(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
+            stage.set<StaffNumber>(ClefBit::number, parseValue<StaffNumber>(a.value, context, in, "number"));
         }
         else if (a.name == "additional")
         {
-            out.setAdditional(parseValue<YesNo>(a.value, context, in, "additional"));
+            stage.set<YesNo>(ClefBit::additional, parseValue<YesNo>(a.value, context, in, "additional"));
         }
         else if (a.name == "size")
         {
-            out.setSize(parseValue<SymbolSize>(a.value, context, in, "size"));
+            stage.set<SymbolSize>(ClefBit::size, parseValue<SymbolSize>(a.value, context, in, "size"));
         }
         else if (a.name == "after-barline")
         {
-            out.setAfterBarline(parseValue<YesNo>(a.value, context, in, "after-barline"));
+            stage.set<YesNo>(ClefBit::afterBarline, parseValue<YesNo>(a.value, context, in, "after-barline"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(ClefBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(ClefBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(ClefBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(ClefBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(ClefBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(ClefBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(ClefBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(ClefBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(ClefBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(ClefBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(ClefBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseClefContent(out, in, context);
-    return out;
-}
-
-void parseClefContent(Clef &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("sign")))
     {
-        out.setClef(parseClefGroup(in, context));
+        stage.setRequired<ClefGroup>(ClefBit::clef, parseClefGroup(in, context));
     }
     else
     {
@@ -329,70 +312,73 @@ void parseClefContent(Clef &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Clef out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeClef(const Clef &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.additional())
+    if (const auto present = v.additional())
     {
-        setAttribute(out, "additional", v.additional()->toString());
+        setAttribute(out, "additional", present->toString());
     }
-    if (v.size())
+    if (const auto present = v.size())
     {
-        setAttribute(out, "size", v.size()->toString());
+        setAttribute(out, "size", present->toString());
     }
-    if (v.afterBarline())
+    if (const auto present = v.afterBarline())
     {
-        setAttribute(out, "after-barline", v.afterBarline()->toString());
+        setAttribute(out, "after-barline", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeClefContent(v, out);
     out.end();

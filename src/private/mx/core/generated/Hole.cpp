@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,182 +14,179 @@
 namespace mx::core
 {
 
-// The optional attributes of Hole, numbered in schema order.
-enum class HoleAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HoleBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        holeType,
+        holeClosed,
+        holeShape,
+    };
 };
 
-bool attributeOpsHole(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<HoleAttr>(bit))
-    {
-    case HoleAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HoleAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HoleAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HoleAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HoleAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case HoleAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case HoleAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case HoleAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case HoleAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case HoleAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kHoleFields = packFields({
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packValue<CompactString>(),
+    packRequiredValue<HoleClosed>(),
+    packValue<CompactString>(),
+});
+constinit const PackLayout kHoleLayout = packLayout(kHoleFields);
 
 OptRef<Tenths> Hole::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(HoleAttr::defaultX);
+    return packOptional<Tenths>(handle(), kHoleLayout, HoleBit::defaultX);
 }
 
 void Hole::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(HoleAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Hole::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(HoleAttr::defaultY);
+    return packOptional<Tenths>(handle(), kHoleLayout, HoleBit::defaultY);
 }
 
 void Hole::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(HoleAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Hole::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(HoleAttr::relativeX);
+    return packOptional<Tenths>(handle(), kHoleLayout, HoleBit::relativeX);
 }
 
 void Hole::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(HoleAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Hole::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(HoleAttr::relativeY);
+    return packOptional<Tenths>(handle(), kHoleLayout, HoleBit::relativeY);
 }
 
 void Hole::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(HoleAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Hole::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(HoleAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kHoleLayout, HoleBit::fontFamily);
 }
 
 void Hole::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(HoleAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Hole::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(HoleAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kHoleLayout, HoleBit::fontStyle);
 }
 
 void Hole::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(HoleAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Hole::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(HoleAttr::fontSize);
+    return packOptional<FontSize>(handle(), kHoleLayout, HoleBit::fontSize);
 }
 
 void Hole::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(HoleAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Hole::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(HoleAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kHoleLayout, HoleBit::fontWeight);
 }
 
 void Hole::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(HoleAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Hole::color() const noexcept
 {
-    return m_attributes.get<Color>(HoleAttr::color);
+    return packOptional<Color>(handle(), kHoleLayout, HoleBit::color);
 }
 
 void Hole::setColor(std::optional<Color> value)
 {
-    m_attributes.set(HoleAttr::color, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> Hole::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(HoleAttr::placement);
+    return packOptional<AboveBelow>(handle(), kHoleLayout, HoleBit::placement);
 }
 
 void Hole::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(HoleAttr::placement, std::move(value));
+    packSetOptional(handle(), kHoleLayout, HoleBit::placement, std::move(value));
 }
 
 OptRef<CompactString> Hole::holeType() const noexcept
 {
-    return OptRef<CompactString>::of(m_holeType);
+    return packOptional<CompactString>(handle(), kHoleLayout, HoleBit::holeType);
 }
 
 void Hole::setHoleType(std::optional<CompactString> value)
 {
-    m_holeType = std::move(value);
+    packSetOptional(handle(), kHoleLayout, HoleBit::holeType, std::move(value));
 }
 
 const HoleClosed &Hole::holeClosed() const noexcept
 {
-    return m_holeClosed;
+    return packRequired<HoleClosed>(handle(), kHoleLayout, HoleBit::holeClosed);
 }
 
 void Hole::setHoleClosed(HoleClosed value)
 {
-    m_holeClosed = std::move(value);
+    packSetRequired<HoleClosed>(handle(), kHoleLayout, HoleBit::holeClosed, std::move(value));
 }
 
 OptRef<CompactString> Hole::holeShape() const noexcept
 {
-    return OptRef<CompactString>::of(m_holeShape);
+    return packOptional<CompactString>(handle(), kHoleLayout, HoleBit::holeShape);
 }
 
 void Hole::setHoleShape(std::optional<CompactString> value)
 {
-    m_holeShape = std::move(value);
+    packSetOptional(handle(), kHoleLayout, HoleBit::holeShape, std::move(value));
 }
 
 Hole parseHole(Cursor &in, const ParseContext &context)
 {
-    Hole out;
+    PackStage stage{in.scratch(), kHoleLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -197,64 +195,58 @@ Hole parseHole(Cursor &in, const ParseContext &context)
         }
         if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(HoleBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(HoleBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(HoleBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(HoleBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(HoleBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(HoleBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(HoleBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(HoleBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(HoleBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(HoleBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseHoleContent(out, in, context);
-    return out;
-}
-
-void parseHoleContent(Hole &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("hole-type"))
     {
-        out.setHoleType(in.text());
+        stage.set<CompactString>(HoleBit::holeType, in.text());
         in.next();
     }
     if (in.is("hole-closed"))
     {
-        out.setHoleClosed(parseHoleClosed(in, context));
+        stage.setRequired<HoleClosed>(HoleBit::holeClosed, parseHoleClosed(in, context));
         in.next();
     }
     else
@@ -263,7 +255,7 @@ void parseHoleContent(Hole &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("hole-shape"))
     {
-        out.setHoleShape(in.text());
+        stage.set<CompactString>(HoleBit::holeShape, in.text());
         in.next();
     }
     if (in.atElement())
@@ -275,50 +267,53 @@ void parseHoleContent(Hole &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Hole out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeHole(const Hole &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
     serializeHoleContent(v, out);
     out.end();
@@ -326,14 +321,14 @@ void serializeHole(const Hole &v, Emitter &out, const char *tag)
 
 void serializeHoleContent(const Hole &v, Emitter &out)
 {
-    if (v.holeType())
+    if (const auto present = v.holeType())
     {
-        writeTextElement(out, "hole-type", *v.holeType());
+        writeTextElement(out, "hole-type", *present);
     }
     serializeHoleClosed(v.holeClosed(), out, "hole-closed");
-    if (v.holeShape())
+    if (const auto present = v.holeShape())
     {
-        writeTextElement(out, "hole-shape", *v.holeShape());
+        writeTextElement(out, "hole-shape", *present);
     }
 }
 

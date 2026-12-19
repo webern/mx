@@ -13,19 +13,23 @@
 namespace mx::core
 {
 
-BendChoice::BendChoice()
-{
-    *this = BendChoice::preBend(Empty{});
-}
+// In the order of BendChoice::Kind.
+constexpr PackAlternative kBendChoiceAlternatives[] = {
+    packAlternative<Empty>(),
+    packAlternative<Release>(),
+};
+constinit const PackChoiceLayout kBendChoiceLayout = packChoiceLayout(kBendChoiceAlternatives, 0);
+
+BendChoice::BendChoice() = default;
 
 BendChoice BendChoice::preBend(Empty value)
 {
-    return BendChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return BendChoice{Kind::preBend, std::move(value)};
 }
 
 BendChoice BendChoice::release(Release value)
 {
-    return BendChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return BendChoice{Kind::release, std::move(value)};
 }
 
 BendChoice parseBendChoice(Cursor &in, const ParseContext &context)

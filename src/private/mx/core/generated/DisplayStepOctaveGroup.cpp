@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,32 +14,53 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DisplayStepOctaveGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        displayStep,
+        displayOctave,
+    };
+};
+
+constexpr auto kDisplayStepOctaveGroupFields = packFields({
+    packRequiredValue<Step>(),
+    packRequiredValue<Octave>(),
+});
+constinit const PackLayout kDisplayStepOctaveGroupLayout = packLayout(kDisplayStepOctaveGroupFields);
+
 const Step &DisplayStepOctaveGroup::displayStep() const noexcept
 {
-    return m_displayStep;
+    return packRequired<Step>(handle(), kDisplayStepOctaveGroupLayout, DisplayStepOctaveGroupBit::displayStep);
 }
 
 void DisplayStepOctaveGroup::setDisplayStep(Step value)
 {
-    m_displayStep = std::move(value);
+    packSetRequired<Step>(handle(), kDisplayStepOctaveGroupLayout, DisplayStepOctaveGroupBit::displayStep,
+                          std::move(value));
 }
 
 const Octave &DisplayStepOctaveGroup::displayOctave() const noexcept
 {
-    return m_displayOctave;
+    return packRequired<Octave>(handle(), kDisplayStepOctaveGroupLayout, DisplayStepOctaveGroupBit::displayOctave);
 }
 
 void DisplayStepOctaveGroup::setDisplayOctave(Octave value)
 {
-    m_displayOctave = std::move(value);
+    packSetRequired<Octave>(handle(), kDisplayStepOctaveGroupLayout, DisplayStepOctaveGroupBit::displayOctave,
+                            std::move(value));
 }
 
 DisplayStepOctaveGroup parseDisplayStepOctaveGroup(Cursor &in, const ParseContext &context)
 {
-    DisplayStepOctaveGroup out;
+    PackStage stage{in.scratch(), kDisplayStepOctaveGroupLayout};
     if (in.is("display-step"))
     {
-        out.setDisplayStep(parseValue<Step>(in.text(), context, in, nullptr));
+        stage.setRequired<Step>(DisplayStepOctaveGroupBit::displayStep,
+                                parseValue<Step>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -47,13 +69,16 @@ DisplayStepOctaveGroup parseDisplayStepOctaveGroup(Cursor &in, const ParseContex
     }
     if (in.is("display-octave"))
     {
-        out.setDisplayOctave(parseValue<Octave>(in.text(), context, in, nullptr));
+        stage.setRequired<Octave>(DisplayStepOctaveGroupBit::displayOctave,
+                                  parseValue<Octave>(in.text(), context, in, nullptr));
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "display-octave");
     }
+    DisplayStepOctaveGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

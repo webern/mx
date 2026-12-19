@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -12,7 +12,6 @@
 #include "mx/core/generated/FontWeight.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -23,13 +22,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class EmptyPlacementAttr : std::uint32_t;
-bool attributeOpsEmptyPlacement(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kEmptyPlacementLayout;
 
 /// The empty-placement type represents an empty element with print-style and placement attributes.
-class EmptyPlacement
+class EmptyPlacement : public Packed<kEmptyPlacementLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
@@ -50,17 +50,14 @@ class EmptyPlacement
     void setColor(std::optional<Color> value);
     OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    bool operator==(const EmptyPlacement &other) const = default;
-
-  private:
-    AttributeSet<EmptyPlacementAttr, &attributeOpsEmptyPlacement> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 EmptyPlacement parseEmptyPlacement(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
+/// Parses what is inside the element, after its attributes. The parser of a class
+/// that derives from this one calls it.
 void parseEmptyPlacementContent(EmptyPlacement &out, Cursor &in, const ParseContext &context);
 
 void serializeEmptyPlacement(const EmptyPlacement &v, Emitter &out, const char *tag);

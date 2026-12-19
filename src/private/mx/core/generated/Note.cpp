@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,485 +14,497 @@
 namespace mx::core
 {
 
-// The optional attributes of Note, numbered in schema order.
-enum class NoteAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NoteBit
 {
-    printLeger,
-    dynamics,
-    endDynamics,
-    attack,
-    release,
-    timeOnly,
-    pizzicato,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    printDot,
-    printLyric,
-    printObject,
-    printSpacing,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        printLeger,
+        dynamics,
+        endDynamics,
+        attack,
+        release,
+        timeOnly,
+        pizzicato,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        printDot,
+        printLyric,
+        printObject,
+        printSpacing,
+        id,
+        choice,
+        editorialVoice,
+        type,
+        accidental,
+        timeModification,
+        stem,
+        notehead,
+        noteheadText,
+        staff,
+        play,
+        listen,
+        instrument,
+        dot,
+        beam,
+        notations,
+        lyric,
+    };
 };
 
-bool attributeOpsNote(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<NoteAttr>(bit))
-    {
-    case NoteAttr::printLeger:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case NoteAttr::dynamics:
-        return attributeSlotOp<NonNegativeDecimal>(op, to, from);
-    case NoteAttr::endDynamics:
-        return attributeSlotOp<NonNegativeDecimal>(op, to, from);
-    case NoteAttr::attack:
-        return attributeSlotOp<Divisions>(op, to, from);
-    case NoteAttr::release:
-        return attributeSlotOp<Divisions>(op, to, from);
-    case NoteAttr::timeOnly:
-        return attributeSlotOp<TimeOnly>(op, to, from);
-    case NoteAttr::pizzicato:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case NoteAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case NoteAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case NoteAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case NoteAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case NoteAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case NoteAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case NoteAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case NoteAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case NoteAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case NoteAttr::printDot:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case NoteAttr::printLyric:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case NoteAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case NoteAttr::printSpacing:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case NoteAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kNoteFields = packFields({
+    packValue<YesNo>(),
+    packValue<NonNegativeDecimal>(),
+    packValue<NonNegativeDecimal>(),
+    packValue<Divisions>(),
+    packValue<Divisions>(),
+    packValue<TimeOnly>(),
+    packValue<YesNo>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<Token>(),
+    packRequiredValue<NoteChoice>(),
+    packRequiredValue<EditorialVoiceGroup>(),
+    packValue<NoteType>(),
+    packValue<Accidental>(),
+    packValue<TimeModification>(),
+    packValue<Stem>(),
+    packValue<Notehead>(),
+    packValue<NoteheadText>(),
+    packValue<PositiveInteger>(),
+    packValue<Play>(),
+    packValue<Listen>(),
+    packList<Instrument>(),
+    packList<EmptyPlacement>(),
+    packList<Beam>(),
+    packList<Notations>(),
+    packList<Lyric>(),
+});
+constinit const PackLayout kNoteLayout = packLayout(kNoteFields);
 
 OptRef<YesNo> Note::printLeger() const noexcept
 {
-    return m_attributes.get<YesNo>(NoteAttr::printLeger);
+    return packOptional<YesNo>(handle(), kNoteLayout, NoteBit::printLeger);
 }
 
 void Note::setPrintLeger(std::optional<YesNo> value)
 {
-    m_attributes.set(NoteAttr::printLeger, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::printLeger, std::move(value));
 }
 
 OptRef<NonNegativeDecimal> Note::dynamics() const noexcept
 {
-    return m_attributes.get<NonNegativeDecimal>(NoteAttr::dynamics);
+    return packOptional<NonNegativeDecimal>(handle(), kNoteLayout, NoteBit::dynamics);
 }
 
 void Note::setDynamics(std::optional<NonNegativeDecimal> value)
 {
-    m_attributes.set(NoteAttr::dynamics, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::dynamics, std::move(value));
 }
 
 OptRef<NonNegativeDecimal> Note::endDynamics() const noexcept
 {
-    return m_attributes.get<NonNegativeDecimal>(NoteAttr::endDynamics);
+    return packOptional<NonNegativeDecimal>(handle(), kNoteLayout, NoteBit::endDynamics);
 }
 
 void Note::setEndDynamics(std::optional<NonNegativeDecimal> value)
 {
-    m_attributes.set(NoteAttr::endDynamics, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::endDynamics, std::move(value));
 }
 
 OptRef<Divisions> Note::attack() const noexcept
 {
-    return m_attributes.get<Divisions>(NoteAttr::attack);
+    return packOptional<Divisions>(handle(), kNoteLayout, NoteBit::attack);
 }
 
 void Note::setAttack(std::optional<Divisions> value)
 {
-    m_attributes.set(NoteAttr::attack, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::attack, std::move(value));
 }
 
 OptRef<Divisions> Note::release() const noexcept
 {
-    return m_attributes.get<Divisions>(NoteAttr::release);
+    return packOptional<Divisions>(handle(), kNoteLayout, NoteBit::release);
 }
 
 void Note::setRelease(std::optional<Divisions> value)
 {
-    m_attributes.set(NoteAttr::release, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::release, std::move(value));
 }
 
 OptRef<TimeOnly> Note::timeOnly() const noexcept
 {
-    return m_attributes.get<TimeOnly>(NoteAttr::timeOnly);
+    return packOptional<TimeOnly>(handle(), kNoteLayout, NoteBit::timeOnly);
 }
 
 void Note::setTimeOnly(std::optional<TimeOnly> value)
 {
-    m_attributes.set(NoteAttr::timeOnly, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::timeOnly, std::move(value));
 }
 
 OptRef<YesNo> Note::pizzicato() const noexcept
 {
-    return m_attributes.get<YesNo>(NoteAttr::pizzicato);
+    return packOptional<YesNo>(handle(), kNoteLayout, NoteBit::pizzicato);
 }
 
 void Note::setPizzicato(std::optional<YesNo> value)
 {
-    m_attributes.set(NoteAttr::pizzicato, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::pizzicato, std::move(value));
 }
 
 OptRef<Tenths> Note::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(NoteAttr::defaultX);
+    return packOptional<Tenths>(handle(), kNoteLayout, NoteBit::defaultX);
 }
 
 void Note::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(NoteAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Note::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(NoteAttr::defaultY);
+    return packOptional<Tenths>(handle(), kNoteLayout, NoteBit::defaultY);
 }
 
 void Note::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(NoteAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Note::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(NoteAttr::relativeX);
+    return packOptional<Tenths>(handle(), kNoteLayout, NoteBit::relativeX);
 }
 
 void Note::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(NoteAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Note::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(NoteAttr::relativeY);
+    return packOptional<Tenths>(handle(), kNoteLayout, NoteBit::relativeY);
 }
 
 void Note::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(NoteAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Note::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(NoteAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kNoteLayout, NoteBit::fontFamily);
 }
 
 void Note::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(NoteAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Note::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(NoteAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kNoteLayout, NoteBit::fontStyle);
 }
 
 void Note::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(NoteAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Note::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(NoteAttr::fontSize);
+    return packOptional<FontSize>(handle(), kNoteLayout, NoteBit::fontSize);
 }
 
 void Note::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(NoteAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Note::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(NoteAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kNoteLayout, NoteBit::fontWeight);
 }
 
 void Note::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(NoteAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Note::color() const noexcept
 {
-    return m_attributes.get<Color>(NoteAttr::color);
+    return packOptional<Color>(handle(), kNoteLayout, NoteBit::color);
 }
 
 void Note::setColor(std::optional<Color> value)
 {
-    m_attributes.set(NoteAttr::color, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::color, std::move(value));
 }
 
 OptRef<YesNo> Note::printDot() const noexcept
 {
-    return m_attributes.get<YesNo>(NoteAttr::printDot);
+    return packOptional<YesNo>(handle(), kNoteLayout, NoteBit::printDot);
 }
 
 void Note::setPrintDot(std::optional<YesNo> value)
 {
-    m_attributes.set(NoteAttr::printDot, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::printDot, std::move(value));
 }
 
 OptRef<YesNo> Note::printLyric() const noexcept
 {
-    return m_attributes.get<YesNo>(NoteAttr::printLyric);
+    return packOptional<YesNo>(handle(), kNoteLayout, NoteBit::printLyric);
 }
 
 void Note::setPrintLyric(std::optional<YesNo> value)
 {
-    m_attributes.set(NoteAttr::printLyric, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::printLyric, std::move(value));
 }
 
 OptRef<YesNo> Note::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(NoteAttr::printObject);
+    return packOptional<YesNo>(handle(), kNoteLayout, NoteBit::printObject);
 }
 
 void Note::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(NoteAttr::printObject, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::printObject, std::move(value));
 }
 
 OptRef<YesNo> Note::printSpacing() const noexcept
 {
-    return m_attributes.get<YesNo>(NoteAttr::printSpacing);
+    return packOptional<YesNo>(handle(), kNoteLayout, NoteBit::printSpacing);
 }
 
 void Note::setPrintSpacing(std::optional<YesNo> value)
 {
-    m_attributes.set(NoteAttr::printSpacing, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::printSpacing, std::move(value));
 }
 
 OptRef<Token> Note::id() const noexcept
 {
-    return m_attributes.get<Token>(NoteAttr::id);
+    return packOptional<Token>(handle(), kNoteLayout, NoteBit::id);
 }
 
 void Note::setID(std::optional<Token> value)
 {
-    m_attributes.set(NoteAttr::id, std::move(value));
+    packSetOptional(handle(), kNoteLayout, NoteBit::id, std::move(value));
 }
 
 const NoteChoice &Note::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<NoteChoice>(handle(), kNoteLayout, NoteBit::choice);
 }
 
 void Note::setChoice(NoteChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<NoteChoice>(handle(), kNoteLayout, NoteBit::choice, std::move(value));
 }
 
 std::span<const Instrument> Note::instrument() const noexcept
 {
-    return m_instrument;
+    return packSpan<Instrument>(handle(), kNoteLayout, NoteBit::instrument);
 }
 
 void Note::addInstrument(Instrument value)
 {
-    m_instrument.push_back(std::move(value));
+    packAdd<Instrument>(handle(), kNoteLayout, NoteBit::instrument, std::move(value));
 }
 
 void Note::setInstrument(std::vector<Instrument> value)
 {
-    m_instrument = std::move(value);
+    packSetList(handle(), kNoteLayout, NoteBit::instrument, std::move(value));
 }
 
 const EditorialVoiceGroup &Note::editorialVoice() const noexcept
 {
-    return m_editorialVoice;
+    return packRequired<EditorialVoiceGroup>(handle(), kNoteLayout, NoteBit::editorialVoice);
 }
 
 void Note::setEditorialVoice(EditorialVoiceGroup value)
 {
-    m_editorialVoice = std::move(value);
+    packSetRequired<EditorialVoiceGroup>(handle(), kNoteLayout, NoteBit::editorialVoice, std::move(value));
 }
 
 OptRef<NoteType> Note::type() const noexcept
 {
-    return OptRef<NoteType>::of(m_type);
+    return packOptional<NoteType>(handle(), kNoteLayout, NoteBit::type);
 }
 
 void Note::setType(std::optional<NoteType> value)
 {
-    m_type = std::move(value);
+    packSetOptional(handle(), kNoteLayout, NoteBit::type, std::move(value));
 }
 
 std::span<const EmptyPlacement> Note::dot() const noexcept
 {
-    return m_dot;
+    return packSpan<EmptyPlacement>(handle(), kNoteLayout, NoteBit::dot);
 }
 
 void Note::addDot(EmptyPlacement value)
 {
-    m_dot.push_back(std::move(value));
+    packAdd<EmptyPlacement>(handle(), kNoteLayout, NoteBit::dot, std::move(value));
 }
 
 void Note::setDot(std::vector<EmptyPlacement> value)
 {
-    m_dot = std::move(value);
+    packSetList(handle(), kNoteLayout, NoteBit::dot, std::move(value));
 }
 
 OptRef<Accidental> Note::accidental() const noexcept
 {
-    return OptRef<Accidental>::of(m_accidental);
+    return packOptional<Accidental>(handle(), kNoteLayout, NoteBit::accidental);
 }
 
 void Note::setAccidental(std::optional<Accidental> value)
 {
-    m_accidental = std::move(value);
+    packSetOptional(handle(), kNoteLayout, NoteBit::accidental, std::move(value));
 }
 
 OptRef<TimeModification> Note::timeModification() const noexcept
 {
-    return OptRef<TimeModification>::of(m_timeModification);
+    return packOptional<TimeModification>(handle(), kNoteLayout, NoteBit::timeModification);
 }
 
 void Note::setTimeModification(std::optional<TimeModification> value)
 {
-    m_timeModification = std::move(value);
+    packSetOptional(handle(), kNoteLayout, NoteBit::timeModification, std::move(value));
 }
 
 OptRef<Stem> Note::stem() const noexcept
 {
-    return OptRef<Stem>::of(m_stem);
+    return packOptional<Stem>(handle(), kNoteLayout, NoteBit::stem);
 }
 
 void Note::setStem(std::optional<Stem> value)
 {
-    m_stem = std::move(value);
+    packSetOptional(handle(), kNoteLayout, NoteBit::stem, std::move(value));
 }
 
 OptRef<Notehead> Note::notehead() const noexcept
 {
-    return OptRef<Notehead>::of(m_notehead);
+    return packOptional<Notehead>(handle(), kNoteLayout, NoteBit::notehead);
 }
 
 void Note::setNotehead(std::optional<Notehead> value)
 {
-    m_notehead = std::move(value);
+    packSetOptional(handle(), kNoteLayout, NoteBit::notehead, std::move(value));
 }
 
 OptRef<NoteheadText> Note::noteheadText() const noexcept
 {
-    return OptRef<NoteheadText>::of(m_noteheadText);
+    return packOptional<NoteheadText>(handle(), kNoteLayout, NoteBit::noteheadText);
 }
 
 void Note::setNoteheadText(std::optional<NoteheadText> value)
 {
-    m_noteheadText = std::move(value);
+    packSetOptional(handle(), kNoteLayout, NoteBit::noteheadText, std::move(value));
 }
 
 OptRef<PositiveInteger> Note::staff() const noexcept
 {
-    return OptRef<PositiveInteger>::of(m_staff);
+    return packOptional<PositiveInteger>(handle(), kNoteLayout, NoteBit::staff);
 }
 
 void Note::setStaff(std::optional<PositiveInteger> value)
 {
-    m_staff = std::move(value);
+    packSetOptional(handle(), kNoteLayout, NoteBit::staff, std::move(value));
 }
 
 std::span<const Beam> Note::beam() const noexcept
 {
-    return m_beam;
+    return packSpan<Beam>(handle(), kNoteLayout, NoteBit::beam);
 }
 
 Result<void> Note::addBeam(Beam value)
 {
-    if (m_beam.size() >= 8)
+    if (beam().size() >= 8)
     {
         return Error{ErrorCode::tooManyElements, {}, "at most 8 beam occurrences"};
     }
-    m_beam.push_back(std::move(value));
+    packAdd<Beam>(handle(), kNoteLayout, NoteBit::beam, std::move(value));
     return {};
 }
 
-void Note::clearBeam() noexcept
+void Note::clearBeam()
 {
-    m_beam.clear();
+    packErase(handle(), kNoteLayout, NoteBit::beam);
 }
 
 std::span<const Notations> Note::notations() const noexcept
 {
-    return m_notations;
+    return packSpan<Notations>(handle(), kNoteLayout, NoteBit::notations);
 }
 
 void Note::addNotations(Notations value)
 {
-    m_notations.push_back(std::move(value));
+    packAdd<Notations>(handle(), kNoteLayout, NoteBit::notations, std::move(value));
 }
 
 void Note::setNotations(std::vector<Notations> value)
 {
-    m_notations = std::move(value);
+    packSetList(handle(), kNoteLayout, NoteBit::notations, std::move(value));
 }
 
 std::span<const Lyric> Note::lyric() const noexcept
 {
-    return m_lyric;
+    return packSpan<Lyric>(handle(), kNoteLayout, NoteBit::lyric);
 }
 
 void Note::addLyric(Lyric value)
 {
-    m_lyric.push_back(std::move(value));
+    packAdd<Lyric>(handle(), kNoteLayout, NoteBit::lyric, std::move(value));
 }
 
 void Note::setLyric(std::vector<Lyric> value)
 {
-    m_lyric = std::move(value);
+    packSetList(handle(), kNoteLayout, NoteBit::lyric, std::move(value));
 }
 
 OptRef<Play> Note::play() const noexcept
 {
-    return OptRef<Play>::of(m_play);
+    return packOptional<Play>(handle(), kNoteLayout, NoteBit::play);
 }
 
 void Note::setPlay(std::optional<Play> value)
 {
-    m_play = std::move(value);
+    packSetOptional(handle(), kNoteLayout, NoteBit::play, std::move(value));
 }
 
 OptRef<Listen> Note::listen() const noexcept
 {
-    return OptRef<Listen>::of(m_listen);
+    return packOptional<Listen>(handle(), kNoteLayout, NoteBit::listen);
 }
 
 void Note::setListen(std::optional<Listen> value)
 {
-    m_listen = std::move(value);
+    packSetOptional(handle(), kNoteLayout, NoteBit::listen, std::move(value));
 }
 
 Note parseNote(Cursor &in, const ParseContext &context)
 {
-    Note out;
+    PackStage stage{in.scratch(), kNoteLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -500,104 +513,100 @@ Note parseNote(Cursor &in, const ParseContext &context)
         }
         if (a.name == "print-leger")
         {
-            out.setPrintLeger(parseValue<YesNo>(a.value, context, in, "print-leger"));
+            stage.set<YesNo>(NoteBit::printLeger, parseValue<YesNo>(a.value, context, in, "print-leger"));
         }
         else if (a.name == "dynamics")
         {
-            out.setDynamics(parseValue<NonNegativeDecimal>(a.value, context, in, "dynamics"));
+            stage.set<NonNegativeDecimal>(NoteBit::dynamics,
+                                          parseValue<NonNegativeDecimal>(a.value, context, in, "dynamics"));
         }
         else if (a.name == "end-dynamics")
         {
-            out.setEndDynamics(parseValue<NonNegativeDecimal>(a.value, context, in, "end-dynamics"));
+            stage.set<NonNegativeDecimal>(NoteBit::endDynamics,
+                                          parseValue<NonNegativeDecimal>(a.value, context, in, "end-dynamics"));
         }
         else if (a.name == "attack")
         {
-            out.setAttack(parseValue<Divisions>(a.value, context, in, "attack"));
+            stage.set<Divisions>(NoteBit::attack, parseValue<Divisions>(a.value, context, in, "attack"));
         }
         else if (a.name == "release")
         {
-            out.setRelease(parseValue<Divisions>(a.value, context, in, "release"));
+            stage.set<Divisions>(NoteBit::release, parseValue<Divisions>(a.value, context, in, "release"));
         }
         else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
+            stage.set<TimeOnly>(NoteBit::timeOnly, parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else if (a.name == "pizzicato")
         {
-            out.setPizzicato(parseValue<YesNo>(a.value, context, in, "pizzicato"));
+            stage.set<YesNo>(NoteBit::pizzicato, parseValue<YesNo>(a.value, context, in, "pizzicato"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(NoteBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(NoteBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(NoteBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(NoteBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(NoteBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(NoteBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(NoteBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(NoteBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(NoteBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "print-dot")
         {
-            out.setPrintDot(parseValue<YesNo>(a.value, context, in, "print-dot"));
+            stage.set<YesNo>(NoteBit::printDot, parseValue<YesNo>(a.value, context, in, "print-dot"));
         }
         else if (a.name == "print-lyric")
         {
-            out.setPrintLyric(parseValue<YesNo>(a.value, context, in, "print-lyric"));
+            stage.set<YesNo>(NoteBit::printLyric, parseValue<YesNo>(a.value, context, in, "print-lyric"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(NoteBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "print-spacing")
         {
-            out.setPrintSpacing(parseValue<YesNo>(a.value, context, in, "print-spacing"));
+            stage.set<YesNo>(NoteBit::printSpacing, parseValue<YesNo>(a.value, context, in, "print-spacing"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(NoteBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseNoteContent(out, in, context);
-    return out;
-}
-
-void parseNoteContent(Note &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     skipElements(in, "tie", context);
     if ((in.is("grace") || in.is("cue") || in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setChoice(parseNoteChoice(in, context));
+        stage.setRequired<NoteChoice>(NoteBit::choice, parseNoteChoice(in, context));
     }
     else
     {
@@ -606,66 +615,66 @@ void parseNoteContent(Note &out, Cursor &in, const ParseContext &context)
     skipElements(in, "tie", context);
     while (in.is("instrument"))
     {
-        out.addInstrument(parseInstrument(in, context));
+        stage.add<Instrument>(NoteBit::instrument, parseInstrument(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if ((in.is("footnote") || in.is("level") || in.is("voice")))
     {
-        out.setEditorialVoice(parseEditorialVoiceGroup(in, context));
+        stage.setRequired<EditorialVoiceGroup>(NoteBit::editorialVoice, parseEditorialVoiceGroup(in, context));
     }
     skipElements(in, "tie", context);
     if (in.is("type"))
     {
-        out.setType(parseNoteType(in, context));
+        stage.set<NoteType>(NoteBit::type, parseNoteType(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     while (in.is("dot"))
     {
-        out.addDot(parseEmptyPlacement(in, context));
+        stage.add<EmptyPlacement>(NoteBit::dot, parseEmptyPlacement(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("accidental"))
     {
-        out.setAccidental(parseAccidental(in, context));
+        stage.set<Accidental>(NoteBit::accidental, parseAccidental(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("time-modification"))
     {
-        out.setTimeModification(parseTimeModification(in, context));
+        stage.set<TimeModification>(NoteBit::timeModification, parseTimeModification(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("stem"))
     {
-        out.setStem(parseStem(in, context));
+        stage.set<Stem>(NoteBit::stem, parseStem(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("notehead"))
     {
-        out.setNotehead(parseNotehead(in, context));
+        stage.set<Notehead>(NoteBit::notehead, parseNotehead(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("notehead-text"))
     {
-        out.setNoteheadText(parseNoteheadText(in, context));
+        stage.set<NoteheadText>(NoteBit::noteheadText, parseNoteheadText(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("staff"))
     {
-        out.setStaff(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.set<PositiveInteger>(NoteBit::staff, parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     skipElements(in, "tie", context);
     while (in.is("beam"))
     {
-        if (!out.addBeam(parseBeam(in, context)))
+        if (!stage.addUpTo<Beam>(8, NoteBit::beam, parseBeam(in, context)))
         {
             throwTooManyElements(in);
         }
@@ -674,25 +683,25 @@ void parseNoteContent(Note &out, Cursor &in, const ParseContext &context)
     skipElements(in, "tie", context);
     while (in.is("notations"))
     {
-        out.addNotations(parseNotations(in, context));
+        stage.add<Notations>(NoteBit::notations, parseNotations(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     while (in.is("lyric"))
     {
-        out.addLyric(parseLyric(in, context));
+        stage.add<Lyric>(NoteBit::lyric, parseLyric(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("play"))
     {
-        out.setPlay(parsePlay(in, context));
+        stage.set<Play>(NoteBit::play, parsePlay(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
     if (in.is("listen"))
     {
-        out.setListen(parseListen(in, context));
+        stage.set<Listen>(NoteBit::listen, parseListen(in, context));
         in.next();
     }
     skipElements(in, "tie", context);
@@ -709,94 +718,97 @@ void parseNoteContent(Note &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Note out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeNote(const Note &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.printLeger())
+    if (const auto present = v.printLeger())
     {
-        setAttribute(out, "print-leger", v.printLeger()->toString());
+        setAttribute(out, "print-leger", present->toString());
     }
-    if (v.dynamics())
+    if (const auto present = v.dynamics())
     {
-        setAttribute(out, "dynamics", v.dynamics()->toString());
+        setAttribute(out, "dynamics", present->toString());
     }
-    if (v.endDynamics())
+    if (const auto present = v.endDynamics())
     {
-        setAttribute(out, "end-dynamics", v.endDynamics()->toString());
+        setAttribute(out, "end-dynamics", present->toString());
     }
-    if (v.attack())
+    if (const auto present = v.attack())
     {
-        setAttribute(out, "attack", v.attack()->toString());
+        setAttribute(out, "attack", present->toString());
     }
-    if (v.release())
+    if (const auto present = v.release())
     {
-        setAttribute(out, "release", v.release()->toString());
+        setAttribute(out, "release", present->toString());
     }
-    if (v.timeOnly())
+    if (const auto present = v.timeOnly())
     {
-        setAttribute(out, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", present->toString());
     }
-    if (v.pizzicato())
+    if (const auto present = v.pizzicato())
     {
-        setAttribute(out, "pizzicato", v.pizzicato()->toString());
+        setAttribute(out, "pizzicato", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.printDot())
+    if (const auto present = v.printDot())
     {
-        setAttribute(out, "print-dot", v.printDot()->toString());
+        setAttribute(out, "print-dot", present->toString());
     }
-    if (v.printLyric())
+    if (const auto present = v.printLyric())
     {
-        setAttribute(out, "print-lyric", v.printLyric()->toString());
+        setAttribute(out, "print-lyric", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.printSpacing())
+    if (const auto present = v.printSpacing())
     {
-        setAttribute(out, "print-spacing", v.printSpacing()->toString());
+        setAttribute(out, "print-spacing", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeNoteContent(v, out);
     out.end();
@@ -810,37 +822,37 @@ void serializeNoteContent(const Note &v, Emitter &out)
         serializeInstrument(item, out, "instrument");
     }
     serializeEditorialVoiceGroup(v.editorialVoice(), out);
-    if (v.type())
+    if (const auto present = v.type())
     {
-        serializeNoteType(*v.type(), out, "type");
+        serializeNoteType(*present, out, "type");
     }
     for (const auto &item : v.dot())
     {
         serializeEmptyPlacement(item, out, "dot");
     }
-    if (v.accidental())
+    if (const auto present = v.accidental())
     {
-        serializeAccidental(*v.accidental(), out, "accidental");
+        serializeAccidental(*present, out, "accidental");
     }
-    if (v.timeModification())
+    if (const auto present = v.timeModification())
     {
-        serializeTimeModification(*v.timeModification(), out, "time-modification");
+        serializeTimeModification(*present, out, "time-modification");
     }
-    if (v.stem())
+    if (const auto present = v.stem())
     {
-        serializeStem(*v.stem(), out, "stem");
+        serializeStem(*present, out, "stem");
     }
-    if (v.notehead())
+    if (const auto present = v.notehead())
     {
-        serializeNotehead(*v.notehead(), out, "notehead");
+        serializeNotehead(*present, out, "notehead");
     }
-    if (v.noteheadText())
+    if (const auto present = v.noteheadText())
     {
-        serializeNoteheadText(*v.noteheadText(), out, "notehead-text");
+        serializeNoteheadText(*present, out, "notehead-text");
     }
-    if (v.staff())
+    if (const auto present = v.staff())
     {
-        writeTextElement(out, "staff", v.staff()->toString());
+        writeTextElement(out, "staff", present->toString());
     }
     for (const auto &item : v.beam())
     {
@@ -854,13 +866,13 @@ void serializeNoteContent(const Note &v, Emitter &out)
     {
         serializeLyric(item, out, "lyric");
     }
-    if (v.play())
+    if (const auto present = v.play())
     {
-        serializePlay(*v.play(), out, "play");
+        serializePlay(*present, out, "play");
     }
-    if (v.listen())
+    if (const auto present = v.listen())
     {
-        serializeListen(*v.listen(), out, "listen");
+        serializeListen(*present, out, "listen");
     }
 }
 

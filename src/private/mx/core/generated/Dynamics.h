@@ -2,10 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
@@ -20,7 +19,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/Valign.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -33,8 +31,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class DynamicsAttr : std::uint32_t;
-bool attributeOpsDynamics(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kDynamicsLayout;
 
 /// Dynamics can be associated either with a note or a general musical direction. To avoid
 /// inconsistencies between and amongst the letter abbreviations for dynamics (what is sf vs. sfz,
@@ -50,9 +47,11 @@ bool attributeOpsDynamics(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
 /// placement attribute is used instead.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Dynamics final
+class Dynamics final : public Packed<kDynamicsLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
@@ -90,19 +89,11 @@ class Dynamics final
     std::span<const DynamicsChoice> choice() const noexcept;
     void addChoice(DynamicsChoice value);
     void setChoice(std::vector<DynamicsChoice> value);
-    bool operator==(const Dynamics &other) const = default;
-
-  private:
-    AttributeSet<DynamicsAttr, &attributeOpsDynamics> m_attributes;
-    std::vector<DynamicsChoice> m_choice;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Dynamics parseDynamics(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseDynamicsContent(Dynamics &out, Cursor &in, const ParseContext &context);
 
 void serializeDynamics(const Dynamics &v, Emitter &out, const char *tag);
 

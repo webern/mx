@@ -5,6 +5,11 @@
 // What the tests for mx/core/Pack.h and mx/core/PackChoice.h share. PackTest.cpp
 // replaces operator new and delete for the whole test program, and they keep the
 // counts that are declared here.
+//
+// Open blocks and the memory of their lists come from a store of free blocks that
+// each thread keeps (see Pack.cpp). A block in that store still counts as live,
+// and taking one from it does not call operator new. So the helpers here empty the
+// store before they count.
 
 #pragma once
 
@@ -28,12 +33,20 @@ inline std::atomic<std::int64_t> gPackTestMade{0};
 // this is negative, which means that none fails.
 inline std::atomic<std::int64_t> gPackTestFailAfter{-1};
 
-// The number of allocations that `work` makes.
+// The number of allocations that `work` makes, when no free block is kept.
 template <typename Work> std::int64_t packTestAllocations(Work work)
 {
+    mx::core::packReleaseFreeBlocks();
     const std::int64_t before = gPackTestMade;
     work();
     return gPackTestMade - before;
+}
+
+// The allocations that have not been freed, without the free blocks that are kept.
+inline std::int64_t packTestLive()
+{
+    mx::core::packReleaseFreeBlocks();
+    return gPackTestLive;
 }
 
 // --- Member types -----------------------------------------------------------
@@ -152,20 +165,44 @@ class PackTestOwner
 
 namespace mx::core
 {
-template <> inline constexpr bool kAttributeRelocatable<PackTestOwner> = true;
+template <> inline constexpr bool kRelocatable<PackTestOwner> = true;
 } // namespace mx::core
 
 // --- Failing allocations ----------------------------------------------------
 
+// A copy of `element` in the same state as the original: open if that is open,
+// and packed if it is not. An ordinary copy is always open. Other types, such as
+// choices, are copied as they are.
+template <typename Element> Element packTestCopyOf(const Element &element)
+{
+    if constexpr (requires {
+                      element.handle().isOpen();
+                      Element(mx::core::kPackPackedCopy, element);
+                  })
+    {
+        if (!element.handle().isOpen())
+        {
+            return Element(mx::core::kPackPackedCopy, element);
+        }
+    }
+    return Element(element);
+}
+
 // Runs operation(element, argument) on a copy of `start` again and again. The
 // first allocation fails in the first run, the second one in the second run, and
 // so on, until a run does not fail. After a failure the element has to be equal
-// to `start`, and without one it has to be equal to `expected`. Returns how many
+// to `start`, and without one it has to be equal to `expected`. Nothing may be
+// left behind once the element and the argument are destroyed. Returns how many
 // runs have failed, which is the number of allocations that the operation makes.
+//
+// The copy of `start` is open or packed, as `start` is. A failed operation may
+// open the element, so its memory is only counted at the end.
 //
 // makeArgument() makes the argument before allocations can fail. The operation
 // only gets a reference to it. Passing it by value would move it, and in a debug
-// build of the Microsoft library, moving a std::vector allocates.
+// build of the Microsoft library, moving a std::vector allocates. The argument is
+// made before the element, so it can own a PackContext whose arena the element
+// uses.
 template <typename Element, typename MakeArgument, typename Operation>
 int packTestFailEach(const Element &start, const Element &expected, MakeArgument makeArgument, Operation operation)
 {
@@ -173,14 +210,13 @@ int packTestFailEach(const Element &start, const Element &expected, MakeArgument
     for (int works = 0; works < tooMany; ++works)
     {
         const std::int64_t alive = PackTestCounted::alive;
-        const std::int64_t liveBefore = gPackTestLive;
+        const std::int64_t liveBefore = packTestLive();
         bool failed = false;
         bool good = true;
-        std::int64_t leaked = 0;
         {
-            Element element = start;
             auto argument = makeArgument();
-            const std::int64_t live = gPackTestLive;
+            Element element = packTestCopyOf(start);
+            mx::core::packReleaseFreeBlocks();
             gPackTestFailAfter = works;
             try
             {
@@ -191,10 +227,9 @@ int packTestFailEach(const Element &start, const Element &expected, MakeArgument
                 failed = true;
             }
             gPackTestFailAfter = -1;
-            leaked = failed ? gPackTestLive - live : 0;
             good = element == (failed ? start : expected);
         }
-        leaked += gPackTestLive - liveBefore;
+        const std::int64_t leaked = packTestLive() - liveBefore;
         CHECK(good);
         CHECK(leaked == 0);
         CHECK(PackTestCounted::alive == alive);

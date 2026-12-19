@@ -2,13 +2,15 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/SwingChoiceGroup.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kSwingChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class SwingChoice final
+class SwingChoice final : public PackedChoice<kSwingChoiceLayout>
 {
   public:
     enum class Kind
@@ -39,47 +43,42 @@ class SwingChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isStraight() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::straight;
     }
 
-    /// Precondition: isStraight().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asStraight() const noexcept
     {
-        assert(isStraight());
-        return *std::get_if<0>(&m_value);
+        return packGet<Empty>(0);
     }
 
     bool isGroup() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::group;
     }
 
-    /// Precondition: isGroup().
+    /// The default value of its type when the choice has another alternative.
     const SwingChoiceGroup &asGroup() const noexcept
     {
-        assert(isGroup());
-        return *std::get_if<1>(&m_value);
+        return packGet<SwingChoiceGroup>(1);
     }
-
-    bool operator==(const SwingChoice &other) const = default;
 
   private:
-    using Storage = std::variant<Empty, SwingChoiceGroup>;
-
-    explicit SwingChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    SwingChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 SwingChoice parseSwingChoice(Cursor &in, const ParseContext &context);
 
 void serializeSwingChoice(const SwingChoice &v, Emitter &out);

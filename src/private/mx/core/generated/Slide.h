@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -20,7 +20,6 @@
 #include "mx/core/generated/TrillBeats.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -31,15 +30,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class SlideAttr : std::uint32_t;
-bool attributeOpsSlide(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kSlideLayout;
 
 /// Glissando and slide types both indicate rapidly moving from one pitch to the other so that
 /// individual notes are not discerned. A slide is continuous between the two pitches and defaults to
 /// a solid line. The optional text for a is printed alongside the line.
-class Slide final
+class Slide final : public Packed<kSlideLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
@@ -81,20 +81,11 @@ class Slide final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const Slide &other) const = default;
-
-  private:
-    AttributeSet<SlideAttr, &attributeOpsSlide> m_attributes;
-    StartStop m_type{};
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Slide parseSlide(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseSlideContent(Slide &out, Cursor &in, const ParseContext &context);
 
 void serializeSlide(const Slide &v, Emitter &out, const char *tag);
 

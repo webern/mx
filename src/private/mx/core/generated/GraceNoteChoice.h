@@ -2,13 +2,15 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/GraceCueNoteGroup.h"
 #include "mx/core/generated/GraceNormalNoteGroup.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kGraceNoteChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class GraceNoteChoice final
+class GraceNoteChoice final : public PackedChoice<kGraceNoteChoiceLayout>
 {
   public:
     enum class Kind
@@ -39,47 +43,42 @@ class GraceNoteChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isGraceNormalNoteGroup() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::graceNormalNoteGroup;
     }
 
-    /// Precondition: isGraceNormalNoteGroup().
+    /// The default value of its type when the choice has another alternative.
     const GraceNormalNoteGroup &asGraceNormalNoteGroup() const noexcept
     {
-        assert(isGraceNormalNoteGroup());
-        return *std::get_if<0>(&m_value);
+        return packGet<GraceNormalNoteGroup>(0);
     }
 
     bool isGraceCueNoteGroup() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::graceCueNoteGroup;
     }
 
-    /// Precondition: isGraceCueNoteGroup().
+    /// The default value of its type when the choice has another alternative.
     const GraceCueNoteGroup &asGraceCueNoteGroup() const noexcept
     {
-        assert(isGraceCueNoteGroup());
-        return *std::get_if<1>(&m_value);
+        return packGet<GraceCueNoteGroup>(1);
     }
-
-    bool operator==(const GraceNoteChoice &other) const = default;
 
   private:
-    using Storage = std::variant<GraceNormalNoteGroup, GraceCueNoteGroup>;
-
-    explicit GraceNoteChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    GraceNoteChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 GraceNoteChoice parseGraceNoteChoice(Cursor &in, const ParseContext &context);
 
 void serializeGraceNoteChoice(const GraceNoteChoice &v, Emitter &out);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,34 +14,52 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TechnicalBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        choice,
+    };
+};
+
+constexpr auto kTechnicalFields = packFields({
+    packValue<Token>(),
+    packList<TechnicalChoice>(),
+});
+constinit const PackLayout kTechnicalLayout = packLayout(kTechnicalFields);
+
 OptRef<Token> Technical::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kTechnicalLayout, TechnicalBit::id);
 }
 
 void Technical::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kTechnicalLayout, TechnicalBit::id, std::move(value));
 }
 
 std::span<const TechnicalChoice> Technical::choice() const noexcept
 {
-    return m_choice;
+    return packSpan<TechnicalChoice>(handle(), kTechnicalLayout, TechnicalBit::choice);
 }
 
 void Technical::addChoice(TechnicalChoice value)
 {
-    m_choice.push_back(std::move(value));
+    packAdd<TechnicalChoice>(handle(), kTechnicalLayout, TechnicalBit::choice, std::move(value));
 }
 
 void Technical::setChoice(std::vector<TechnicalChoice> value)
 {
-    m_choice = std::move(value);
+    packSetList(handle(), kTechnicalLayout, TechnicalBit::choice, std::move(value));
 }
 
 Technical parseTechnical(Cursor &in, const ParseContext &context)
 {
-    Technical out;
+    PackStage stage{in.scratch(), kTechnicalLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -49,19 +68,13 @@ Technical parseTechnical(Cursor &in, const ParseContext &context)
         }
         if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(TechnicalBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseTechnicalContent(out, in, context);
-    return out;
-}
-
-void parseTechnicalContent(Technical &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("up-bow") || in.is("down-bow") || in.is("harmonic") || in.is("open-string") ||
             in.is("thumb-position") || in.is("fingering") || in.is("pluck") || in.is("double-tongue") ||
@@ -71,7 +84,7 @@ void parseTechnicalContent(Technical &out, Cursor &in, const ParseContext &conte
             in.is("flip") || in.is("smear") || in.is("open") || in.is("half-muted") || in.is("harmon-mute") ||
             in.is("golpe") || in.is("other-technical")))
     {
-        out.addChoice(parseTechnicalChoice(in, context));
+        stage.add<TechnicalChoice>(TechnicalBit::choice, parseTechnicalChoice(in, context));
     }
     if (in.atElement())
     {
@@ -88,14 +101,17 @@ void parseTechnicalContent(Technical &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    Technical out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeTechnical(const Technical &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeTechnicalContent(v, out);
     out.end();

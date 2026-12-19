@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,331 +14,311 @@
 namespace mx::core
 {
 
-// The optional attributes of AccidentalText, numbered in schema order.
-enum class AccidentalTextAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct AccidentalTextBit
 {
-    smufl,
-    xmlLang,
-    xmlSpace,
-    justify,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    underline,
-    overline,
-    lineThrough,
-    rotation,
-    letterSpacing,
-    lineHeight,
-    dir,
-    enclosure,
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        xmlLang,
+        xmlSpace,
+        justify,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        underline,
+        overline,
+        lineThrough,
+        rotation,
+        letterSpacing,
+        lineHeight,
+        dir,
+        enclosure,
+        value,
+    };
 };
 
-bool attributeOpsAccidentalText(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<AccidentalTextAttr>(bit))
-    {
-    case AccidentalTextAttr::smufl:
-        return attributeSlotOp<SmuflAccidentalGlyphName>(op, to, from);
-    case AccidentalTextAttr::xmlLang:
-        return attributeSlotOp<Language>(op, to, from);
-    case AccidentalTextAttr::xmlSpace:
-        return attributeSlotOp<XMLSpace>(op, to, from);
-    case AccidentalTextAttr::justify:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case AccidentalTextAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case AccidentalTextAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case AccidentalTextAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case AccidentalTextAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case AccidentalTextAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case AccidentalTextAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case AccidentalTextAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case AccidentalTextAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case AccidentalTextAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case AccidentalTextAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case AccidentalTextAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case AccidentalTextAttr::underline:
-        return attributeSlotOp<NumberOfLines>(op, to, from);
-    case AccidentalTextAttr::overline:
-        return attributeSlotOp<NumberOfLines>(op, to, from);
-    case AccidentalTextAttr::lineThrough:
-        return attributeSlotOp<NumberOfLines>(op, to, from);
-    case AccidentalTextAttr::rotation:
-        return attributeSlotOp<RotationDegrees>(op, to, from);
-    case AccidentalTextAttr::letterSpacing:
-        return attributeSlotOp<NumberOrNormal>(op, to, from);
-    case AccidentalTextAttr::lineHeight:
-        return attributeSlotOp<NumberOrNormal>(op, to, from);
-    case AccidentalTextAttr::dir:
-        return attributeSlotOp<TextDirection>(op, to, from);
-    case AccidentalTextAttr::enclosure:
-        return attributeSlotOp<EnclosureShape>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kAccidentalTextFields = packFields({
+    packValue<SmuflAccidentalGlyphName>(),
+    packValue<Language>(),
+    packValue<XMLSpace>(),
+    packValue<LeftCenterRight>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packValue<Valign>(),
+    packValue<NumberOfLines>(),
+    packValue<NumberOfLines>(),
+    packValue<NumberOfLines>(),
+    packValue<RotationDegrees>(),
+    packValue<NumberOrNormal>(),
+    packValue<NumberOrNormal>(),
+    packValue<TextDirection>(),
+    packValue<EnclosureShape>(),
+    packRequiredValue<AccidentalValue>(),
+});
+constinit const PackLayout kAccidentalTextLayout = packLayout(kAccidentalTextFields);
 
 OptRef<SmuflAccidentalGlyphName> AccidentalText::smufl() const noexcept
 {
-    return m_attributes.get<SmuflAccidentalGlyphName>(AccidentalTextAttr::smufl);
+    return packOptional<SmuflAccidentalGlyphName>(handle(), kAccidentalTextLayout, AccidentalTextBit::smufl);
 }
 
 void AccidentalText::setSmufl(std::optional<SmuflAccidentalGlyphName> value)
 {
-    m_attributes.set(AccidentalTextAttr::smufl, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::smufl, std::move(value));
 }
 
 OptRef<Language> AccidentalText::xmlLang() const noexcept
 {
-    return m_attributes.get<Language>(AccidentalTextAttr::xmlLang);
+    return packOptional<Language>(handle(), kAccidentalTextLayout, AccidentalTextBit::xmlLang);
 }
 
 void AccidentalText::setXMLLang(std::optional<Language> value)
 {
-    m_attributes.set(AccidentalTextAttr::xmlLang, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::xmlLang, std::move(value));
 }
 
 OptRef<XMLSpace> AccidentalText::xmlSpace() const noexcept
 {
-    return m_attributes.get<XMLSpace>(AccidentalTextAttr::xmlSpace);
+    return packOptional<XMLSpace>(handle(), kAccidentalTextLayout, AccidentalTextBit::xmlSpace);
 }
 
 void AccidentalText::setXMLSpace(std::optional<XMLSpace> value)
 {
-    m_attributes.set(AccidentalTextAttr::xmlSpace, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::xmlSpace, std::move(value));
 }
 
 OptRef<LeftCenterRight> AccidentalText::justify() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(AccidentalTextAttr::justify);
+    return packOptional<LeftCenterRight>(handle(), kAccidentalTextLayout, AccidentalTextBit::justify);
 }
 
 void AccidentalText::setJustify(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(AccidentalTextAttr::justify, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::justify, std::move(value));
 }
 
 OptRef<Tenths> AccidentalText::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(AccidentalTextAttr::defaultX);
+    return packOptional<Tenths>(handle(), kAccidentalTextLayout, AccidentalTextBit::defaultX);
 }
 
 void AccidentalText::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(AccidentalTextAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> AccidentalText::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(AccidentalTextAttr::defaultY);
+    return packOptional<Tenths>(handle(), kAccidentalTextLayout, AccidentalTextBit::defaultY);
 }
 
 void AccidentalText::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(AccidentalTextAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> AccidentalText::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(AccidentalTextAttr::relativeX);
+    return packOptional<Tenths>(handle(), kAccidentalTextLayout, AccidentalTextBit::relativeX);
 }
 
 void AccidentalText::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(AccidentalTextAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> AccidentalText::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(AccidentalTextAttr::relativeY);
+    return packOptional<Tenths>(handle(), kAccidentalTextLayout, AccidentalTextBit::relativeY);
 }
 
 void AccidentalText::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(AccidentalTextAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> AccidentalText::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(AccidentalTextAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kAccidentalTextLayout, AccidentalTextBit::fontFamily);
 }
 
 void AccidentalText::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(AccidentalTextAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> AccidentalText::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(AccidentalTextAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kAccidentalTextLayout, AccidentalTextBit::fontStyle);
 }
 
 void AccidentalText::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(AccidentalTextAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> AccidentalText::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(AccidentalTextAttr::fontSize);
+    return packOptional<FontSize>(handle(), kAccidentalTextLayout, AccidentalTextBit::fontSize);
 }
 
 void AccidentalText::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(AccidentalTextAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> AccidentalText::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(AccidentalTextAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kAccidentalTextLayout, AccidentalTextBit::fontWeight);
 }
 
 void AccidentalText::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(AccidentalTextAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> AccidentalText::color() const noexcept
 {
-    return m_attributes.get<Color>(AccidentalTextAttr::color);
+    return packOptional<Color>(handle(), kAccidentalTextLayout, AccidentalTextBit::color);
 }
 
 void AccidentalText::setColor(std::optional<Color> value)
 {
-    m_attributes.set(AccidentalTextAttr::color, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> AccidentalText::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(AccidentalTextAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kAccidentalTextLayout, AccidentalTextBit::halign);
 }
 
 void AccidentalText::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(AccidentalTextAttr::halign, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::halign, std::move(value));
 }
 
 OptRef<Valign> AccidentalText::valign() const noexcept
 {
-    return m_attributes.get<Valign>(AccidentalTextAttr::valign);
+    return packOptional<Valign>(handle(), kAccidentalTextLayout, AccidentalTextBit::valign);
 }
 
 void AccidentalText::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(AccidentalTextAttr::valign, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::valign, std::move(value));
 }
 
 OptRef<NumberOfLines> AccidentalText::underline() const noexcept
 {
-    return m_attributes.get<NumberOfLines>(AccidentalTextAttr::underline);
+    return packOptional<NumberOfLines>(handle(), kAccidentalTextLayout, AccidentalTextBit::underline);
 }
 
 void AccidentalText::setUnderline(std::optional<NumberOfLines> value)
 {
-    m_attributes.set(AccidentalTextAttr::underline, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::underline, std::move(value));
 }
 
 OptRef<NumberOfLines> AccidentalText::overline() const noexcept
 {
-    return m_attributes.get<NumberOfLines>(AccidentalTextAttr::overline);
+    return packOptional<NumberOfLines>(handle(), kAccidentalTextLayout, AccidentalTextBit::overline);
 }
 
 void AccidentalText::setOverline(std::optional<NumberOfLines> value)
 {
-    m_attributes.set(AccidentalTextAttr::overline, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::overline, std::move(value));
 }
 
 OptRef<NumberOfLines> AccidentalText::lineThrough() const noexcept
 {
-    return m_attributes.get<NumberOfLines>(AccidentalTextAttr::lineThrough);
+    return packOptional<NumberOfLines>(handle(), kAccidentalTextLayout, AccidentalTextBit::lineThrough);
 }
 
 void AccidentalText::setLineThrough(std::optional<NumberOfLines> value)
 {
-    m_attributes.set(AccidentalTextAttr::lineThrough, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::lineThrough, std::move(value));
 }
 
 OptRef<RotationDegrees> AccidentalText::rotation() const noexcept
 {
-    return m_attributes.get<RotationDegrees>(AccidentalTextAttr::rotation);
+    return packOptional<RotationDegrees>(handle(), kAccidentalTextLayout, AccidentalTextBit::rotation);
 }
 
 void AccidentalText::setRotation(std::optional<RotationDegrees> value)
 {
-    m_attributes.set(AccidentalTextAttr::rotation, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::rotation, std::move(value));
 }
 
 OptRef<NumberOrNormal> AccidentalText::letterSpacing() const noexcept
 {
-    return m_attributes.get<NumberOrNormal>(AccidentalTextAttr::letterSpacing);
+    return packOptional<NumberOrNormal>(handle(), kAccidentalTextLayout, AccidentalTextBit::letterSpacing);
 }
 
 void AccidentalText::setLetterSpacing(std::optional<NumberOrNormal> value)
 {
-    m_attributes.set(AccidentalTextAttr::letterSpacing, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::letterSpacing, std::move(value));
 }
 
 OptRef<NumberOrNormal> AccidentalText::lineHeight() const noexcept
 {
-    return m_attributes.get<NumberOrNormal>(AccidentalTextAttr::lineHeight);
+    return packOptional<NumberOrNormal>(handle(), kAccidentalTextLayout, AccidentalTextBit::lineHeight);
 }
 
 void AccidentalText::setLineHeight(std::optional<NumberOrNormal> value)
 {
-    m_attributes.set(AccidentalTextAttr::lineHeight, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::lineHeight, std::move(value));
 }
 
 OptRef<TextDirection> AccidentalText::dir() const noexcept
 {
-    return m_attributes.get<TextDirection>(AccidentalTextAttr::dir);
+    return packOptional<TextDirection>(handle(), kAccidentalTextLayout, AccidentalTextBit::dir);
 }
 
 void AccidentalText::setDir(std::optional<TextDirection> value)
 {
-    m_attributes.set(AccidentalTextAttr::dir, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::dir, std::move(value));
 }
 
 OptRef<EnclosureShape> AccidentalText::enclosure() const noexcept
 {
-    return m_attributes.get<EnclosureShape>(AccidentalTextAttr::enclosure);
+    return packOptional<EnclosureShape>(handle(), kAccidentalTextLayout, AccidentalTextBit::enclosure);
 }
 
 void AccidentalText::setEnclosure(std::optional<EnclosureShape> value)
 {
-    m_attributes.set(AccidentalTextAttr::enclosure, std::move(value));
+    packSetOptional(handle(), kAccidentalTextLayout, AccidentalTextBit::enclosure, std::move(value));
 }
 
 const AccidentalValue &AccidentalText::value() const noexcept
 {
-    return m_value;
+    return packRequired<AccidentalValue>(handle(), kAccidentalTextLayout, AccidentalTextBit::value);
 }
 
 void AccidentalText::setValue(AccidentalValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<AccidentalValue>(handle(), kAccidentalTextLayout, AccidentalTextBit::value, std::move(value));
 }
 
 AccidentalText parseAccidentalText(Cursor &in, const ParseContext &context)
 {
-    AccidentalText out;
+    PackStage stage{in.scratch(), kAccidentalTextLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -346,210 +327,221 @@ AccidentalText parseAccidentalText(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflAccidentalGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflAccidentalGlyphName>(AccidentalTextBit::smufl,
+                                                parseValue<SmuflAccidentalGlyphName>(a.value, context, in, "smufl"));
         }
         else if (a.name == "xml:lang")
         {
-            out.setXMLLang(parseValue<Language>(a.value, context, in, "xml:lang"));
+            stage.set<Language>(AccidentalTextBit::xmlLang, parseValue<Language>(a.value, context, in, "xml:lang"));
         }
         else if (a.name == "xml:space")
         {
-            out.setXMLSpace(parseValue<XMLSpace>(a.value, context, in, "xml:space"));
+            stage.set<XMLSpace>(AccidentalTextBit::xmlSpace, parseValue<XMLSpace>(a.value, context, in, "xml:space"));
         }
         else if (a.name == "justify")
         {
-            out.setJustify(parseValue<LeftCenterRight>(a.value, context, in, "justify"));
+            stage.set<LeftCenterRight>(AccidentalTextBit::justify,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "justify"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(AccidentalTextBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(AccidentalTextBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(AccidentalTextBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(AccidentalTextBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(AccidentalTextBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(AccidentalTextBit::fontStyle,
+                                 parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(AccidentalTextBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(AccidentalTextBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(AccidentalTextBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(AccidentalTextBit::halign,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(AccidentalTextBit::valign, parseValue<Valign>(a.value, context, in, "valign"));
         }
         else if (a.name == "underline")
         {
-            out.setUnderline(parseValue<NumberOfLines>(a.value, context, in, "underline"));
+            stage.set<NumberOfLines>(AccidentalTextBit::underline,
+                                     parseValue<NumberOfLines>(a.value, context, in, "underline"));
         }
         else if (a.name == "overline")
         {
-            out.setOverline(parseValue<NumberOfLines>(a.value, context, in, "overline"));
+            stage.set<NumberOfLines>(AccidentalTextBit::overline,
+                                     parseValue<NumberOfLines>(a.value, context, in, "overline"));
         }
         else if (a.name == "line-through")
         {
-            out.setLineThrough(parseValue<NumberOfLines>(a.value, context, in, "line-through"));
+            stage.set<NumberOfLines>(AccidentalTextBit::lineThrough,
+                                     parseValue<NumberOfLines>(a.value, context, in, "line-through"));
         }
         else if (a.name == "rotation")
         {
-            out.setRotation(parseValue<RotationDegrees>(a.value, context, in, "rotation"));
+            stage.set<RotationDegrees>(AccidentalTextBit::rotation,
+                                       parseValue<RotationDegrees>(a.value, context, in, "rotation"));
         }
         else if (a.name == "letter-spacing")
         {
-            out.setLetterSpacing(parseValue<NumberOrNormal>(a.value, context, in, "letter-spacing"));
+            stage.set<NumberOrNormal>(AccidentalTextBit::letterSpacing,
+                                      parseValue<NumberOrNormal>(a.value, context, in, "letter-spacing"));
         }
         else if (a.name == "line-height")
         {
-            out.setLineHeight(parseValue<NumberOrNormal>(a.value, context, in, "line-height"));
+            stage.set<NumberOrNormal>(AccidentalTextBit::lineHeight,
+                                      parseValue<NumberOrNormal>(a.value, context, in, "line-height"));
         }
         else if (a.name == "dir")
         {
-            out.setDir(parseValue<TextDirection>(a.value, context, in, "dir"));
+            stage.set<TextDirection>(AccidentalTextBit::dir, parseValue<TextDirection>(a.value, context, in, "dir"));
         }
         else if (a.name == "enclosure")
         {
-            out.setEnclosure(parseValue<EnclosureShape>(a.value, context, in, "enclosure"));
+            stage.set<EnclosureShape>(AccidentalTextBit::enclosure,
+                                      parseValue<EnclosureShape>(a.value, context, in, "enclosure"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseAccidentalTextContent(out, in, context);
-    return out;
-}
-
-void parseAccidentalTextContent(AccidentalText &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<AccidentalValue>(in.text(), context, in, nullptr));
+    stage.setRequired<AccidentalValue>(AccidentalTextBit::value,
+                                       parseValue<AccidentalValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    AccidentalText out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeAccidentalText(const AccidentalText &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
-    if (v.xmlLang())
+    if (const auto present = v.xmlLang())
     {
-        setAttribute(out, "xml:lang", v.xmlLang()->toString());
+        setAttribute(out, "xml:lang", present->toString());
     }
-    if (v.xmlSpace())
+    if (const auto present = v.xmlSpace())
     {
-        setAttribute(out, "xml:space", v.xmlSpace()->toString());
+        setAttribute(out, "xml:space", present->toString());
     }
-    if (v.justify())
+    if (const auto present = v.justify())
     {
-        setAttribute(out, "justify", v.justify()->toString());
+        setAttribute(out, "justify", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.halign())
+    if (const auto present = v.halign())
     {
-        setAttribute(out, "halign", v.halign()->toString());
+        setAttribute(out, "halign", present->toString());
     }
-    if (v.valign())
+    if (const auto present = v.valign())
     {
-        setAttribute(out, "valign", v.valign()->toString());
+        setAttribute(out, "valign", present->toString());
     }
-    if (v.underline())
+    if (const auto present = v.underline())
     {
-        setAttribute(out, "underline", v.underline()->toString());
+        setAttribute(out, "underline", present->toString());
     }
-    if (v.overline())
+    if (const auto present = v.overline())
     {
-        setAttribute(out, "overline", v.overline()->toString());
+        setAttribute(out, "overline", present->toString());
     }
-    if (v.lineThrough())
+    if (const auto present = v.lineThrough())
     {
-        setAttribute(out, "line-through", v.lineThrough()->toString());
+        setAttribute(out, "line-through", present->toString());
     }
-    if (v.rotation())
+    if (const auto present = v.rotation())
     {
-        setAttribute(out, "rotation", v.rotation()->toString());
+        setAttribute(out, "rotation", present->toString());
     }
-    if (v.letterSpacing())
+    if (const auto present = v.letterSpacing())
     {
-        setAttribute(out, "letter-spacing", v.letterSpacing()->toString());
+        setAttribute(out, "letter-spacing", present->toString());
     }
-    if (v.lineHeight())
+    if (const auto present = v.lineHeight())
     {
-        setAttribute(out, "line-height", v.lineHeight()->toString());
+        setAttribute(out, "line-height", present->toString());
     }
-    if (v.dir())
+    if (const auto present = v.dir())
     {
-        setAttribute(out, "dir", v.dir()->toString());
+        setAttribute(out, "dir", present->toString());
     }
-    if (v.enclosure())
+    if (const auto present = v.enclosure())
     {
-        setAttribute(out, "enclosure", v.enclosure()->toString());
+        setAttribute(out, "enclosure", present->toString());
     }
     serializeAccidentalTextContent(v, out);
     out.end();

@@ -2,11 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Result.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/BarStyleColor.h"
@@ -20,7 +19,6 @@
 #include "mx/core/generated/Segno.h"
 #include "mx/core/generated/WavyLine.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -33,8 +31,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class BarlineAttr : std::uint32_t;
-bool attributeOpsBarline(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kBarlineLayout;
 
 /// If a barline is other than a normal single barline, it should be represented by a barline type
 /// that describes it. This includes information about repeats and multiple endings, as well as line
@@ -53,9 +50,11 @@ bool attributeOpsBarline(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *t
 /// or coda child elements.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Barline final
+class Barline final : public Packed<kBarlineLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<RightLeftMiddle> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<RightLeftMiddle> value);
     OptRef<CompactString> segnoSound() const noexcept MX_LIFETIMEBOUND;
@@ -80,31 +79,16 @@ class Barline final
     /// Bounded by the schema: at most 2 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addFermata(Fermata value);
-    void clearFermata() noexcept;
+    void clearFermata();
     OptRef<Ending> ending() const noexcept MX_LIFETIMEBOUND;
     void setEnding(std::optional<Ending> value);
     OptRef<Repeat> repeat() const noexcept MX_LIFETIMEBOUND;
     void setRepeat(std::optional<Repeat> value);
-    bool operator==(const Barline &other) const = default;
-
-  private:
-    AttributeSet<BarlineAttr, &attributeOpsBarline> m_attributes;
-    std::optional<BarStyleColor> m_barStyle;
-    EditorialGroup m_editorial{};
-    BoxedOptional<WavyLine> m_wavyLine;
-    BoxedOptional<Segno> m_segno;
-    BoxedOptional<Coda> m_coda;
-    std::vector<Fermata> m_fermata;
-    BoxedOptional<Ending> m_ending;
-    BoxedOptional<Repeat> m_repeat;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Barline parseBarline(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseBarlineContent(Barline &out, Cursor &in, const ParseContext &context);
 
 void serializeBarline(const Barline &v, Emitter &out, const char *tag);
 

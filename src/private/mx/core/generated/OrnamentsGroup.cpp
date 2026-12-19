@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,40 +14,58 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OrnamentsGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        choice,
+        accidentalMark,
+    };
+};
+
+constexpr auto kOrnamentsGroupFields = packFields({
+    packRequiredValue<OrnamentsGroupChoice>(),
+    packList<AccidentalMark>(),
+});
+constinit const PackLayout kOrnamentsGroupLayout = packLayout(kOrnamentsGroupFields);
+
 const OrnamentsGroupChoice &OrnamentsGroup::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<OrnamentsGroupChoice>(handle(), kOrnamentsGroupLayout, OrnamentsGroupBit::choice);
 }
 
 void OrnamentsGroup::setChoice(OrnamentsGroupChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<OrnamentsGroupChoice>(handle(), kOrnamentsGroupLayout, OrnamentsGroupBit::choice, std::move(value));
 }
 
 std::span<const AccidentalMark> OrnamentsGroup::accidentalMark() const noexcept
 {
-    return m_accidentalMark;
+    return packSpan<AccidentalMark>(handle(), kOrnamentsGroupLayout, OrnamentsGroupBit::accidentalMark);
 }
 
 void OrnamentsGroup::addAccidentalMark(AccidentalMark value)
 {
-    m_accidentalMark.push_back(std::move(value));
+    packAdd<AccidentalMark>(handle(), kOrnamentsGroupLayout, OrnamentsGroupBit::accidentalMark, std::move(value));
 }
 
 void OrnamentsGroup::setAccidentalMark(std::vector<AccidentalMark> value)
 {
-    m_accidentalMark = std::move(value);
+    packSetList(handle(), kOrnamentsGroupLayout, OrnamentsGroupBit::accidentalMark, std::move(value));
 }
 
 OrnamentsGroup parseOrnamentsGroup(Cursor &in, const ParseContext &context)
 {
-    OrnamentsGroup out;
+    PackStage stage{in.scratch(), kOrnamentsGroupLayout};
     if ((in.is("trill-mark") || in.is("turn") || in.is("delayed-turn") || in.is("inverted-turn") ||
          in.is("delayed-inverted-turn") || in.is("vertical-turn") || in.is("inverted-vertical-turn") ||
          in.is("shake") || in.is("wavy-line") || in.is("mordent") || in.is("inverted-mordent") || in.is("schleifer") ||
          in.is("tremolo") || in.is("haydn") || in.is("other-ornament")))
     {
-        out.setChoice(parseOrnamentsGroupChoice(in, context));
+        stage.setRequired<OrnamentsGroupChoice>(OrnamentsGroupBit::choice, parseOrnamentsGroupChoice(in, context));
     }
     else
     {
@@ -54,9 +73,11 @@ OrnamentsGroup parseOrnamentsGroup(Cursor &in, const ParseContext &context)
     }
     while (in.is("accidental-mark"))
     {
-        out.addAccidentalMark(parseAccidentalMark(in, context));
+        stage.add<AccidentalMark>(OrnamentsGroupBit::accidentalMark, parseAccidentalMark(in, context));
         in.next();
     }
+    OrnamentsGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

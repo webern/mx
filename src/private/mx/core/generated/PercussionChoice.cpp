@@ -13,64 +13,70 @@
 namespace mx::core
 {
 
-PercussionChoice::PercussionChoice()
-{
-    *this = PercussionChoice::glass(Glass{});
-}
+// In the order of PercussionChoice::Kind.
+constexpr PackAlternative kPercussionChoiceAlternatives[] = {
+    packAlternative<Glass>(),         packAlternative<Metal>(),     packAlternative<Wood>(),
+    packAlternative<Pitched>(),       packAlternative<Membrane>(),  packAlternative<Effect>(),
+    packAlternative<Timpani>(),       packAlternative<Beater>(),    packAlternative<Stick>(),
+    packAlternative<StickLocation>(), packAlternative<OtherText>(),
+};
+constinit const PackChoiceLayout kPercussionChoiceLayout = packChoiceLayout(kPercussionChoiceAlternatives, 0);
+
+PercussionChoice::PercussionChoice() = default;
 
 PercussionChoice PercussionChoice::glass(Glass value)
 {
-    return PercussionChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return PercussionChoice{Kind::glass, std::move(value)};
 }
 
 PercussionChoice PercussionChoice::metal(Metal value)
 {
-    return PercussionChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return PercussionChoice{Kind::metal, std::move(value)};
 }
 
 PercussionChoice PercussionChoice::wood(Wood value)
 {
-    return PercussionChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return PercussionChoice{Kind::wood, std::move(value)};
 }
 
 PercussionChoice PercussionChoice::pitched(Pitched value)
 {
-    return PercussionChoice{Storage{std::in_place_index<3>, std::move(value)}};
+    return PercussionChoice{Kind::pitched, std::move(value)};
 }
 
 PercussionChoice PercussionChoice::membrane(Membrane value)
 {
-    return PercussionChoice{Storage{std::in_place_index<4>, std::move(value)}};
+    return PercussionChoice{Kind::membrane, std::move(value)};
 }
 
 PercussionChoice PercussionChoice::effect(Effect value)
 {
-    return PercussionChoice{Storage{std::in_place_index<5>, std::move(value)}};
+    return PercussionChoice{Kind::effect, std::move(value)};
 }
 
 PercussionChoice PercussionChoice::timpani(Timpani value)
 {
-    return PercussionChoice{Storage{std::in_place_index<6>, std::move(value)}};
+    return PercussionChoice{Kind::timpani, std::move(value)};
 }
 
 PercussionChoice PercussionChoice::beater(Beater value)
 {
-    return PercussionChoice{Storage{std::in_place_index<7>, std::move(value)}};
+    return PercussionChoice{Kind::beater, std::move(value)};
 }
 
 PercussionChoice PercussionChoice::stick(Stick value)
 {
-    return PercussionChoice{Storage{std::in_place_index<8>, std::move(value)}};
+    return PercussionChoice{Kind::stick, std::move(value)};
 }
 
 PercussionChoice PercussionChoice::stickLocation(StickLocation value)
 {
-    return PercussionChoice{Storage{std::in_place_index<9>, std::move(value)}};
+    return PercussionChoice{Kind::stickLocation, std::move(value)};
 }
 
 PercussionChoice PercussionChoice::otherPercussion(OtherText value)
 {
-    return PercussionChoice{Storage{std::in_place_index<10>, std::move(value)}};
+    return PercussionChoice{Kind::otherPercussion, std::move(value)};
 }
 
 PercussionChoice parsePercussionChoice(Cursor &in, const ParseContext &context)

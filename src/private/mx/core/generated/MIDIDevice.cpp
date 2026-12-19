@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,39 +14,59 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MIDIDeviceBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        port,
+        id,
+        value,
+    };
+};
+
+constexpr auto kMIDIDeviceFields = packFields({
+    packValue<MIDI16>(),
+    packValue<Token>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kMIDIDeviceLayout = packLayout(kMIDIDeviceFields);
+
 OptRef<MIDI16> MIDIDevice::port() const noexcept
 {
-    return OptRef<MIDI16>::of(m_port);
+    return packOptional<MIDI16>(handle(), kMIDIDeviceLayout, MIDIDeviceBit::port);
 }
 
 void MIDIDevice::setPort(std::optional<MIDI16> value)
 {
-    m_port = std::move(value);
+    packSetOptional(handle(), kMIDIDeviceLayout, MIDIDeviceBit::port, std::move(value));
 }
 
 OptRef<Token> MIDIDevice::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kMIDIDeviceLayout, MIDIDeviceBit::id);
 }
 
 void MIDIDevice::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kMIDIDeviceLayout, MIDIDeviceBit::id, std::move(value));
 }
 
 std::string_view MIDIDevice::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kMIDIDeviceLayout, MIDIDeviceBit::value);
 }
 
 void MIDIDevice::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kMIDIDeviceLayout, MIDIDeviceBit::value, std::move(value));
 }
 
 MIDIDevice parseMIDIDevice(Cursor &in, const ParseContext &context)
 {
-    MIDIDevice out;
+    PackStage stage{in.scratch(), kMIDIDeviceLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -54,42 +75,39 @@ MIDIDevice parseMIDIDevice(Cursor &in, const ParseContext &context)
         }
         if (a.name == "port")
         {
-            out.setPort(parseValue<MIDI16>(a.value, context, in, "port"));
+            stage.set<MIDI16>(MIDIDeviceBit::port, parseValue<MIDI16>(a.value, context, in, "port"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(MIDIDeviceBit::id, parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseMIDIDeviceContent(out, in, context);
-    return out;
-}
-
-void parseMIDIDeviceContent(MIDIDevice &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(MIDIDeviceBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    MIDIDevice out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeMIDIDevice(const MIDIDevice &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.port())
+    if (const auto present = v.port())
     {
-        setAttribute(out, "port", v.port()->toString());
+        setAttribute(out, "port", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeMIDIDeviceContent(v, out);
     out.end();

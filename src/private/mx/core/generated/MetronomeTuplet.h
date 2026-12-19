@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/ShowTuplet.h"
 #include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/TimeModification.h"
@@ -18,6 +19,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+/// The layout of the attributes that MetronomeTuplet adds to its base class.
+extern const PackLayout kMetronomeTupletLayout;
+
 /// The metronome-tuplet type uses the same element structure as the time-modification element along
 /// with some attributes from the tuplet element.
 /// The schema's complexContent extension: non-polymorphic public
@@ -25,6 +29,20 @@ class ParseContext;
 class MetronomeTuplet : public TimeModification
 {
   public:
+    MetronomeTuplet() = default;
+
+    /// See Packed.
+    explicit MetronomeTuplet(PackContext &context)
+        : TimeModification{packMakeWith<TimeModification>(context)}, m_added{context}
+    {
+    }
+
+    /// See Packed.
+    MetronomeTuplet(PackPackedCopy, const MetronomeTuplet &other)
+        : TimeModification{packPackedCopyOf<TimeModification>(other)}, m_added{kPackPackedCopy, other.m_added}
+    {
+    }
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<YesNo> bracket() const noexcept MX_LIFETIMEBOUND;
@@ -33,14 +51,43 @@ class MetronomeTuplet : public TimeModification
     void setShowNumber(std::optional<ShowTuplet> value);
     bool operator==(const MetronomeTuplet &other) const = default;
 
+    /// See Packed. A class that has two handles has to do this for both.
+    void packSettle(PackArena *arena);
+
   private:
-    StartStop m_type{};
-    std::optional<YesNo> m_bracket;
-    std::optional<ShowTuplet> m_showNumber;
+    friend struct PackParsing;
+
+    /// See PackParsing::seal.
+    void packSeal(PackArena *arena);
+
+    // The handle in the base class only has the members of the base class. The
+    // attributes that are added here have a handle of their own.
+    class Added final : public Packed<kMetronomeTupletLayout>
+    {
+      public:
+        using Packed::handle;
+        using Packed::Packed;
+    };
+
+    // These hide the functions of the base class, which return the first handle.
+    const PackHandle &handle() const noexcept
+    {
+        return m_added.handle();
+    }
+
+    PackHandle &handle() noexcept
+    {
+        return m_added.handle();
+    }
+
+    Added m_added;
 };
 
+/// Both handles can be moved by copying their bytes. See PackHandle.
+template <> inline constexpr bool kRelocatable<MetronomeTuplet> = true;
+
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 MetronomeTuplet parseMetronomeTuplet(Cursor &in, const ParseContext &context);
 
 void serializeMetronomeTuplet(const MetronomeTuplet &v, Emitter &out, const char *tag);

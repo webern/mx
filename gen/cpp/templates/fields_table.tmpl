@@ -1,21 +1,23 @@
 {{#fields}}
 {{#is_required}}
-    {{type_ref.ident}} m_{{ident}}{};
+    packRequiredValue<{{type_ref.ident}}>(),
 {{/is_required}}
 {{#is_optional}}
 {{#presence}}
-    bool m_{{ident}}{false};
+    packFlag(),
 {{/presence}}
 {{^presence}}
-    {{>optional_field_type}} m_{{ident}};
+    packValue<{{type_ref.ident}}>(),
 {{/presence}}
 {{/is_optional}}
+{{/fields}}
+{{#fields}}
 {{#is_vector}}
 {{#min1}}
-    OneOrMore<{{type_ref.ident}}> m_{{ident}};
+    packRequiredList<{{type_ref.ident}}>(),
 {{/min1}}
 {{^min1}}
-    std::vector<{{type_ref.ident}}> m_{{ident}};
+    packList<{{type_ref.ident}}>(),
 {{/min1}}
 {{/is_vector}}
 {{/fields}}

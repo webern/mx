@@ -2,13 +2,15 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/ForPart.h"
 #include "mx/core/generated/Transpose.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kAttributesChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class AttributesChoice final
+class AttributesChoice final : public PackedChoice<kAttributesChoiceLayout>
 {
   public:
     enum class Kind
@@ -40,47 +44,46 @@ class AttributesChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isTranspose() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::transpose;
     }
 
-    /// Precondition: isTranspose().
+    /// The default value of its type when the choice has another alternative.
     std::span<const Transpose> asTranspose() const noexcept
     {
-        assert(isTranspose());
-        return *std::get_if<0>(&m_value);
+        return packGetList<Transpose>(0);
     }
 
     bool isForPart() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::forPart;
     }
 
-    /// Precondition: isForPart().
+    /// The default value of its type when the choice has another alternative.
     std::span<const ForPart> asForPart() const noexcept
     {
-        assert(isForPart());
-        return *std::get_if<1>(&m_value);
+        return packGetList<ForPart>(1);
     }
-
-    bool operator==(const AttributesChoice &other) const = default;
 
   private:
-    using Storage = std::variant<std::vector<Transpose>, std::vector<ForPart>>;
+    // The parser makes a list in the form in which it is stored, without a
+    // std::vector in between.
+    friend AttributesChoice parseAttributesChoice(Cursor &in, const ParseContext &context);
 
-    explicit AttributesChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    AttributesChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 AttributesChoice parseAttributesChoice(Cursor &in, const ParseContext &context);
 
 void serializeAttributesChoice(const AttributesChoice &v, Emitter &out);

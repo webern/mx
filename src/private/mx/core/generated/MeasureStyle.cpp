@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,123 +14,119 @@
 namespace mx::core
 {
 
-// The optional attributes of MeasureStyle, numbered in schema order.
-enum class MeasureStyleAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MeasureStyleBit
 {
-    number,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        id,
+        choice,
+    };
 };
 
-bool attributeOpsMeasureStyle(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<MeasureStyleAttr>(bit))
-    {
-    case MeasureStyleAttr::number:
-        return attributeSlotOp<StaffNumber>(op, to, from);
-    case MeasureStyleAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case MeasureStyleAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case MeasureStyleAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case MeasureStyleAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case MeasureStyleAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case MeasureStyleAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kMeasureStyleFields = packFields({
+    packValue<StaffNumber>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<Token>(),
+    packRequiredValue<MeasureStyleChoice>(),
+});
+constinit const PackLayout kMeasureStyleLayout = packLayout(kMeasureStyleFields);
 
 OptRef<StaffNumber> MeasureStyle::number() const noexcept
 {
-    return m_attributes.get<StaffNumber>(MeasureStyleAttr::number);
+    return packOptional<StaffNumber>(handle(), kMeasureStyleLayout, MeasureStyleBit::number);
 }
 
 void MeasureStyle::setNumber(std::optional<StaffNumber> value)
 {
-    m_attributes.set(MeasureStyleAttr::number, std::move(value));
+    packSetOptional(handle(), kMeasureStyleLayout, MeasureStyleBit::number, std::move(value));
 }
 
 OptRef<FontFamily> MeasureStyle::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(MeasureStyleAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kMeasureStyleLayout, MeasureStyleBit::fontFamily);
 }
 
 void MeasureStyle::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(MeasureStyleAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kMeasureStyleLayout, MeasureStyleBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> MeasureStyle::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(MeasureStyleAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kMeasureStyleLayout, MeasureStyleBit::fontStyle);
 }
 
 void MeasureStyle::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(MeasureStyleAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kMeasureStyleLayout, MeasureStyleBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> MeasureStyle::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(MeasureStyleAttr::fontSize);
+    return packOptional<FontSize>(handle(), kMeasureStyleLayout, MeasureStyleBit::fontSize);
 }
 
 void MeasureStyle::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(MeasureStyleAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kMeasureStyleLayout, MeasureStyleBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> MeasureStyle::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(MeasureStyleAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kMeasureStyleLayout, MeasureStyleBit::fontWeight);
 }
 
 void MeasureStyle::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(MeasureStyleAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kMeasureStyleLayout, MeasureStyleBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> MeasureStyle::color() const noexcept
 {
-    return m_attributes.get<Color>(MeasureStyleAttr::color);
+    return packOptional<Color>(handle(), kMeasureStyleLayout, MeasureStyleBit::color);
 }
 
 void MeasureStyle::setColor(std::optional<Color> value)
 {
-    m_attributes.set(MeasureStyleAttr::color, std::move(value));
+    packSetOptional(handle(), kMeasureStyleLayout, MeasureStyleBit::color, std::move(value));
 }
 
 OptRef<Token> MeasureStyle::id() const noexcept
 {
-    return m_attributes.get<Token>(MeasureStyleAttr::id);
+    return packOptional<Token>(handle(), kMeasureStyleLayout, MeasureStyleBit::id);
 }
 
 void MeasureStyle::setID(std::optional<Token> value)
 {
-    m_attributes.set(MeasureStyleAttr::id, std::move(value));
+    packSetOptional(handle(), kMeasureStyleLayout, MeasureStyleBit::id, std::move(value));
 }
 
 const MeasureStyleChoice &MeasureStyle::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<MeasureStyleChoice>(handle(), kMeasureStyleLayout, MeasureStyleBit::choice);
 }
 
 void MeasureStyle::setChoice(MeasureStyleChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<MeasureStyleChoice>(handle(), kMeasureStyleLayout, MeasureStyleBit::choice, std::move(value));
 }
 
 MeasureStyle parseMeasureStyle(Cursor &in, const ParseContext &context)
 {
-    MeasureStyle out;
+    PackStage stage{in.scratch(), kMeasureStyleLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -138,47 +135,43 @@ MeasureStyle parseMeasureStyle(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
+            stage.set<StaffNumber>(MeasureStyleBit::number, parseValue<StaffNumber>(a.value, context, in, "number"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(MeasureStyleBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(MeasureStyleBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(MeasureStyleBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(MeasureStyleBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(MeasureStyleBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(MeasureStyleBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseMeasureStyleContent(out, in, context);
-    return out;
-}
-
-void parseMeasureStyleContent(MeasureStyle &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("multiple-rest") || in.is("measure-repeat") || in.is("beat-repeat") || in.is("slash")))
     {
-        out.setChoice(parseMeasureStyleChoice(in, context));
+        stage.setRequired<MeasureStyleChoice>(MeasureStyleBit::choice, parseMeasureStyleChoice(in, context));
     }
     else
     {
@@ -193,38 +186,41 @@ void parseMeasureStyleContent(MeasureStyle &out, Cursor &in, const ParseContext 
         throwUnknownElement(in);
     }
     in.ascend();
+    MeasureStyle out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeMeasureStyle(const MeasureStyle &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeMeasureStyleContent(v, out);
     out.end();

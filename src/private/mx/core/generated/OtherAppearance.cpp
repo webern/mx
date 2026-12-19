@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OtherAppearanceBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        value,
+    };
+};
+
+constexpr auto kOtherAppearanceFields = packFields({
+    packRequiredValue<CompactString>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kOtherAppearanceLayout = packLayout(kOtherAppearanceFields);
+
 std::string_view OtherAppearance::type() const noexcept
 {
-    return m_type;
+    return packRequired<CompactString>(handle(), kOtherAppearanceLayout, OtherAppearanceBit::type);
 }
 
 void OtherAppearance::setType(CompactString value)
 {
-    m_type = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherAppearanceLayout, OtherAppearanceBit::type, std::move(value));
 }
 
 std::string_view OtherAppearance::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kOtherAppearanceLayout, OtherAppearanceBit::value);
 }
 
 void OtherAppearance::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherAppearanceLayout, OtherAppearanceBit::value, std::move(value));
 }
 
 OtherAppearance parseOtherAppearance(Cursor &in, const ParseContext &context)
 {
-    OtherAppearance out;
+    PackStage stage{in.scratch(), kOtherAppearanceLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -46,7 +65,7 @@ OtherAppearance parseOtherAppearance(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(a.value);
+            stage.setRequired<CompactString>(OtherAppearanceBit::type, a.value);
         }
         else
         {
@@ -57,19 +76,16 @@ OtherAppearance parseOtherAppearance(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseOtherAppearanceContent(out, in, context);
-    return out;
-}
-
-void parseOtherAppearanceContent(OtherAppearance &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(OtherAppearanceBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    OtherAppearance out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeOtherAppearance(const OtherAppearance &v, Emitter &out, const char *tag)

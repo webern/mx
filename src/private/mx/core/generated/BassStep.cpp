@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,162 +14,155 @@
 namespace mx::core
 {
 
-// The optional attributes of BassStep, numbered in schema order.
-enum class BassStepAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BassStepBit
 {
-    text,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        text,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsBassStep(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<BassStepAttr>(bit))
-    {
-    case BassStepAttr::text:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case BassStepAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BassStepAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BassStepAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BassStepAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case BassStepAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case BassStepAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case BassStepAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case BassStepAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case BassStepAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kBassStepFields = packFields({
+    packValue<CompactString>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packRequiredValue<Step>(),
+});
+constinit const PackLayout kBassStepLayout = packLayout(kBassStepFields);
 
 OptRef<CompactString> BassStep::text() const noexcept
 {
-    return m_attributes.get<CompactString>(BassStepAttr::text);
+    return packOptional<CompactString>(handle(), kBassStepLayout, BassStepBit::text);
 }
 
 void BassStep::setText(std::optional<CompactString> value)
 {
-    m_attributes.set(BassStepAttr::text, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::text, std::move(value));
 }
 
 OptRef<Tenths> BassStep::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(BassStepAttr::defaultX);
+    return packOptional<Tenths>(handle(), kBassStepLayout, BassStepBit::defaultX);
 }
 
 void BassStep::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(BassStepAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> BassStep::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(BassStepAttr::defaultY);
+    return packOptional<Tenths>(handle(), kBassStepLayout, BassStepBit::defaultY);
 }
 
 void BassStep::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(BassStepAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> BassStep::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(BassStepAttr::relativeX);
+    return packOptional<Tenths>(handle(), kBassStepLayout, BassStepBit::relativeX);
 }
 
 void BassStep::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(BassStepAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> BassStep::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(BassStepAttr::relativeY);
+    return packOptional<Tenths>(handle(), kBassStepLayout, BassStepBit::relativeY);
 }
 
 void BassStep::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(BassStepAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> BassStep::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(BassStepAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kBassStepLayout, BassStepBit::fontFamily);
 }
 
 void BassStep::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(BassStepAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> BassStep::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(BassStepAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kBassStepLayout, BassStepBit::fontStyle);
 }
 
 void BassStep::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(BassStepAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> BassStep::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(BassStepAttr::fontSize);
+    return packOptional<FontSize>(handle(), kBassStepLayout, BassStepBit::fontSize);
 }
 
 void BassStep::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(BassStepAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> BassStep::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(BassStepAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kBassStepLayout, BassStepBit::fontWeight);
 }
 
 void BassStep::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(BassStepAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> BassStep::color() const noexcept
 {
-    return m_attributes.get<Color>(BassStepAttr::color);
+    return packOptional<Color>(handle(), kBassStepLayout, BassStepBit::color);
 }
 
 void BassStep::setColor(std::optional<Color> value)
 {
-    m_attributes.set(BassStepAttr::color, std::move(value));
+    packSetOptional(handle(), kBassStepLayout, BassStepBit::color, std::move(value));
 }
 
 const Step &BassStep::value() const noexcept
 {
-    return m_value;
+    return packRequired<Step>(handle(), kBassStepLayout, BassStepBit::value);
 }
 
 void BassStep::setValue(Step value)
 {
-    m_value = std::move(value);
+    packSetRequired<Step>(handle(), kBassStepLayout, BassStepBit::value, std::move(value));
 }
 
 BassStep parseBassStep(Cursor &in, const ParseContext &context)
 {
-    BassStep out;
+    PackStage stage{in.scratch(), kBassStepLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -177,106 +171,103 @@ BassStep parseBassStep(Cursor &in, const ParseContext &context)
         }
         if (a.name == "text")
         {
-            out.setText(a.value);
+            stage.set<CompactString>(BassStepBit::text, a.value);
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(BassStepBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(BassStepBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(BassStepBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(BassStepBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(BassStepBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(BassStepBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(BassStepBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(BassStepBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(BassStepBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseBassStepContent(out, in, context);
-    return out;
-}
-
-void parseBassStepContent(BassStep &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<Step>(in.text(), context, in, nullptr));
+    stage.setRequired<Step>(BassStepBit::value, parseValue<Step>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    BassStep out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeBassStep(const BassStep &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.text())
+    if (const auto present = v.text())
     {
-        setAttribute(out, "text", *v.text());
+        setAttribute(out, "text", *present);
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeBassStepContent(v, out);
     out.end();

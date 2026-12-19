@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/EncodingChoice.h"
 
 #include <optional>
@@ -19,30 +19,27 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kEncodingLayout;
+
 /// The encoding element contains information about who did the digital encoding, when, with what
 /// software, and in what aspects. Standard type values for the encoder element are music, words, and
 /// arrangement, but other types may be used. The type attribute is only needed when there are
 /// multiple encoder elements.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Encoding final
+class Encoding final : public Packed<kEncodingLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const EncodingChoice> choice() const noexcept;
     void addChoice(EncodingChoice value);
     void setChoice(std::vector<EncodingChoice> value);
-    bool operator==(const Encoding &other) const = default;
-
-  private:
-    std::vector<EncodingChoice> m_choice;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Encoding parseEncoding(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseEncodingContent(Encoding &out, Cursor &in, const ParseContext &context);
 
 void serializeEncoding(const Encoding &v, Emitter &out, const char *tag);
 

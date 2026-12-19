@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OtherPlayBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        value,
+    };
+};
+
+constexpr auto kOtherPlayFields = packFields({
+    packRequiredValue<CompactString>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kOtherPlayLayout = packLayout(kOtherPlayFields);
+
 std::string_view OtherPlay::type() const noexcept
 {
-    return m_type;
+    return packRequired<CompactString>(handle(), kOtherPlayLayout, OtherPlayBit::type);
 }
 
 void OtherPlay::setType(CompactString value)
 {
-    m_type = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherPlayLayout, OtherPlayBit::type, std::move(value));
 }
 
 std::string_view OtherPlay::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kOtherPlayLayout, OtherPlayBit::value);
 }
 
 void OtherPlay::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherPlayLayout, OtherPlayBit::value, std::move(value));
 }
 
 OtherPlay parseOtherPlay(Cursor &in, const ParseContext &context)
 {
-    OtherPlay out;
+    PackStage stage{in.scratch(), kOtherPlayLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -46,7 +65,7 @@ OtherPlay parseOtherPlay(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(a.value);
+            stage.setRequired<CompactString>(OtherPlayBit::type, a.value);
         }
         else
         {
@@ -57,19 +76,16 @@ OtherPlay parseOtherPlay(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseOtherPlayContent(out, in, context);
-    return out;
-}
-
-void parseOtherPlayContent(OtherPlay &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(OtherPlayBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    OtherPlay out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeOtherPlay(const OtherPlay &v, Emitter &out, const char *tag)

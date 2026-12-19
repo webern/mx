@@ -2,13 +2,15 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/ArrowChoiceGroup.h"
 #include "mx/core/generated/CircularArrow.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kArrowChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class ArrowChoice final
+class ArrowChoice final : public PackedChoice<kArrowChoiceLayout>
 {
   public:
     enum class Kind
@@ -39,47 +43,42 @@ class ArrowChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isGroup() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::group;
     }
 
-    /// Precondition: isGroup().
+    /// The default value of its type when the choice has another alternative.
     const ArrowChoiceGroup &asGroup() const noexcept
     {
-        assert(isGroup());
-        return *std::get_if<0>(&m_value);
+        return packGet<ArrowChoiceGroup>(0);
     }
 
     bool isCircularArrow() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::circularArrow;
     }
 
-    /// Precondition: isCircularArrow().
+    /// The default value of its type when the choice has another alternative.
     const CircularArrow &asCircularArrow() const noexcept
     {
-        assert(isCircularArrow());
-        return *std::get_if<1>(&m_value);
+        return packGet<CircularArrow>(1);
     }
-
-    bool operator==(const ArrowChoice &other) const = default;
 
   private:
-    using Storage = std::variant<ArrowChoiceGroup, CircularArrow>;
-
-    explicit ArrowChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    ArrowChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 ArrowChoice parseArrowChoice(Cursor &in, const ParseContext &context);
 
 void serializeArrowChoice(const ArrowChoice &v, Emitter &out);

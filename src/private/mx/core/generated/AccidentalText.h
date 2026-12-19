@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/Language.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AccidentalValue.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/EnclosureShape.h"
@@ -22,7 +22,6 @@
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/XMLSpace.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -33,14 +32,15 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class AccidentalTextAttr : std::uint32_t;
-bool attributeOpsAccidentalText(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kAccidentalTextLayout;
 
 /// The accidental-text type represents an element with an accidental value and text-formatting
 /// attributes.
-class AccidentalText final
+class AccidentalText final : public Packed<kAccidentalTextLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflAccidentalGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflAccidentalGlyphName> value);
     OptRef<Language> xmlLang() const noexcept MX_LIFETIMEBOUND;
@@ -89,19 +89,11 @@ class AccidentalText final
     void setEnclosure(std::optional<EnclosureShape> value);
     const AccidentalValue &value() const noexcept;
     void setValue(AccidentalValue value);
-    bool operator==(const AccidentalText &other) const = default;
-
-  private:
-    AttributeSet<AccidentalTextAttr, &attributeOpsAccidentalText> m_attributes;
-    AccidentalValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 AccidentalText parseAccidentalText(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseAccidentalTextContent(AccidentalText &out, Cursor &in, const ParseContext &context);
 
 void serializeAccidentalText(const AccidentalText &v, Emitter &out, const char *tag);
 

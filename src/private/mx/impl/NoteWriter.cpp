@@ -111,7 +111,8 @@ WriteRefusal writeRefusalAt(const MeasureCursor &cursor, const core::Error &erro
 NoteWriter::NoteWriter(const api::NoteData &inNoteData, const MeasureCursor &inCursor, const ScoreWriter &inScoreWriter,
                        bool isPreviousNoteAChordMember, const std::vector<mx::api::NoteData> &inSiblingNotes,
                        int inNumVoices, const std::string &inVoiceLabel)
-    : myNoteData{inNoteData}, myCursor{inCursor}, myScoreWriter{inScoreWriter}, myConverter{},
+    : myNoteData{inNoteData}, myCursor{inCursor}, myScoreWriter{inScoreWriter},
+      myPackContext{inScoreWriter.getPackContext()}, myConverter{},
       myIsPreviousNoteAChordMember{isPreviousNoteAChordMember}, mySiblingNotes{inSiblingNotes},
       myNumVoices{inNumVoices}, myVoiceLabel{inVoiceLabel}, myOutNote{}, myOutFullNoteGroup{}, myOutTies{}
 {
@@ -119,8 +120,8 @@ NoteWriter::NoteWriter(const api::NoteData &inNoteData, const MeasureCursor &inC
 
 core::Note NoteWriter::getNote(bool isStartOfChord) const
 {
-    myOutNote = core::Note{};
-    myOutFullNoteGroup = core::FullNoteGroup{};
+    myOutNote = core::Note{myPackContext};
+    myOutFullNoteGroup = core::FullNoteGroup{myPackContext};
     myOutTies.clear();
 
     setNoteChoiceAndFullNoteGroup(isStartOfChord);
@@ -163,7 +164,7 @@ core::Note NoteWriter::getNote(bool isStartOfChord) const
 
     if (myNoteData.pitchData.accidental != api::Accidental::none)
     {
-        core::Accidental accidental;
+        core::Accidental accidental{myPackContext};
         accidental.setValue(myConverter.convert(myNoteData.pitchData.accidental));
         if (myNoteData.pitchData.isAccidentalParenthetical)
         {
@@ -204,7 +205,7 @@ core::Note NoteWriter::getNote(bool isStartOfChord) const
     auto beamIndex = 0;
     for (const auto &beam : myNoteData.beams)
     {
-        core::Beam mxBeam;
+        core::Beam mxBeam{myPackContext};
         mxBeam.setNumber(core::BeamLevel{beamIndex + 1});
         if (beam.value == api::Beam::unspecified)
         {
@@ -230,7 +231,7 @@ core::Note NoteWriter::getNote(bool isStartOfChord) const
         (myNoteData.durationData.timeModificationNormalNotes > 1 ||
          myNoteData.durationData.timeModificationActualNotes > 1))
     {
-        core::TimeModification timeMod;
+        core::TimeModification timeMod{myPackContext};
         timeMod.setActualNotes(core::NonNegativeInteger{myNoteData.durationData.timeModificationActualNotes});
         timeMod.setNormalNotes(core::NonNegativeInteger{myNoteData.durationData.timeModificationNormalNotes});
 
@@ -239,7 +240,7 @@ core::Note NoteWriter::getNote(bool isStartOfChord) const
         // <type> (#428).
         if (myNoteData.durationData.timeModificationNormalType != api::DurationName::unspecified)
         {
-            core::TimeModificationGroup group;
+            core::TimeModificationGroup group{myPackContext};
             group.setNormalType(myConverter.convert(myNoteData.durationData.timeModificationNormalType));
 
             std::vector<core::Empty> normalDots;
@@ -269,7 +270,7 @@ void NoteWriter::addTie(bool isStart) const
     // notes are silent, so a sound-level tie is meaningless on them.
     if (!myNoteData.isCue)
     {
-        core::Tie tie;
+        core::Tie tie{myPackContext};
         tie.setType(isStart ? core::StartStop::start() : core::StartStop::stop());
         myOutTies.push_back(std::move(tie));
     }
@@ -309,19 +310,19 @@ void NoteWriter::assembleNoteChoice() const
     if (myNoteData.isGrace)
     {
         // Grace notes have no wire <duration>; durationTimeTicks is ignored.
-        core::GraceNoteGroup choiceObj;
+        core::GraceNoteGroup choiceObj{myPackContext};
         choiceObj.setGrace(makeGrace());
         if (myNoteData.isCue)
         {
             // <grace/> + <cue/>: the grace-cue group has no <tie> slot, so
             // myOutTies is empty here; the tie survives as a <tied> notation.
-            core::GraceCueNoteGroup inner;
+            core::GraceCueNoteGroup inner{myPackContext};
             inner.setFullNote(std::move(myOutFullNoteGroup));
             choiceObj.setGraceNoteChoice(core::GraceNoteChoice::graceCueNoteGroup(std::move(inner)));
         }
         else
         {
-            core::GraceNormalNoteGroup inner;
+            core::GraceNormalNoteGroup inner{myPackContext};
             inner.setFullNote(std::move(myOutFullNoteGroup));
             for (const auto &tie : myOutTies)
             {
@@ -337,14 +338,14 @@ void NoteWriter::assembleNoteChoice() const
     }
     else if (myNoteData.isCue)
     {
-        core::CueNoteGroup choiceObj;
+        core::CueNoteGroup choiceObj{myPackContext};
         choiceObj.setFullNote(std::move(myOutFullNoteGroup));
         choiceObj.setDuration(duration);
         myOutNote.setChoice(core::NoteChoice::cueNoteGroup(std::move(choiceObj)));
     }
     else
     {
-        core::NormalNoteGroup choiceObj;
+        core::NormalNoteGroup choiceObj{myPackContext};
         choiceObj.setFullNote(std::move(myOutFullNoteGroup));
         choiceObj.setDuration(duration);
         for (const auto &tie : myOutTies)
@@ -361,7 +362,7 @@ void NoteWriter::assembleNoteChoice() const
 
 core::Grace NoteWriter::makeGrace() const
 {
-    core::Grace grace;
+    core::Grace grace{myPackContext};
     if (myNoteData.graceSlash != api::Bool::unspecified)
     {
         grace.setSlash(myConverter.convert(myNoteData.graceSlash));
@@ -418,10 +419,10 @@ void NoteWriter::setFullNoteTypeChoice() const
 {
     if (myNoteData.isRest)
     {
-        core::Rest rest;
+        core::Rest rest{myPackContext};
         if (myNoteData.isDisplayStepOctaveSpecified)
         {
-            core::DisplayStepOctaveGroup pitch;
+            core::DisplayStepOctaveGroup pitch{myPackContext};
             pitch.setDisplayStep(myConverter.convert(myNoteData.pitchData.step));
             pitch.setDisplayOctave(writtenOctave());
             rest.setDisplayStepOctave(std::move(pitch));
@@ -436,10 +437,10 @@ void NoteWriter::setFullNoteTypeChoice() const
     }
     else if (myNoteData.isUnpitched)
     {
-        core::Unpitched unpitched;
+        core::Unpitched unpitched{myPackContext};
         if (myNoteData.isDisplayStepOctaveSpecified)
         {
-            core::DisplayStepOctaveGroup pitch;
+            core::DisplayStepOctaveGroup pitch{myPackContext};
             pitch.setDisplayStep(myConverter.convert(myNoteData.pitchData.step));
             pitch.setDisplayOctave(writtenOctave());
             unpitched.setDisplayStepOctave(std::move(pitch));
@@ -449,7 +450,7 @@ void NoteWriter::setFullNoteTypeChoice() const
     }
     else
     {
-        core::Pitch pitch;
+        core::Pitch pitch{myPackContext};
         pitch.setStep(myConverter.convert(myNoteData.pitchData.step));
         if (myNoteData.pitchData.alter != 0 || myNoteData.pitchData.cents != 0.0)
         {
@@ -524,14 +525,14 @@ void NoteWriter::setDurationNameAndDots() const
             myScoreWriter.getDiagnostics().report(api::Severity::warning, api::DiagnosticCode::missingValueDefaulted,
                                                   cursorLocation(myCursor), "note type is unspecified; using maxima");
         }
-        core::NoteType noteType;
+        core::NoteType noteType{myPackContext};
         noteType.setValue(myConverter.convert(myNoteData.durationData.durationName));
         myOutNote.setType(std::move(noteType));
     }
 
     for (int d = 0; d < static_cast<int>(myNoteData.durationData.durationDots); ++d)
     {
-        myOutNote.addDot(core::EmptyPlacement{});
+        myOutNote.addDot(core::EmptyPlacement{myPackContext});
     }
 }
 
@@ -552,7 +553,7 @@ void NoteWriter::setNotehead() const
         return;
     }
 
-    core::Notehead notehead;
+    core::Notehead notehead{myPackContext};
     notehead.setValue(myConverter.convert(myNoteData.notehead));
 
     if (isFilledSpecified)
@@ -585,7 +586,7 @@ void NoteWriter::setStemDirection() const
         return;
     }
 
-    core::Stem stem;
+    core::Stem stem{myPackContext};
     stem.setValue(myConverter.convert(myNoteData.stem));
     impl::setAttributesFromPositionData(myNoteData.stemPositionData, stem);
     myOutNote.setStem(std::move(stem));
@@ -595,7 +596,7 @@ void NoteWriter::setLyrics() const
 {
     for (const auto &lyricData : myNoteData.lyrics)
     {
-        core::Lyric lyric;
+        core::Lyric lyric{myPackContext};
         if (!lyricData.verseNumber.empty())
         {
             core::ValueParseOutcome outcome = core::ValueParseOutcome::valid;
@@ -636,7 +637,7 @@ void NoteWriter::setLyrics() const
 
         if (lyricData.text.empty() && lyricData.hasExtend)
         {
-            core::Extend extend;
+            core::Extend extend{myPackContext};
             switch (lyricData.extendType)
             {
             case api::LyricExtendType::unspecified:
@@ -655,11 +656,11 @@ void NoteWriter::setLyrics() const
         }
         else
         {
-            core::TextElementData text;
+            core::TextElementData text{myPackContext};
             text.setValue(lyricData.text);
             setAttributesFromFontData(lyricData.printData.fontData, text);
 
-            core::LyricTextGroup textGroup;
+            core::LyricTextGroup textGroup{myPackContext};
             if (lyricData.syllabic != api::LyricSyllabic::unspecified)
             {
                 textGroup.setSyllabic(convertLyricSyllabicForNoteWriter(lyricData.syllabic));
@@ -667,7 +668,7 @@ void NoteWriter::setLyrics() const
             textGroup.setText(std::move(text));
             for (const auto &segment : lyricData.continuations)
             {
-                core::Elision elision;
+                core::Elision elision{myPackContext};
                 if (segment.elisionText.has_value())
                 {
                     elision.setValue(*segment.elisionText);
@@ -677,25 +678,25 @@ void NoteWriter::setLyrics() const
                     elision.setSmufl(core::SmuflLyricsGlyphName::parse(*segment.elisionSmufl));
                 }
 
-                core::ElisionSyllabicGroup elisionSyllabicGroup;
+                core::ElisionSyllabicGroup elisionSyllabicGroup{myPackContext};
                 elisionSyllabicGroup.setElision(std::move(elision));
                 if (segment.syllabic != api::LyricSyllabic::unspecified)
                 {
                     elisionSyllabicGroup.setSyllabic(convertLyricSyllabicForNoteWriter(segment.syllabic));
                 }
 
-                core::TextElementData segmentText;
+                core::TextElementData segmentText{myPackContext};
                 segmentText.setValue(segment.text);
                 setAttributesFromFontData(lyricData.printData.fontData, segmentText);
 
-                core::LyricSyllableGroup syllableGroup;
+                core::LyricSyllableGroup syllableGroup{myPackContext};
                 syllableGroup.setElisionSyllabicGroup(std::move(elisionSyllabicGroup));
                 syllableGroup.setText(std::move(segmentText));
                 textGroup.addLyricSyllableGroup(std::move(syllableGroup));
             }
             if (lyricData.hasExtend)
             {
-                core::Extend extend;
+                core::Extend extend{myPackContext};
                 switch (lyricData.extendType)
                 {
                 case api::LyricExtendType::unspecified:
@@ -735,7 +736,7 @@ void NoteWriter::setInstruments() const
 
         // The part's instruments are written with the same id, so the reference resolves.
         core::ValueParseOutcome outcome = core::ValueParseOutcome::valid;
-        core::Instrument instrument;
+        core::Instrument instrument{myPackContext};
         instrument.setID(core::Token::parse(id, outcome));
         myOutNote.addInstrument(std::move(instrument));
     }

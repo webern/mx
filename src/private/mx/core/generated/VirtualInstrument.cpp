@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct VirtualInstrumentBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        virtualLibrary,
+        virtualName,
+    };
+};
+
+constexpr auto kVirtualInstrumentFields = packFields({
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+});
+constinit const PackLayout kVirtualInstrumentLayout = packLayout(kVirtualInstrumentFields);
+
 OptRef<CompactString> VirtualInstrument::virtualLibrary() const noexcept
 {
-    return OptRef<CompactString>::of(m_virtualLibrary);
+    return packOptional<CompactString>(handle(), kVirtualInstrumentLayout, VirtualInstrumentBit::virtualLibrary);
 }
 
 void VirtualInstrument::setVirtualLibrary(std::optional<CompactString> value)
 {
-    m_virtualLibrary = std::move(value);
+    packSetOptional(handle(), kVirtualInstrumentLayout, VirtualInstrumentBit::virtualLibrary, std::move(value));
 }
 
 OptRef<CompactString> VirtualInstrument::virtualName() const noexcept
 {
-    return OptRef<CompactString>::of(m_virtualName);
+    return packOptional<CompactString>(handle(), kVirtualInstrumentLayout, VirtualInstrumentBit::virtualName);
 }
 
 void VirtualInstrument::setVirtualName(std::optional<CompactString> value)
 {
-    m_virtualName = std::move(value);
+    packSetOptional(handle(), kVirtualInstrumentLayout, VirtualInstrumentBit::virtualName, std::move(value));
 }
 
 VirtualInstrument parseVirtualInstrument(Cursor &in, const ParseContext &context)
 {
-    VirtualInstrument out;
+    PackStage stage{in.scratch(), kVirtualInstrumentLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,21 +63,15 @@ VirtualInstrument parseVirtualInstrument(Cursor &in, const ParseContext &context
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseVirtualInstrumentContent(out, in, context);
-    return out;
-}
-
-void parseVirtualInstrumentContent(VirtualInstrument &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("virtual-library"))
     {
-        out.setVirtualLibrary(in.text());
+        stage.set<CompactString>(VirtualInstrumentBit::virtualLibrary, in.text());
         in.next();
     }
     if (in.is("virtual-name"))
     {
-        out.setVirtualName(in.text());
+        stage.set<CompactString>(VirtualInstrumentBit::virtualName, in.text());
         in.next();
     }
     if (in.atElement())
@@ -70,6 +83,9 @@ void parseVirtualInstrumentContent(VirtualInstrument &out, Cursor &in, const Par
         throwUnknownElement(in);
     }
     in.ascend();
+    VirtualInstrument out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeVirtualInstrument(const VirtualInstrument &v, Emitter &out, const char *tag)
@@ -81,13 +97,13 @@ void serializeVirtualInstrument(const VirtualInstrument &v, Emitter &out, const 
 
 void serializeVirtualInstrumentContent(const VirtualInstrument &v, Emitter &out)
 {
-    if (v.virtualLibrary())
+    if (const auto present = v.virtualLibrary())
     {
-        writeTextElement(out, "virtual-library", *v.virtualLibrary());
+        writeTextElement(out, "virtual-library", *present);
     }
-    if (v.virtualName())
+    if (const auto present = v.virtualName())
     {
-        writeTextElement(out, "virtual-name", *v.virtualName());
+        writeTextElement(out, "virtual-name", *present);
     }
 }
 

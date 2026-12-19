@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,123 +14,119 @@
 namespace mx::core
 {
 
-// The optional attributes of PartSymbol, numbered in schema order.
-enum class PartSymbolAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PartSymbolBit
 {
-    topStaff,
-    bottomStaff,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        topStaff,
+        bottomStaff,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsPartSymbol(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<PartSymbolAttr>(bit))
-    {
-    case PartSymbolAttr::topStaff:
-        return attributeSlotOp<StaffNumber>(op, to, from);
-    case PartSymbolAttr::bottomStaff:
-        return attributeSlotOp<StaffNumber>(op, to, from);
-    case PartSymbolAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PartSymbolAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PartSymbolAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PartSymbolAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PartSymbolAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kPartSymbolFields = packFields({
+    packValue<StaffNumber>(),
+    packValue<StaffNumber>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Color>(),
+    packRequiredValue<GroupSymbolValue>(),
+});
+constinit const PackLayout kPartSymbolLayout = packLayout(kPartSymbolFields);
 
 OptRef<StaffNumber> PartSymbol::topStaff() const noexcept
 {
-    return m_attributes.get<StaffNumber>(PartSymbolAttr::topStaff);
+    return packOptional<StaffNumber>(handle(), kPartSymbolLayout, PartSymbolBit::topStaff);
 }
 
 void PartSymbol::setTopStaff(std::optional<StaffNumber> value)
 {
-    m_attributes.set(PartSymbolAttr::topStaff, std::move(value));
+    packSetOptional(handle(), kPartSymbolLayout, PartSymbolBit::topStaff, std::move(value));
 }
 
 OptRef<StaffNumber> PartSymbol::bottomStaff() const noexcept
 {
-    return m_attributes.get<StaffNumber>(PartSymbolAttr::bottomStaff);
+    return packOptional<StaffNumber>(handle(), kPartSymbolLayout, PartSymbolBit::bottomStaff);
 }
 
 void PartSymbol::setBottomStaff(std::optional<StaffNumber> value)
 {
-    m_attributes.set(PartSymbolAttr::bottomStaff, std::move(value));
+    packSetOptional(handle(), kPartSymbolLayout, PartSymbolBit::bottomStaff, std::move(value));
 }
 
 OptRef<Tenths> PartSymbol::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(PartSymbolAttr::defaultX);
+    return packOptional<Tenths>(handle(), kPartSymbolLayout, PartSymbolBit::defaultX);
 }
 
 void PartSymbol::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(PartSymbolAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kPartSymbolLayout, PartSymbolBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> PartSymbol::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(PartSymbolAttr::defaultY);
+    return packOptional<Tenths>(handle(), kPartSymbolLayout, PartSymbolBit::defaultY);
 }
 
 void PartSymbol::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(PartSymbolAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kPartSymbolLayout, PartSymbolBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> PartSymbol::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(PartSymbolAttr::relativeX);
+    return packOptional<Tenths>(handle(), kPartSymbolLayout, PartSymbolBit::relativeX);
 }
 
 void PartSymbol::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(PartSymbolAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kPartSymbolLayout, PartSymbolBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> PartSymbol::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(PartSymbolAttr::relativeY);
+    return packOptional<Tenths>(handle(), kPartSymbolLayout, PartSymbolBit::relativeY);
 }
 
 void PartSymbol::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(PartSymbolAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kPartSymbolLayout, PartSymbolBit::relativeY, std::move(value));
 }
 
 OptRef<Color> PartSymbol::color() const noexcept
 {
-    return m_attributes.get<Color>(PartSymbolAttr::color);
+    return packOptional<Color>(handle(), kPartSymbolLayout, PartSymbolBit::color);
 }
 
 void PartSymbol::setColor(std::optional<Color> value)
 {
-    m_attributes.set(PartSymbolAttr::color, std::move(value));
+    packSetOptional(handle(), kPartSymbolLayout, PartSymbolBit::color, std::move(value));
 }
 
 const GroupSymbolValue &PartSymbol::value() const noexcept
 {
-    return m_value;
+    return packRequired<GroupSymbolValue>(handle(), kPartSymbolLayout, PartSymbolBit::value);
 }
 
 void PartSymbol::setValue(GroupSymbolValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<GroupSymbolValue>(handle(), kPartSymbolLayout, PartSymbolBit::value, std::move(value));
 }
 
 PartSymbol parsePartSymbol(Cursor &in, const ParseContext &context)
 {
-    PartSymbol out;
+    PackStage stage{in.scratch(), kPartSymbolLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -138,82 +135,81 @@ PartSymbol parsePartSymbol(Cursor &in, const ParseContext &context)
         }
         if (a.name == "top-staff")
         {
-            out.setTopStaff(parseValue<StaffNumber>(a.value, context, in, "top-staff"));
+            stage.set<StaffNumber>(PartSymbolBit::topStaff, parseValue<StaffNumber>(a.value, context, in, "top-staff"));
         }
         else if (a.name == "bottom-staff")
         {
-            out.setBottomStaff(parseValue<StaffNumber>(a.value, context, in, "bottom-staff"));
+            stage.set<StaffNumber>(PartSymbolBit::bottomStaff,
+                                   parseValue<StaffNumber>(a.value, context, in, "bottom-staff"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(PartSymbolBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(PartSymbolBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(PartSymbolBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(PartSymbolBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(PartSymbolBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parsePartSymbolContent(out, in, context);
-    return out;
-}
-
-void parsePartSymbolContent(PartSymbol &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<GroupSymbolValue>(in.text(), context, in, nullptr));
+    stage.setRequired<GroupSymbolValue>(PartSymbolBit::value,
+                                        parseValue<GroupSymbolValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    PartSymbol out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePartSymbol(const PartSymbol &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.topStaff())
+    if (const auto present = v.topStaff())
     {
-        setAttribute(out, "top-staff", v.topStaff()->toString());
+        setAttribute(out, "top-staff", present->toString());
     }
-    if (v.bottomStaff())
+    if (const auto present = v.bottomStaff())
     {
-        setAttribute(out, "bottom-staff", v.bottomStaff()->toString());
+        setAttribute(out, "bottom-staff", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializePartSymbolContent(v, out);
     out.end();

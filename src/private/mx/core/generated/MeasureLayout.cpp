@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,19 +14,35 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MeasureLayoutBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        measureDistance,
+    };
+};
+
+constexpr auto kMeasureLayoutFields = packFields({
+    packValue<Tenths>(),
+});
+constinit const PackLayout kMeasureLayoutLayout = packLayout(kMeasureLayoutFields);
+
 OptRef<Tenths> MeasureLayout::measureDistance() const noexcept
 {
-    return OptRef<Tenths>::of(m_measureDistance);
+    return packOptional<Tenths>(handle(), kMeasureLayoutLayout, MeasureLayoutBit::measureDistance);
 }
 
 void MeasureLayout::setMeasureDistance(std::optional<Tenths> value)
 {
-    m_measureDistance = std::move(value);
+    packSetOptional(handle(), kMeasureLayoutLayout, MeasureLayoutBit::measureDistance, std::move(value));
 }
 
 MeasureLayout parseMeasureLayout(Cursor &in, const ParseContext &context)
 {
-    MeasureLayout out;
+    PackStage stage{in.scratch(), kMeasureLayoutLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -34,16 +51,10 @@ MeasureLayout parseMeasureLayout(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseMeasureLayoutContent(out, in, context);
-    return out;
-}
-
-void parseMeasureLayoutContent(MeasureLayout &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("measure-distance"))
     {
-        out.setMeasureDistance(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.set<Tenths>(MeasureLayoutBit::measureDistance, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.atElement())
@@ -55,6 +66,9 @@ void parseMeasureLayoutContent(MeasureLayout &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    MeasureLayout out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeMeasureLayout(const MeasureLayout &v, Emitter &out, const char *tag)
@@ -66,9 +80,9 @@ void serializeMeasureLayout(const MeasureLayout &v, Emitter &out, const char *ta
 
 void serializeMeasureLayoutContent(const MeasureLayout &v, Emitter &out)
 {
-    if (v.measureDistance())
+    if (const auto present = v.measureDistance())
     {
-        writeTextElement(out, "measure-distance", v.measureDistance()->toString());
+        writeTextElement(out, "measure-distance", present->toString());
     }
 }
 

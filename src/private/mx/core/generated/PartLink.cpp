@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,127 +14,129 @@
 namespace mx::core
 {
 
-// The optional attributes of PartLink, numbered in schema order.
-enum class PartLinkAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PartLinkBit
 {
-    xlinkType,
-    xlinkRole,
-    xlinkTitle,
-    xlinkShow,
-    xlinkActuate,
+    enum : unsigned
+    {
+        packTagBit,
+        xlinkHref,
+        xlinkType,
+        xlinkRole,
+        xlinkTitle,
+        xlinkShow,
+        xlinkActuate,
+        instrumentLink,
+        groupLink,
+    };
 };
 
-bool attributeOpsPartLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<PartLinkAttr>(bit))
-    {
-    case PartLinkAttr::xlinkType:
-        return attributeSlotOp<TypeType>(op, to, from);
-    case PartLinkAttr::xlinkRole:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case PartLinkAttr::xlinkTitle:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case PartLinkAttr::xlinkShow:
-        return attributeSlotOp<ShowType>(op, to, from);
-    case PartLinkAttr::xlinkActuate:
-        return attributeSlotOp<ActuateType>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kPartLinkFields = packFields({
+    packRequiredValue<CompactString>(),
+    packValue<TypeType>(),
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+    packValue<ShowType>(),
+    packValue<ActuateType>(),
+    packList<InstrumentLink>(),
+    packList<CompactString>(),
+});
+constinit const PackLayout kPartLinkLayout = packLayout(kPartLinkFields);
 
 std::string_view PartLink::xlinkHref() const noexcept
 {
-    return m_xlinkHref;
+    return packRequired<CompactString>(handle(), kPartLinkLayout, PartLinkBit::xlinkHref);
 }
 
 void PartLink::setXlinkHref(CompactString value)
 {
-    m_xlinkHref = std::move(value);
+    packSetRequired<CompactString>(handle(), kPartLinkLayout, PartLinkBit::xlinkHref, std::move(value));
 }
 
 OptRef<TypeType> PartLink::xlinkType() const noexcept
 {
-    return m_attributes.get<TypeType>(PartLinkAttr::xlinkType);
+    return packOptional<TypeType>(handle(), kPartLinkLayout, PartLinkBit::xlinkType);
 }
 
 void PartLink::setXlinkType(std::optional<TypeType> value)
 {
-    m_attributes.set(PartLinkAttr::xlinkType, std::move(value));
+    packSetOptional(handle(), kPartLinkLayout, PartLinkBit::xlinkType, std::move(value));
 }
 
 OptRef<CompactString> PartLink::xlinkRole() const noexcept
 {
-    return m_attributes.get<CompactString>(PartLinkAttr::xlinkRole);
+    return packOptional<CompactString>(handle(), kPartLinkLayout, PartLinkBit::xlinkRole);
 }
 
 void PartLink::setXlinkRole(std::optional<CompactString> value)
 {
-    m_attributes.set(PartLinkAttr::xlinkRole, std::move(value));
+    packSetOptional(handle(), kPartLinkLayout, PartLinkBit::xlinkRole, std::move(value));
 }
 
 OptRef<CompactString> PartLink::xlinkTitle() const noexcept
 {
-    return m_attributes.get<CompactString>(PartLinkAttr::xlinkTitle);
+    return packOptional<CompactString>(handle(), kPartLinkLayout, PartLinkBit::xlinkTitle);
 }
 
 void PartLink::setXlinkTitle(std::optional<CompactString> value)
 {
-    m_attributes.set(PartLinkAttr::xlinkTitle, std::move(value));
+    packSetOptional(handle(), kPartLinkLayout, PartLinkBit::xlinkTitle, std::move(value));
 }
 
 OptRef<ShowType> PartLink::xlinkShow() const noexcept
 {
-    return m_attributes.get<ShowType>(PartLinkAttr::xlinkShow);
+    return packOptional<ShowType>(handle(), kPartLinkLayout, PartLinkBit::xlinkShow);
 }
 
 void PartLink::setXlinkShow(std::optional<ShowType> value)
 {
-    m_attributes.set(PartLinkAttr::xlinkShow, std::move(value));
+    packSetOptional(handle(), kPartLinkLayout, PartLinkBit::xlinkShow, std::move(value));
 }
 
 OptRef<ActuateType> PartLink::xlinkActuate() const noexcept
 {
-    return m_attributes.get<ActuateType>(PartLinkAttr::xlinkActuate);
+    return packOptional<ActuateType>(handle(), kPartLinkLayout, PartLinkBit::xlinkActuate);
 }
 
 void PartLink::setXlinkActuate(std::optional<ActuateType> value)
 {
-    m_attributes.set(PartLinkAttr::xlinkActuate, std::move(value));
+    packSetOptional(handle(), kPartLinkLayout, PartLinkBit::xlinkActuate, std::move(value));
 }
 
 std::span<const InstrumentLink> PartLink::instrumentLink() const noexcept
 {
-    return m_instrumentLink;
+    return packSpan<InstrumentLink>(handle(), kPartLinkLayout, PartLinkBit::instrumentLink);
 }
 
 void PartLink::addInstrumentLink(InstrumentLink value)
 {
-    m_instrumentLink.push_back(std::move(value));
+    packAdd<InstrumentLink>(handle(), kPartLinkLayout, PartLinkBit::instrumentLink, std::move(value));
 }
 
 void PartLink::setInstrumentLink(std::vector<InstrumentLink> value)
 {
-    m_instrumentLink = std::move(value);
+    packSetList(handle(), kPartLinkLayout, PartLinkBit::instrumentLink, std::move(value));
 }
 
 std::span<const CompactString> PartLink::groupLink() const noexcept
 {
-    return m_groupLink;
+    return packSpan<CompactString>(handle(), kPartLinkLayout, PartLinkBit::groupLink);
 }
 
 void PartLink::addGroupLink(CompactString value)
 {
-    m_groupLink.push_back(std::move(value));
+    packAdd<CompactString>(handle(), kPartLinkLayout, PartLinkBit::groupLink, std::move(value));
 }
 
 void PartLink::setGroupLink(std::vector<CompactString> value)
 {
-    m_groupLink = std::move(value);
+    packSetList(handle(), kPartLinkLayout, PartLinkBit::groupLink, std::move(value));
 }
 
 PartLink parsePartLink(Cursor &in, const ParseContext &context)
 {
-    PartLink out;
+    PackStage stage{in.scratch(), kPartLinkLayout};
     bool seen_xlinkHref = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -144,27 +147,28 @@ PartLink parsePartLink(Cursor &in, const ParseContext &context)
         if (a.name == "xlink:href")
         {
             seen_xlinkHref = true;
-            out.setXlinkHref(a.value);
+            stage.setRequired<CompactString>(PartLinkBit::xlinkHref, a.value);
         }
         else if (a.name == "xlink:type")
         {
-            out.setXlinkType(parseValue<TypeType>(a.value, context, in, "xlink:type"));
+            stage.set<TypeType>(PartLinkBit::xlinkType, parseValue<TypeType>(a.value, context, in, "xlink:type"));
         }
         else if (a.name == "xlink:role")
         {
-            out.setXlinkRole(a.value);
+            stage.set<CompactString>(PartLinkBit::xlinkRole, a.value);
         }
         else if (a.name == "xlink:title")
         {
-            out.setXlinkTitle(a.value);
+            stage.set<CompactString>(PartLinkBit::xlinkTitle, a.value);
         }
         else if (a.name == "xlink:show")
         {
-            out.setXlinkShow(parseValue<ShowType>(a.value, context, in, "xlink:show"));
+            stage.set<ShowType>(PartLinkBit::xlinkShow, parseValue<ShowType>(a.value, context, in, "xlink:show"));
         }
         else if (a.name == "xlink:actuate")
         {
-            out.setXlinkActuate(parseValue<ActuateType>(a.value, context, in, "xlink:actuate"));
+            stage.set<ActuateType>(PartLinkBit::xlinkActuate,
+                                   parseValue<ActuateType>(a.value, context, in, "xlink:actuate"));
         }
         else
         {
@@ -175,21 +179,15 @@ PartLink parsePartLink(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "xlink:href");
     }
-    parsePartLinkContent(out, in, context);
-    return out;
-}
-
-void parsePartLinkContent(PartLink &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while (in.is("instrument-link"))
     {
-        out.addInstrumentLink(parseInstrumentLink(in, context));
+        stage.add<InstrumentLink>(PartLinkBit::instrumentLink, parseInstrumentLink(in, context));
         in.next();
     }
     while (in.is("group-link"))
     {
-        out.addGroupLink(in.text());
+        stage.add<CompactString>(PartLinkBit::groupLink, in.text());
         in.next();
     }
     if (in.atElement())
@@ -201,31 +199,34 @@ void parsePartLinkContent(PartLink &out, Cursor &in, const ParseContext &context
         throwUnknownElement(in);
     }
     in.ascend();
+    PartLink out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePartLink(const PartLink &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "xlink:href", v.xlinkHref());
-    if (v.xlinkType())
+    if (const auto present = v.xlinkType())
     {
-        setAttribute(out, "xlink:type", v.xlinkType()->toString());
+        setAttribute(out, "xlink:type", present->toString());
     }
-    if (v.xlinkRole())
+    if (const auto present = v.xlinkRole())
     {
-        setAttribute(out, "xlink:role", *v.xlinkRole());
+        setAttribute(out, "xlink:role", *present);
     }
-    if (v.xlinkTitle())
+    if (const auto present = v.xlinkTitle())
     {
-        setAttribute(out, "xlink:title", *v.xlinkTitle());
+        setAttribute(out, "xlink:title", *present);
     }
-    if (v.xlinkShow())
+    if (const auto present = v.xlinkShow())
     {
-        setAttribute(out, "xlink:show", v.xlinkShow()->toString());
+        setAttribute(out, "xlink:show", present->toString());
     }
-    if (v.xlinkActuate())
+    if (const auto present = v.xlinkActuate())
     {
-        setAttribute(out, "xlink:actuate", v.xlinkActuate()->toString());
+        setAttribute(out, "xlink:actuate", present->toString());
     }
     serializePartLinkContent(v, out);
     out.end();

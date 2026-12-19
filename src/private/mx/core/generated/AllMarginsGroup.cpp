@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,42 +14,64 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct AllMarginsGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        leftRightMargins,
+        topMargin,
+        bottomMargin,
+    };
+};
+
+constexpr auto kAllMarginsGroupFields = packFields({
+    packRequiredValue<LeftRightMarginsGroup>(),
+    packRequiredValue<Tenths>(),
+    packRequiredValue<Tenths>(),
+});
+constinit const PackLayout kAllMarginsGroupLayout = packLayout(kAllMarginsGroupFields);
+
 const LeftRightMarginsGroup &AllMarginsGroup::leftRightMargins() const noexcept
 {
-    return m_leftRightMargins;
+    return packRequired<LeftRightMarginsGroup>(handle(), kAllMarginsGroupLayout, AllMarginsGroupBit::leftRightMargins);
 }
 
 void AllMarginsGroup::setLeftRightMargins(LeftRightMarginsGroup value)
 {
-    m_leftRightMargins = std::move(value);
+    packSetRequired<LeftRightMarginsGroup>(handle(), kAllMarginsGroupLayout, AllMarginsGroupBit::leftRightMargins,
+                                           std::move(value));
 }
 
 const Tenths &AllMarginsGroup::topMargin() const noexcept
 {
-    return m_topMargin;
+    return packRequired<Tenths>(handle(), kAllMarginsGroupLayout, AllMarginsGroupBit::topMargin);
 }
 
 void AllMarginsGroup::setTopMargin(Tenths value)
 {
-    m_topMargin = std::move(value);
+    packSetRequired<Tenths>(handle(), kAllMarginsGroupLayout, AllMarginsGroupBit::topMargin, std::move(value));
 }
 
 const Tenths &AllMarginsGroup::bottomMargin() const noexcept
 {
-    return m_bottomMargin;
+    return packRequired<Tenths>(handle(), kAllMarginsGroupLayout, AllMarginsGroupBit::bottomMargin);
 }
 
 void AllMarginsGroup::setBottomMargin(Tenths value)
 {
-    m_bottomMargin = std::move(value);
+    packSetRequired<Tenths>(handle(), kAllMarginsGroupLayout, AllMarginsGroupBit::bottomMargin, std::move(value));
 }
 
 AllMarginsGroup parseAllMarginsGroup(Cursor &in, const ParseContext &context)
 {
-    AllMarginsGroup out;
+    PackStage stage{in.scratch(), kAllMarginsGroupLayout};
     if ((in.is("left-margin")))
     {
-        out.setLeftRightMargins(parseLeftRightMarginsGroup(in, context));
+        stage.setRequired<LeftRightMarginsGroup>(AllMarginsGroupBit::leftRightMargins,
+                                                 parseLeftRightMarginsGroup(in, context));
     }
     else
     {
@@ -56,7 +79,7 @@ AllMarginsGroup parseAllMarginsGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("top-margin"))
     {
-        out.setTopMargin(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.setRequired<Tenths>(AllMarginsGroupBit::topMargin, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -65,13 +88,16 @@ AllMarginsGroup parseAllMarginsGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("bottom-margin"))
     {
-        out.setBottomMargin(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.setRequired<Tenths>(AllMarginsGroupBit::bottomMargin,
+                                  parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "bottom-margin");
     }
+    AllMarginsGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

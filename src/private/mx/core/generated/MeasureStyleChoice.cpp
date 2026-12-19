@@ -13,29 +13,35 @@
 namespace mx::core
 {
 
-MeasureStyleChoice::MeasureStyleChoice()
-{
-    *this = MeasureStyleChoice::multipleRest(MultipleRest{});
-}
+// In the order of MeasureStyleChoice::Kind.
+constexpr PackAlternative kMeasureStyleChoiceAlternatives[] = {
+    packAlternative<MultipleRest>(),
+    packAlternative<MeasureRepeat>(),
+    packAlternative<BeatRepeat>(),
+    packAlternative<Slash>(),
+};
+constinit const PackChoiceLayout kMeasureStyleChoiceLayout = packChoiceLayout(kMeasureStyleChoiceAlternatives, 0);
+
+MeasureStyleChoice::MeasureStyleChoice() = default;
 
 MeasureStyleChoice MeasureStyleChoice::multipleRest(MultipleRest value)
 {
-    return MeasureStyleChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return MeasureStyleChoice{Kind::multipleRest, std::move(value)};
 }
 
 MeasureStyleChoice MeasureStyleChoice::measureRepeat(MeasureRepeat value)
 {
-    return MeasureStyleChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return MeasureStyleChoice{Kind::measureRepeat, std::move(value)};
 }
 
 MeasureStyleChoice MeasureStyleChoice::beatRepeat(BeatRepeat value)
 {
-    return MeasureStyleChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return MeasureStyleChoice{Kind::beatRepeat, std::move(value)};
 }
 
 MeasureStyleChoice MeasureStyleChoice::slash(Slash value)
 {
-    return MeasureStyleChoice{Storage{std::in_place_index<3>, std::move(value)}};
+    return MeasureStyleChoice{Kind::slash, std::move(value)};
 }
 
 MeasureStyleChoice parseMeasureStyleChoice(Cursor &in, const ParseContext &context)

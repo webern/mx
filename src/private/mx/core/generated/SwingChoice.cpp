@@ -13,19 +13,23 @@
 namespace mx::core
 {
 
-SwingChoice::SwingChoice()
-{
-    *this = SwingChoice::straight(Empty{});
-}
+// In the order of SwingChoice::Kind.
+constexpr PackAlternative kSwingChoiceAlternatives[] = {
+    packAlternative<Empty>(),
+    packAlternative<SwingChoiceGroup>(),
+};
+constinit const PackChoiceLayout kSwingChoiceLayout = packChoiceLayout(kSwingChoiceAlternatives, 0);
+
+SwingChoice::SwingChoice() = default;
 
 SwingChoice SwingChoice::straight(Empty value)
 {
-    return SwingChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return SwingChoice{Kind::straight, std::move(value)};
 }
 
 SwingChoice SwingChoice::group(SwingChoiceGroup value)
 {
-    return SwingChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return SwingChoice{Kind::group, std::move(value)};
 }
 
 SwingChoice parseSwingChoice(Cursor &in, const ParseContext &context)

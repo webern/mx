@@ -2,9 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/BendChoice.h"
 #include "mx/core/generated/BendShape.h"
 #include "mx/core/generated/Color.h"
@@ -19,7 +18,6 @@
 #include "mx/core/generated/TrillBeats.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -32,8 +30,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class BendAttr : std::uint32_t;
-bool attributeOpsBend(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kBendLayout;
 
 /// The bend type is used in guitar notation and tablature. A single note with a bend and release
 /// will contain two bend elements: the first to represent the bend and the second to represent the
@@ -42,9 +39,11 @@ bool attributeOpsBend(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 /// notation.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Bend final
+class Bend final : public Packed<kBendLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<BendShape> shape() const noexcept MX_LIFETIMEBOUND;
     void setShape(std::optional<BendShape> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -79,21 +78,11 @@ class Bend final
     void setChoice(std::optional<BendChoice> value);
     OptRef<PlacementText> withBar() const noexcept MX_LIFETIMEBOUND;
     void setWithBar(std::optional<PlacementText> value);
-    bool operator==(const Bend &other) const = default;
-
-  private:
-    AttributeSet<BendAttr, &attributeOpsBend> m_attributes;
-    Semitones m_bendAlter{};
-    BoxedOptional<BendChoice> m_choice;
-    BoxedOptional<PlacementText> m_withBar;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Bend parseBend(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseBendContent(Bend &out, Cursor &in, const ParseContext &context);
 
 void serializeBend(const Bend &v, Emitter &out, const char *tag);
 

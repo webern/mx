@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -12,7 +12,6 @@
 #include "mx/core/generated/FontWeight.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -23,13 +22,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class StyleTextAttr : std::uint32_t;
-bool attributeOpsStyleText(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kStyleTextLayout;
 
 /// The style-text type represents a text element with a print-style attribute group.
-class StyleText final
+class StyleText final : public Packed<kStyleTextLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
@@ -51,19 +51,11 @@ class StyleText final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const StyleText &other) const = default;
-
-  private:
-    AttributeSet<StyleTextAttr, &attributeOpsStyleText> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 StyleText parseStyleText(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseStyleTextContent(StyleText &out, Cursor &in, const ParseContext &context);
 
 void serializeStyleText(const StyleText &v, Emitter &out, const char *tag);
 

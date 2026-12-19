@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/NumeralValue.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,17 +23,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class NumeralRootAttr : std::uint32_t;
-bool attributeOpsNumeralRoot(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kNumeralRootLayout;
 
 /// The numeral-root type represents the Roman numeral or Nashville number as a positive integer from
 /// 1 to 7. The text attribute indicates how the numeral should appear in the score. A numeral-root
 /// value of 5 with a kind of major would have a text attribute of "V" if displayed as a Roman
 /// numeral, and "5" if displayed as a Nashville number. If the text attribute is not specified, the
 /// display is application-dependent.
-class NumeralRoot final
+class NumeralRoot final : public Packed<kNumeralRootLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;
     void setText(std::optional<CompactString> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -57,19 +57,11 @@ class NumeralRoot final
     void setColor(std::optional<Color> value);
     const NumeralValue &value() const noexcept;
     void setValue(NumeralValue value);
-    bool operator==(const NumeralRoot &other) const = default;
-
-  private:
-    AttributeSet<NumeralRootAttr, &attributeOpsNumeralRoot> m_attributes;
-    NumeralValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 NumeralRoot parseNumeralRoot(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseNumeralRootContent(NumeralRoot &out, Cursor &in, const ParseContext &context);
 
 void serializeNumeralRoot(const NumeralRoot &v, Emitter &out, const char *tag);
 

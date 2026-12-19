@@ -30,6 +30,9 @@
 #include "mx/core/generated/BeamLevel.h"
 #include "mx/core/generated/BeamValue.h"
 #include "mx/core/generated/Color.h"
+#include "mx/core/generated/Direction.h"
+#include "mx/core/generated/DirectionType.h"
+#include "mx/core/generated/DirectionTypeChoice.h"
 #include "mx/core/generated/Divisions.h"
 #include "mx/core/generated/Dynamics.h"
 #include "mx/core/generated/Empty.h"
@@ -37,6 +40,7 @@
 #include "mx/core/generated/FontSize.h"
 #include "mx/core/generated/FontStyle.h"
 #include "mx/core/generated/FontWeight.h"
+#include "mx/core/generated/FormattedTextID.h"
 #include "mx/core/generated/FullNoteGroup.h"
 #include "mx/core/generated/HarmonicChoice.h"
 #include "mx/core/generated/InstrumentSound.h"
@@ -55,6 +59,7 @@
 #include "mx/core/generated/NumberOfLines.h"
 #include "mx/core/generated/NumeralValue.h"
 #include "mx/core/generated/Octave.h"
+#include "mx/core/generated/OrnamentsGroupChoice.h"
 #include "mx/core/generated/PartwiseMeasure.h"
 #include "mx/core/generated/Percent.h"
 #include "mx/core/generated/Pitch.h"
@@ -69,6 +74,7 @@
 #include "mx/core/generated/TrillBeats.h"
 #include "mx/core/generated/TrillStep.h"
 #include "mx/core/generated/TwoNoteTurn.h"
+#include "mx/core/generated/Wedge.h"
 #include "mx/core/generated/YesNo.h"
 
 #include <optional>
@@ -89,6 +95,15 @@ static_assert(sizeof(Language) == 8);
 static_assert(sizeof(Mode) == 8);
 static_assert(sizeof(InstrumentSound) == 8);
 static_assert(sizeof(FontFamily) == 8);
+
+// An element or a group is one handle, however many members the schema gives it. A
+// choice also has the index of its alternative. A class that adds attributes to
+// another one has a second handle for them.
+static_assert(sizeof(Note) == 8);
+static_assert(sizeof(FullNoteGroup) == 8);
+static_assert(sizeof(MusicDataChoice) == 16);
+static_assert(sizeof(HarmonicChoice) == 16);
+static_assert(sizeof(Mordent) == 16);
 
 // Returns the XML text of a pitch, without indentation or line breaks.
 inline std::string shapeTestToXml(const Pitch &p)
@@ -200,7 +215,7 @@ TEST(OptionalAttributesSetAndClear, Shapes)
 TEST(StringAttributesMoveWithTheirElement, Shapes)
 {
     // One text is short enough to be inside the element, and one is not. Both
-    // are in the slots of the attribute set, so moving the element moves them.
+    // are in the block of the element, so moving the element moves them.
     Lyric original;
     original.setName("verse");
     original.setID(Token{"a-long-identifier"});
@@ -324,6 +339,54 @@ TEST(NullableChoiceNaturalZeroIsEmpty, Shapes)
     Key key;
     CHECK(key.choice().isNonTraditionalKey());
     CHECK_EQUAL(std::size_t{0}, key.choice().asNonTraditionalKey().size());
+}
+
+TEST(RequiredRepeatHasADefaultItem, Shapes)
+{
+    // <direction> needs at least one <direction-type>, so a new one has it. The
+    // first that is added takes its place.
+    Direction direction;
+    CHECK_EQUAL(std::size_t{1}, direction.directionType().size());
+    Direction same;
+    same.addDirectionType(DirectionType{});
+    CHECK(direction == same);
+
+    DirectionType wedge;
+    wedge.setChoice(DirectionTypeChoice::wedge(Wedge{}));
+    direction.addDirectionType(wedge);
+    CHECK_EQUAL(std::size_t{1}, direction.directionType().size());
+    direction.addDirectionType(wedge);
+    CHECK_EQUAL(std::size_t{2}, direction.directionType().size());
+    CHECK(direction != same);
+
+    direction.setDirectionType(OneOrMore<DirectionType>{});
+    CHECK_EQUAL(std::size_t{1}, direction.directionType().size());
+    CHECK(direction == same);
+}
+
+TEST(RequiredListAlternativeHasADefaultItem, Shapes)
+{
+    const DirectionTypeChoice choice;
+    CHECK(choice.isRehearsal());
+    CHECK_EQUAL(std::size_t{1}, choice.asRehearsal().size());
+    CHECK(choice == DirectionTypeChoice::rehearsal(OneOrMore<FormattedTextID>{FormattedTextID{}}));
+}
+
+TEST(InheritedAttributesAreComparedToo, Shapes)
+{
+    Mordent first;
+    first.setPlacement(AboveBelow::below());
+    Mordent second = first;
+    CHECK(first == second);
+    second.setPlacement(std::nullopt);
+    CHECK(first != second);
+    second.setPlacement(AboveBelow::below());
+    second.setLong(YesNo::yes());
+    CHECK(first != second);
+
+    // As a part of another element, each of the two handles is packed and kept.
+    OrnamentsGroupChoice choice = OrnamentsGroupChoice::mordent(second);
+    CHECK(choice.asMordent() == second);
 }
 
 TEST(PresenceFlag, Shapes)

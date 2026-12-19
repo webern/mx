@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/MIDIDevice.h"
 #include "mx/core/generated/MIDIInstrument.h"
 
@@ -19,25 +19,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kScorePartMIDIGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class ScorePartMIDIGroup final
+class ScorePartMIDIGroup final : public Packed<kScorePartMIDIGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<MIDIDevice> midiDevice() const noexcept MX_LIFETIMEBOUND;
     void setMIDIDevice(std::optional<MIDIDevice> value);
     OptRef<MIDIInstrument> midiInstrument() const noexcept MX_LIFETIMEBOUND;
     void setMIDIInstrument(std::optional<MIDIInstrument> value);
-    bool operator==(const ScorePartMIDIGroup &other) const = default;
-
-  private:
-    BoxedOptional<MIDIDevice> m_midiDevice;
-    BoxedOptional<MIDIInstrument> m_midiInstrument;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 ScorePartMIDIGroup parseScorePartMIDIGroup(Cursor &in, const ParseContext &context);
 
 void serializeScorePartMIDIGroup(const ScorePartMIDIGroup &v, Emitter &out);

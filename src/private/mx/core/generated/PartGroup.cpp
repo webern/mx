@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,109 +14,143 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PartGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        groupName,
+        groupNameDisplay,
+        groupAbbreviation,
+        groupAbbreviationDisplay,
+        groupSymbol,
+        groupBarline,
+        groupTime,
+        editorial,
+    };
+};
+
+constexpr auto kPartGroupFields = packFields({
+    packRequiredValue<StartStop>(),
+    packValue<CompactString>(),
+    packValue<GroupName>(),
+    packValue<NameDisplay>(),
+    packValue<GroupName>(),
+    packValue<NameDisplay>(),
+    packValue<GroupSymbol>(),
+    packValue<GroupBarline>(),
+    packFlag(),
+    packRequiredValue<EditorialGroup>(),
+});
+constinit const PackLayout kPartGroupLayout = packLayout(kPartGroupFields);
+
 const StartStop &PartGroup::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kPartGroupLayout, PartGroupBit::type);
 }
 
 void PartGroup::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kPartGroupLayout, PartGroupBit::type, std::move(value));
 }
 
 OptRef<CompactString> PartGroup::number() const noexcept
 {
-    return OptRef<CompactString>::of(m_number);
+    return packOptional<CompactString>(handle(), kPartGroupLayout, PartGroupBit::number);
 }
 
 void PartGroup::setNumber(std::optional<CompactString> value)
 {
-    m_number = std::move(value);
+    packSetOptional(handle(), kPartGroupLayout, PartGroupBit::number, std::move(value));
 }
 
 OptRef<GroupName> PartGroup::groupName() const noexcept
 {
-    return OptRef<GroupName>::of(m_groupName);
+    return packOptional<GroupName>(handle(), kPartGroupLayout, PartGroupBit::groupName);
 }
 
 void PartGroup::setGroupName(std::optional<GroupName> value)
 {
-    m_groupName = std::move(value);
+    packSetOptional(handle(), kPartGroupLayout, PartGroupBit::groupName, std::move(value));
 }
 
 OptRef<NameDisplay> PartGroup::groupNameDisplay() const noexcept
 {
-    return OptRef<NameDisplay>::of(m_groupNameDisplay);
+    return packOptional<NameDisplay>(handle(), kPartGroupLayout, PartGroupBit::groupNameDisplay);
 }
 
 void PartGroup::setGroupNameDisplay(std::optional<NameDisplay> value)
 {
-    m_groupNameDisplay = std::move(value);
+    packSetOptional(handle(), kPartGroupLayout, PartGroupBit::groupNameDisplay, std::move(value));
 }
 
 OptRef<GroupName> PartGroup::groupAbbreviation() const noexcept
 {
-    return OptRef<GroupName>::of(m_groupAbbreviation);
+    return packOptional<GroupName>(handle(), kPartGroupLayout, PartGroupBit::groupAbbreviation);
 }
 
 void PartGroup::setGroupAbbreviation(std::optional<GroupName> value)
 {
-    m_groupAbbreviation = std::move(value);
+    packSetOptional(handle(), kPartGroupLayout, PartGroupBit::groupAbbreviation, std::move(value));
 }
 
 OptRef<NameDisplay> PartGroup::groupAbbreviationDisplay() const noexcept
 {
-    return OptRef<NameDisplay>::of(m_groupAbbreviationDisplay);
+    return packOptional<NameDisplay>(handle(), kPartGroupLayout, PartGroupBit::groupAbbreviationDisplay);
 }
 
 void PartGroup::setGroupAbbreviationDisplay(std::optional<NameDisplay> value)
 {
-    m_groupAbbreviationDisplay = std::move(value);
+    packSetOptional(handle(), kPartGroupLayout, PartGroupBit::groupAbbreviationDisplay, std::move(value));
 }
 
 OptRef<GroupSymbol> PartGroup::groupSymbol() const noexcept
 {
-    return OptRef<GroupSymbol>::of(m_groupSymbol);
+    return packOptional<GroupSymbol>(handle(), kPartGroupLayout, PartGroupBit::groupSymbol);
 }
 
 void PartGroup::setGroupSymbol(std::optional<GroupSymbol> value)
 {
-    m_groupSymbol = std::move(value);
+    packSetOptional(handle(), kPartGroupLayout, PartGroupBit::groupSymbol, std::move(value));
 }
 
 OptRef<GroupBarline> PartGroup::groupBarline() const noexcept
 {
-    return OptRef<GroupBarline>::of(m_groupBarline);
+    return packOptional<GroupBarline>(handle(), kPartGroupLayout, PartGroupBit::groupBarline);
 }
 
 void PartGroup::setGroupBarline(std::optional<GroupBarline> value)
 {
-    m_groupBarline = std::move(value);
+    packSetOptional(handle(), kPartGroupLayout, PartGroupBit::groupBarline, std::move(value));
 }
 
 bool PartGroup::groupTime() const noexcept
 {
-    return m_groupTime;
+    return packHas(handle(), kPartGroupLayout, PartGroupBit::groupTime);
 }
 
-void PartGroup::setGroupTime(bool value) noexcept
+void PartGroup::setGroupTime(bool value)
 {
-    m_groupTime = value;
+    packSetFlag(handle(), kPartGroupLayout, PartGroupBit::groupTime, value);
 }
 
 const EditorialGroup &PartGroup::editorial() const noexcept
 {
-    return m_editorial;
+    return packRequired<EditorialGroup>(handle(), kPartGroupLayout, PartGroupBit::editorial);
 }
 
 void PartGroup::setEditorial(EditorialGroup value)
 {
-    m_editorial = std::move(value);
+    packSetRequired<EditorialGroup>(handle(), kPartGroupLayout, PartGroupBit::editorial, std::move(value));
 }
 
 PartGroup parsePartGroup(Cursor &in, const ParseContext &context)
 {
-    PartGroup out;
+    PackStage stage{in.scratch(), kPartGroupLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -126,11 +161,11 @@ PartGroup parsePartGroup(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(PartGroupBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(a.value);
+            stage.set<CompactString>(PartGroupBit::number, a.value);
         }
         else
         {
@@ -141,52 +176,46 @@ PartGroup parsePartGroup(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parsePartGroupContent(out, in, context);
-    return out;
-}
-
-void parsePartGroupContent(PartGroup &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("group-name"))
     {
-        out.setGroupName(parseGroupName(in, context));
+        stage.set<GroupName>(PartGroupBit::groupName, parseGroupName(in, context));
         in.next();
     }
     if (in.is("group-name-display"))
     {
-        out.setGroupNameDisplay(parseNameDisplay(in, context));
+        stage.set<NameDisplay>(PartGroupBit::groupNameDisplay, parseNameDisplay(in, context));
         in.next();
     }
     if (in.is("group-abbreviation"))
     {
-        out.setGroupAbbreviation(parseGroupName(in, context));
+        stage.set<GroupName>(PartGroupBit::groupAbbreviation, parseGroupName(in, context));
         in.next();
     }
     if (in.is("group-abbreviation-display"))
     {
-        out.setGroupAbbreviationDisplay(parseNameDisplay(in, context));
+        stage.set<NameDisplay>(PartGroupBit::groupAbbreviationDisplay, parseNameDisplay(in, context));
         in.next();
     }
     if (in.is("group-symbol"))
     {
-        out.setGroupSymbol(parseGroupSymbol(in, context));
+        stage.set<GroupSymbol>(PartGroupBit::groupSymbol, parseGroupSymbol(in, context));
         in.next();
     }
     if (in.is("group-barline"))
     {
-        out.setGroupBarline(parseGroupBarline(in, context));
+        stage.set<GroupBarline>(PartGroupBit::groupBarline, parseGroupBarline(in, context));
         in.next();
     }
     if (in.is("group-time"))
     {
         parseEmpty(in, context);
-        out.setGroupTime(true);
+        stage.setFlag(PartGroupBit::groupTime);
         in.next();
     }
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(PartGroupBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.atElement())
     {
@@ -199,15 +228,18 @@ void parsePartGroupContent(PartGroup &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    PartGroup out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePartGroup(const PartGroup &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", *v.number());
+        setAttribute(out, "number", *present);
     }
     serializePartGroupContent(v, out);
     out.end();
@@ -215,31 +247,31 @@ void serializePartGroup(const PartGroup &v, Emitter &out, const char *tag)
 
 void serializePartGroupContent(const PartGroup &v, Emitter &out)
 {
-    if (v.groupName())
+    if (const auto present = v.groupName())
     {
-        serializeGroupName(*v.groupName(), out, "group-name");
+        serializeGroupName(*present, out, "group-name");
     }
-    if (v.groupNameDisplay())
+    if (const auto present = v.groupNameDisplay())
     {
-        serializeNameDisplay(*v.groupNameDisplay(), out, "group-name-display");
+        serializeNameDisplay(*present, out, "group-name-display");
     }
-    if (v.groupAbbreviation())
+    if (const auto present = v.groupAbbreviation())
     {
-        serializeGroupName(*v.groupAbbreviation(), out, "group-abbreviation");
+        serializeGroupName(*present, out, "group-abbreviation");
     }
-    if (v.groupAbbreviationDisplay())
+    if (const auto present = v.groupAbbreviationDisplay())
     {
-        serializeNameDisplay(*v.groupAbbreviationDisplay(), out, "group-abbreviation-display");
+        serializeNameDisplay(*present, out, "group-abbreviation-display");
     }
-    if (v.groupSymbol())
+    if (const auto present = v.groupSymbol())
     {
-        serializeGroupSymbol(*v.groupSymbol(), out, "group-symbol");
+        serializeGroupSymbol(*present, out, "group-symbol");
     }
-    if (v.groupBarline())
+    if (const auto present = v.groupBarline())
     {
-        serializeGroupBarline(*v.groupBarline(), out, "group-barline");
+        serializeGroupBarline(*present, out, "group-barline");
     }
-    if (v.groupTime())
+    if (const auto present = v.groupTime())
     {
         out.start("group-time");
         out.end();

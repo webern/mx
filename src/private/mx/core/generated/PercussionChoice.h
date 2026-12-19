@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/Beater.h"
 #include "mx/core/generated/Effect.h"
 #include "mx/core/generated/Glass.h"
@@ -14,10 +16,10 @@
 #include "mx/core/generated/Timpani.h"
 #include "mx/core/generated/Wood.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -27,11 +29,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kPercussionChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class PercussionChoice final
+class PercussionChoice final : public PackedChoice<kPercussionChoiceLayout>
 {
   public:
     enum class Kind
@@ -66,156 +70,141 @@ class PercussionChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isGlass() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::glass;
     }
 
-    /// Precondition: isGlass().
+    /// The default value of its type when the choice has another alternative.
     const Glass &asGlass() const noexcept
     {
-        assert(isGlass());
-        return *std::get_if<0>(&m_value);
+        return packGet<Glass>(0);
     }
 
     bool isMetal() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::metal;
     }
 
-    /// Precondition: isMetal().
+    /// The default value of its type when the choice has another alternative.
     const Metal &asMetal() const noexcept
     {
-        assert(isMetal());
-        return *std::get_if<1>(&m_value);
+        return packGet<Metal>(1);
     }
 
     bool isWood() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::wood;
     }
 
-    /// Precondition: isWood().
+    /// The default value of its type when the choice has another alternative.
     const Wood &asWood() const noexcept
     {
-        assert(isWood());
-        return *std::get_if<2>(&m_value);
+        return packGet<Wood>(2);
     }
 
     bool isPitched() const noexcept
     {
-        return m_value.index() == 3;
+        return kind() == Kind::pitched;
     }
 
-    /// Precondition: isPitched().
+    /// The default value of its type when the choice has another alternative.
     const Pitched &asPitched() const noexcept
     {
-        assert(isPitched());
-        return *std::get_if<3>(&m_value);
+        return packGet<Pitched>(3);
     }
 
     bool isMembrane() const noexcept
     {
-        return m_value.index() == 4;
+        return kind() == Kind::membrane;
     }
 
-    /// Precondition: isMembrane().
+    /// The default value of its type when the choice has another alternative.
     const Membrane &asMembrane() const noexcept
     {
-        assert(isMembrane());
-        return *std::get_if<4>(&m_value);
+        return packGet<Membrane>(4);
     }
 
     bool isEffect() const noexcept
     {
-        return m_value.index() == 5;
+        return kind() == Kind::effect;
     }
 
-    /// Precondition: isEffect().
+    /// The default value of its type when the choice has another alternative.
     const Effect &asEffect() const noexcept
     {
-        assert(isEffect());
-        return *std::get_if<5>(&m_value);
+        return packGet<Effect>(5);
     }
 
     bool isTimpani() const noexcept
     {
-        return m_value.index() == 6;
+        return kind() == Kind::timpani;
     }
 
-    /// Precondition: isTimpani().
+    /// The default value of its type when the choice has another alternative.
     const Timpani &asTimpani() const noexcept
     {
-        assert(isTimpani());
-        return *std::get_if<6>(&m_value);
+        return packGet<Timpani>(6);
     }
 
     bool isBeater() const noexcept
     {
-        return m_value.index() == 7;
+        return kind() == Kind::beater;
     }
 
-    /// Precondition: isBeater().
+    /// The default value of its type when the choice has another alternative.
     const Beater &asBeater() const noexcept
     {
-        assert(isBeater());
-        return *std::get_if<7>(&m_value);
+        return packGet<Beater>(7);
     }
 
     bool isStick() const noexcept
     {
-        return m_value.index() == 8;
+        return kind() == Kind::stick;
     }
 
-    /// Precondition: isStick().
+    /// The default value of its type when the choice has another alternative.
     const Stick &asStick() const noexcept
     {
-        assert(isStick());
-        return *std::get_if<8>(&m_value);
+        return packGet<Stick>(8);
     }
 
     bool isStickLocation() const noexcept
     {
-        return m_value.index() == 9;
+        return kind() == Kind::stickLocation;
     }
 
-    /// Precondition: isStickLocation().
+    /// The default value of its type when the choice has another alternative.
     const StickLocation &asStickLocation() const noexcept
     {
-        assert(isStickLocation());
-        return *std::get_if<9>(&m_value);
+        return packGet<StickLocation>(9);
     }
 
     bool isOtherPercussion() const noexcept
     {
-        return m_value.index() == 10;
+        return kind() == Kind::otherPercussion;
     }
 
-    /// Precondition: isOtherPercussion().
+    /// The default value of its type when the choice has another alternative.
     const OtherText &asOtherPercussion() const noexcept
     {
-        assert(isOtherPercussion());
-        return *std::get_if<10>(&m_value);
+        return packGet<OtherText>(10);
     }
-
-    bool operator==(const PercussionChoice &other) const = default;
 
   private:
-    using Storage =
-        std::variant<Glass, Metal, Wood, Pitched, Membrane, Effect, Timpani, Beater, Stick, StickLocation, OtherText>;
-
-    explicit PercussionChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    PercussionChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 PercussionChoice parsePercussionChoice(Cursor &in, const ParseContext &context);
 
 void serializePercussionChoice(const PercussionChoice &v, Emitter &out);

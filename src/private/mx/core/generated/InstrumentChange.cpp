@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,49 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct InstrumentChangeBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        virtualInstrumentData,
+    };
+};
+
+constexpr auto kInstrumentChangeFields = packFields({
+    packRequiredValue<Token>(),
+    packRequiredValue<VirtualInstrumentDataGroup>(),
+});
+constinit const PackLayout kInstrumentChangeLayout = packLayout(kInstrumentChangeFields);
+
 const Token &InstrumentChange::id() const noexcept
 {
-    return m_id;
+    return packRequired<Token>(handle(), kInstrumentChangeLayout, InstrumentChangeBit::id);
 }
 
 void InstrumentChange::setID(Token value)
 {
-    m_id = std::move(value);
+    packSetRequired<Token>(handle(), kInstrumentChangeLayout, InstrumentChangeBit::id, std::move(value));
 }
 
 const VirtualInstrumentDataGroup &InstrumentChange::virtualInstrumentData() const noexcept
 {
-    return m_virtualInstrumentData;
+    return packRequired<VirtualInstrumentDataGroup>(handle(), kInstrumentChangeLayout,
+                                                    InstrumentChangeBit::virtualInstrumentData);
 }
 
 void InstrumentChange::setVirtualInstrumentData(VirtualInstrumentDataGroup value)
 {
-    m_virtualInstrumentData = std::move(value);
+    packSetRequired<VirtualInstrumentDataGroup>(handle(), kInstrumentChangeLayout,
+                                                InstrumentChangeBit::virtualInstrumentData, std::move(value));
 }
 
 InstrumentChange parseInstrumentChange(Cursor &in, const ParseContext &context)
 {
-    InstrumentChange out;
+    PackStage stage{in.scratch(), kInstrumentChangeLayout};
     bool seen_id = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -46,7 +67,7 @@ InstrumentChange parseInstrumentChange(Cursor &in, const ParseContext &context)
         if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseValue<Token>(a.value, context, in, "id"));
+            stage.setRequired<Token>(InstrumentChangeBit::id, parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -57,16 +78,11 @@ InstrumentChange parseInstrumentChange(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "id");
     }
-    parseInstrumentChangeContent(out, in, context);
-    return out;
-}
-
-void parseInstrumentChangeContent(InstrumentChange &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("instrument-sound") || in.is("solo") || in.is("ensemble") || in.is("virtual-instrument")))
     {
-        out.setVirtualInstrumentData(parseVirtualInstrumentDataGroup(in, context));
+        stage.setRequired<VirtualInstrumentDataGroup>(InstrumentChangeBit::virtualInstrumentData,
+                                                      parseVirtualInstrumentDataGroup(in, context));
     }
     if (in.atElement())
     {
@@ -77,6 +93,9 @@ void parseInstrumentChangeContent(InstrumentChange &out, Cursor &in, const Parse
         throwUnknownElement(in);
     }
     in.ascend();
+    InstrumentChange out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeInstrumentChange(const InstrumentChange &v, Emitter &out, const char *tag)

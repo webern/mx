@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,188 +14,179 @@
 namespace mx::core
 {
 
-// The optional attributes of StaffDivide, numbered in schema order.
-enum class StaffDivideAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StaffDivideBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        id,
+    };
 };
 
-bool attributeOpsStaffDivide(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<StaffDivideAttr>(bit))
-    {
-    case StaffDivideAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StaffDivideAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StaffDivideAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StaffDivideAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StaffDivideAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case StaffDivideAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case StaffDivideAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case StaffDivideAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case StaffDivideAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case StaffDivideAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case StaffDivideAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case StaffDivideAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kStaffDivideFields = packFields({
+    packRequiredValue<StaffDivideSymbol>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packValue<Valign>(),
+    packValue<Token>(),
+});
+constinit const PackLayout kStaffDivideLayout = packLayout(kStaffDivideFields);
 
 const StaffDivideSymbol &StaffDivide::type() const noexcept
 {
-    return m_type;
+    return packRequired<StaffDivideSymbol>(handle(), kStaffDivideLayout, StaffDivideBit::type);
 }
 
 void StaffDivide::setType(StaffDivideSymbol value)
 {
-    m_type = std::move(value);
+    packSetRequired<StaffDivideSymbol>(handle(), kStaffDivideLayout, StaffDivideBit::type, std::move(value));
 }
 
 OptRef<Tenths> StaffDivide::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(StaffDivideAttr::defaultX);
+    return packOptional<Tenths>(handle(), kStaffDivideLayout, StaffDivideBit::defaultX);
 }
 
 void StaffDivide::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(StaffDivideAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kStaffDivideLayout, StaffDivideBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> StaffDivide::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(StaffDivideAttr::defaultY);
+    return packOptional<Tenths>(handle(), kStaffDivideLayout, StaffDivideBit::defaultY);
 }
 
 void StaffDivide::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(StaffDivideAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kStaffDivideLayout, StaffDivideBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> StaffDivide::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(StaffDivideAttr::relativeX);
+    return packOptional<Tenths>(handle(), kStaffDivideLayout, StaffDivideBit::relativeX);
 }
 
 void StaffDivide::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(StaffDivideAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kStaffDivideLayout, StaffDivideBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> StaffDivide::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(StaffDivideAttr::relativeY);
+    return packOptional<Tenths>(handle(), kStaffDivideLayout, StaffDivideBit::relativeY);
 }
 
 void StaffDivide::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(StaffDivideAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kStaffDivideLayout, StaffDivideBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> StaffDivide::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(StaffDivideAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kStaffDivideLayout, StaffDivideBit::fontFamily);
 }
 
 void StaffDivide::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(StaffDivideAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kStaffDivideLayout, StaffDivideBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> StaffDivide::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(StaffDivideAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kStaffDivideLayout, StaffDivideBit::fontStyle);
 }
 
 void StaffDivide::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(StaffDivideAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kStaffDivideLayout, StaffDivideBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> StaffDivide::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(StaffDivideAttr::fontSize);
+    return packOptional<FontSize>(handle(), kStaffDivideLayout, StaffDivideBit::fontSize);
 }
 
 void StaffDivide::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(StaffDivideAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kStaffDivideLayout, StaffDivideBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> StaffDivide::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(StaffDivideAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kStaffDivideLayout, StaffDivideBit::fontWeight);
 }
 
 void StaffDivide::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(StaffDivideAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kStaffDivideLayout, StaffDivideBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> StaffDivide::color() const noexcept
 {
-    return m_attributes.get<Color>(StaffDivideAttr::color);
+    return packOptional<Color>(handle(), kStaffDivideLayout, StaffDivideBit::color);
 }
 
 void StaffDivide::setColor(std::optional<Color> value)
 {
-    m_attributes.set(StaffDivideAttr::color, std::move(value));
+    packSetOptional(handle(), kStaffDivideLayout, StaffDivideBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> StaffDivide::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(StaffDivideAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kStaffDivideLayout, StaffDivideBit::halign);
 }
 
 void StaffDivide::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(StaffDivideAttr::halign, std::move(value));
+    packSetOptional(handle(), kStaffDivideLayout, StaffDivideBit::halign, std::move(value));
 }
 
 OptRef<Valign> StaffDivide::valign() const noexcept
 {
-    return m_attributes.get<Valign>(StaffDivideAttr::valign);
+    return packOptional<Valign>(handle(), kStaffDivideLayout, StaffDivideBit::valign);
 }
 
 void StaffDivide::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(StaffDivideAttr::valign, std::move(value));
+    packSetOptional(handle(), kStaffDivideLayout, StaffDivideBit::valign, std::move(value));
 }
 
 OptRef<Token> StaffDivide::id() const noexcept
 {
-    return m_attributes.get<Token>(StaffDivideAttr::id);
+    return packOptional<Token>(handle(), kStaffDivideLayout, StaffDivideBit::id);
 }
 
 void StaffDivide::setID(std::optional<Token> value)
 {
-    m_attributes.set(StaffDivideAttr::id, std::move(value));
+    packSetOptional(handle(), kStaffDivideLayout, StaffDivideBit::id, std::move(value));
 }
 
 StaffDivide parseStaffDivide(Cursor &in, const ParseContext &context)
 {
-    StaffDivide out;
+    PackStage stage{in.scratch(), kStaffDivideLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -205,55 +197,59 @@ StaffDivide parseStaffDivide(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StaffDivideSymbol>(a.value, context, in, "type"));
+            stage.setRequired<StaffDivideSymbol>(StaffDivideBit::type,
+                                                 parseValue<StaffDivideSymbol>(a.value, context, in, "type"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(StaffDivideBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(StaffDivideBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(StaffDivideBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(StaffDivideBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(StaffDivideBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(StaffDivideBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(StaffDivideBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(StaffDivideBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(StaffDivideBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(StaffDivideBit::halign,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(StaffDivideBit::valign, parseValue<Valign>(a.value, context, in, "valign"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(StaffDivideBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -264,73 +260,68 @@ StaffDivide parseStaffDivide(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseStaffDivideContent(out, in, context);
-    return out;
-}
-
-void parseStaffDivideContent(StaffDivide &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    StaffDivide out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeStaffDivide(const StaffDivide &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.halign())
+    if (const auto present = v.halign())
     {
-        setAttribute(out, "halign", v.halign()->toString());
+        setAttribute(out, "halign", present->toString());
     }
-    if (v.valign())
+    if (const auto present = v.valign())
     {
-        setAttribute(out, "valign", v.valign()->toString());
+        setAttribute(out, "valign", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeStaffDivideContent(v, out);
     out.end();

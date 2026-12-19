@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/DegreeAlter.h"
 #include "mx/core/generated/DegreeType.h"
 #include "mx/core/generated/DegreeValue.h"
@@ -21,6 +21,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kDegreeLayout;
+
 /// The degree type is used to add, alter, or subtract individual notes in the chord. The
 /// print-object attribute can be used to keep the degree from printing separately when it has
 /// already taken into account in the text attribute of the kind element. The degree-value and
@@ -29,9 +31,11 @@ class ParseContext;
 /// with a root.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Degree final
+class Degree final : public Packed<kDegreeLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
     const DegreeValue &degreeValue() const noexcept;
@@ -40,21 +44,11 @@ class Degree final
     void setDegreeAlter(DegreeAlter value);
     const DegreeType &degreeType() const noexcept;
     void setDegreeType(DegreeType value);
-    bool operator==(const Degree &other) const = default;
-
-  private:
-    std::optional<YesNo> m_printObject;
-    DegreeValue m_degreeValue{};
-    DegreeAlter m_degreeAlter{};
-    DegreeType m_degreeType{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Degree parseDegree(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseDegreeContent(Degree &out, Cursor &in, const ParseContext &context);
 
 void serializeDegree(const Degree &v, Emitter &out, const char *tag);
 

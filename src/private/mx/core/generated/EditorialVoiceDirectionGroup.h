@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/FormattedText.h"
 #include "mx/core/generated/Level.h"
 
@@ -20,31 +20,30 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kEditorialVoiceDirectionGroupLayout;
+
 /// The editorial-voice-direction group supports the common combination of editorial and voice
 /// information for a direction element. It is separate from the editorial-voice element because
 /// extensions and restrictions might be different for directions than for the note and forward
 /// elements.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class EditorialVoiceDirectionGroup final
+class EditorialVoiceDirectionGroup final : public Packed<kEditorialVoiceDirectionGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<FormattedText> footnote() const noexcept MX_LIFETIMEBOUND;
     void setFootnote(std::optional<FormattedText> value);
     OptRef<Level> level() const noexcept MX_LIFETIMEBOUND;
     void setLevel(std::optional<Level> value);
     OptRef<CompactString> voice() const noexcept MX_LIFETIMEBOUND;
     void setVoice(std::optional<CompactString> value);
-    bool operator==(const EditorialVoiceDirectionGroup &other) const = default;
-
-  private:
-    BoxedOptional<FormattedText> m_footnote;
-    BoxedOptional<Level> m_level;
-    std::optional<CompactString> m_voice;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 EditorialVoiceDirectionGroup parseEditorialVoiceDirectionGroup(Cursor &in, const ParseContext &context);
 
 void serializeEditorialVoiceDirectionGroup(const EditorialVoiceDirectionGroup &v, Emitter &out);

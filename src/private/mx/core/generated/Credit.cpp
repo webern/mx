@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,84 +14,110 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct CreditBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        page,
+        id,
+        choice,
+        creditType,
+        link,
+        bookmark,
+    };
+};
+
+constexpr auto kCreditFields = packFields({
+    packValue<PositiveInteger>(),
+    packValue<Token>(),
+    packRequiredValue<CreditChoice>(),
+    packList<CompactString>(),
+    packList<Link>(),
+    packList<Bookmark>(),
+});
+constinit const PackLayout kCreditLayout = packLayout(kCreditFields);
+
 OptRef<PositiveInteger> Credit::page() const noexcept
 {
-    return OptRef<PositiveInteger>::of(m_page);
+    return packOptional<PositiveInteger>(handle(), kCreditLayout, CreditBit::page);
 }
 
 void Credit::setPage(std::optional<PositiveInteger> value)
 {
-    m_page = std::move(value);
+    packSetOptional(handle(), kCreditLayout, CreditBit::page, std::move(value));
 }
 
 OptRef<Token> Credit::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kCreditLayout, CreditBit::id);
 }
 
 void Credit::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kCreditLayout, CreditBit::id, std::move(value));
 }
 
 std::span<const CompactString> Credit::creditType() const noexcept
 {
-    return m_creditType;
+    return packSpan<CompactString>(handle(), kCreditLayout, CreditBit::creditType);
 }
 
 void Credit::addCreditType(CompactString value)
 {
-    m_creditType.push_back(std::move(value));
+    packAdd<CompactString>(handle(), kCreditLayout, CreditBit::creditType, std::move(value));
 }
 
 void Credit::setCreditType(std::vector<CompactString> value)
 {
-    m_creditType = std::move(value);
+    packSetList(handle(), kCreditLayout, CreditBit::creditType, std::move(value));
 }
 
 std::span<const Link> Credit::link() const noexcept
 {
-    return m_link;
+    return packSpan<Link>(handle(), kCreditLayout, CreditBit::link);
 }
 
 void Credit::addLink(Link value)
 {
-    m_link.push_back(std::move(value));
+    packAdd<Link>(handle(), kCreditLayout, CreditBit::link, std::move(value));
 }
 
 void Credit::setLink(std::vector<Link> value)
 {
-    m_link = std::move(value);
+    packSetList(handle(), kCreditLayout, CreditBit::link, std::move(value));
 }
 
 std::span<const Bookmark> Credit::bookmark() const noexcept
 {
-    return m_bookmark;
+    return packSpan<Bookmark>(handle(), kCreditLayout, CreditBit::bookmark);
 }
 
 void Credit::addBookmark(Bookmark value)
 {
-    m_bookmark.push_back(std::move(value));
+    packAdd<Bookmark>(handle(), kCreditLayout, CreditBit::bookmark, std::move(value));
 }
 
 void Credit::setBookmark(std::vector<Bookmark> value)
 {
-    m_bookmark = std::move(value);
+    packSetList(handle(), kCreditLayout, CreditBit::bookmark, std::move(value));
 }
 
 const CreditChoice &Credit::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<CreditChoice>(handle(), kCreditLayout, CreditBit::choice);
 }
 
 void Credit::setChoice(CreditChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<CreditChoice>(handle(), kCreditLayout, CreditBit::choice, std::move(value));
 }
 
 Credit parseCredit(Cursor &in, const ParseContext &context)
 {
-    Credit out;
+    PackStage stage{in.scratch(), kCreditLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -99,42 +126,36 @@ Credit parseCredit(Cursor &in, const ParseContext &context)
         }
         if (a.name == "page")
         {
-            out.setPage(parseValue<PositiveInteger>(a.value, context, in, "page"));
+            stage.set<PositiveInteger>(CreditBit::page, parseValue<PositiveInteger>(a.value, context, in, "page"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(CreditBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseCreditContent(out, in, context);
-    return out;
-}
-
-void parseCreditContent(Credit &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while (in.is("credit-type"))
     {
-        out.addCreditType(in.text());
+        stage.add<CompactString>(CreditBit::creditType, in.text());
         in.next();
     }
     while (in.is("link"))
     {
-        out.addLink(parseLink(in, context));
+        stage.add<Link>(CreditBit::link, parseLink(in, context));
         in.next();
     }
     while (in.is("bookmark"))
     {
-        out.addBookmark(parseBookmark(in, context));
+        stage.add<Bookmark>(CreditBit::bookmark, parseBookmark(in, context));
         in.next();
     }
     if ((in.is("credit-image") || in.is("credit-words") || in.is("credit-symbol")))
     {
-        out.setChoice(parseCreditChoice(in, context));
+        stage.setRequired<CreditChoice>(CreditBit::choice, parseCreditChoice(in, context));
     }
     else
     {
@@ -150,18 +171,21 @@ void parseCreditContent(Credit &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Credit out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeCredit(const Credit &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.page())
+    if (const auto present = v.page())
     {
-        setAttribute(out, "page", v.page()->toString());
+        setAttribute(out, "page", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeCreditContent(v, out);
     out.end();

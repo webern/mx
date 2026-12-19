@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/DegreeSymbolValue.h"
 #include "mx/core/generated/FontFamily.h"
@@ -14,7 +14,6 @@
 #include "mx/core/generated/PositiveInteger.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -25,16 +24,17 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class DegreeValueAttr : std::uint32_t;
-bool attributeOpsDegreeValue(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kDegreeValueLayout;
 
 /// The content of the degree-value type is a number indicating the degree of the chord (1 for the
 /// root, 3 for third, etc). The text attribute specifies how the value of the degree should be
 /// displayed. The symbol attribute indicates that a symbol should be used in specifying the degree.
 /// If the symbol attribute is present, the value of the text attribute follows the symbol.
-class DegreeValue final
+class DegreeValue final : public Packed<kDegreeValueLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<DegreeSymbolValue> symbol() const noexcept MX_LIFETIMEBOUND;
     void setSymbol(std::optional<DegreeSymbolValue> value);
     OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;
@@ -59,19 +59,11 @@ class DegreeValue final
     void setColor(std::optional<Color> value);
     const PositiveInteger &value() const noexcept;
     void setValue(PositiveInteger value);
-    bool operator==(const DegreeValue &other) const = default;
-
-  private:
-    AttributeSet<DegreeValueAttr, &attributeOpsDegreeValue> m_attributes;
-    PositiveInteger m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 DegreeValue parseDegreeValue(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseDegreeValueContent(DegreeValue &out, Cursor &in, const ParseContext &context);
 
 void serializeDegreeValue(const DegreeValue &v, Emitter &out, const char *tag);
 

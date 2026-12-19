@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,87 +14,83 @@
 namespace mx::core
 {
 
-// The optional attributes of TupletDot, numbered in schema order.
-enum class TupletDotAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TupletDotBit
 {
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+    };
 };
 
-bool attributeOpsTupletDot(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<TupletDotAttr>(bit))
-    {
-    case TupletDotAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case TupletDotAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case TupletDotAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case TupletDotAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case TupletDotAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kTupletDotFields = packFields({
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+});
+constinit const PackLayout kTupletDotLayout = packLayout(kTupletDotFields);
 
 OptRef<FontFamily> TupletDot::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(TupletDotAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kTupletDotLayout, TupletDotBit::fontFamily);
 }
 
 void TupletDot::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(TupletDotAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kTupletDotLayout, TupletDotBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> TupletDot::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(TupletDotAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kTupletDotLayout, TupletDotBit::fontStyle);
 }
 
 void TupletDot::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(TupletDotAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kTupletDotLayout, TupletDotBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> TupletDot::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(TupletDotAttr::fontSize);
+    return packOptional<FontSize>(handle(), kTupletDotLayout, TupletDotBit::fontSize);
 }
 
 void TupletDot::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(TupletDotAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kTupletDotLayout, TupletDotBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> TupletDot::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(TupletDotAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kTupletDotLayout, TupletDotBit::fontWeight);
 }
 
 void TupletDot::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(TupletDotAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kTupletDotLayout, TupletDotBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> TupletDot::color() const noexcept
 {
-    return m_attributes.get<Color>(TupletDotAttr::color);
+    return packOptional<Color>(handle(), kTupletDotLayout, TupletDotBit::color);
 }
 
 void TupletDot::setColor(std::optional<Color> value)
 {
-    m_attributes.set(TupletDotAttr::color, std::move(value));
+    packSetOptional(handle(), kTupletDotLayout, TupletDotBit::color, std::move(value));
 }
 
 TupletDot parseTupletDot(Cursor &in, const ParseContext &context)
 {
-    TupletDot out;
+    PackStage stage{in.scratch(), kTupletDotLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -102,67 +99,64 @@ TupletDot parseTupletDot(Cursor &in, const ParseContext &context)
         }
         if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(TupletDotBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(TupletDotBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(TupletDotBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(TupletDotBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(TupletDotBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseTupletDotContent(out, in, context);
-    return out;
-}
-
-void parseTupletDotContent(TupletDot &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    TupletDot out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeTupletDot(const TupletDot &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeTupletDotContent(v, out);
     out.end();

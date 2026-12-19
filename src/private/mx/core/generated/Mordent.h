@@ -2,13 +2,12 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/EmptyTrillSound.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -19,8 +18,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class MordentAttr : std::uint32_t;
-bool attributeOpsMordent(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+/// The layout of the attributes that Mordent adds to its base class.
+extern const PackLayout kMordentLayout;
 
 /// The mordent type is used for both represents the mordent sign with the vertical line and the
 /// inverted-mordent sign without the line. The long attribute is "no" by default. The approach and
@@ -31,6 +30,19 @@ bool attributeOpsMordent(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *t
 class Mordent : public EmptyTrillSound
 {
   public:
+    Mordent() = default;
+
+    /// See Packed.
+    explicit Mordent(PackContext &context) : EmptyTrillSound{packMakeWith<EmptyTrillSound>(context)}, m_added{context}
+    {
+    }
+
+    /// See Packed.
+    Mordent(PackPackedCopy, const Mordent &other)
+        : EmptyTrillSound{packPackedCopyOf<EmptyTrillSound>(other)}, m_added{kPackPackedCopy, other.m_added}
+    {
+    }
+
     OptRef<YesNo> long_() const noexcept MX_LIFETIMEBOUND;
     void setLong(std::optional<YesNo> value);
     OptRef<AboveBelow> approach() const noexcept MX_LIFETIMEBOUND;
@@ -39,12 +51,43 @@ class Mordent : public EmptyTrillSound
     void setDeparture(std::optional<AboveBelow> value);
     bool operator==(const Mordent &other) const = default;
 
+    /// See Packed. A class that has two handles has to do this for both.
+    void packSettle(PackArena *arena);
+
   private:
-    AttributeSet<MordentAttr, &attributeOpsMordent> m_attributes;
+    friend struct PackParsing;
+
+    /// See PackParsing::seal.
+    void packSeal(PackArena *arena);
+
+    // The handle in the base class only has the members of the base class. The
+    // attributes that are added here have a handle of their own.
+    class Added final : public Packed<kMordentLayout>
+    {
+      public:
+        using Packed::handle;
+        using Packed::Packed;
+    };
+
+    // These hide the functions of the base class, which return the first handle.
+    const PackHandle &handle() const noexcept
+    {
+        return m_added.handle();
+    }
+
+    PackHandle &handle() noexcept
+    {
+        return m_added.handle();
+    }
+
+    Added m_added;
 };
 
+/// Both handles can be moved by copying their bytes. See PackHandle.
+template <> inline constexpr bool kRelocatable<Mordent> = true;
+
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Mordent parseMordent(Cursor &in, const ParseContext &context);
 
 void serializeMordent(const Mordent &v, Emitter &out, const char *tag);

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,84 +14,83 @@
 namespace mx::core
 {
 
-// The optional attributes of LineDetail, numbered in schema order.
-enum class LineDetailAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LineDetailBit
 {
-    width,
-    color,
-    lineType,
-    printObject,
+    enum : unsigned
+    {
+        packTagBit,
+        line,
+        width,
+        color,
+        lineType,
+        printObject,
+    };
 };
 
-bool attributeOpsLineDetail(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<LineDetailAttr>(bit))
-    {
-    case LineDetailAttr::width:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case LineDetailAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case LineDetailAttr::lineType:
-        return attributeSlotOp<LineType>(op, to, from);
-    case LineDetailAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kLineDetailFields = packFields({
+    packRequiredValue<StaffLine>(),
+    packValue<Tenths>(),
+    packValue<Color>(),
+    packValue<LineType>(),
+    packValue<YesNo>(),
+});
+constinit const PackLayout kLineDetailLayout = packLayout(kLineDetailFields);
 
 const StaffLine &LineDetail::line() const noexcept
 {
-    return m_line;
+    return packRequired<StaffLine>(handle(), kLineDetailLayout, LineDetailBit::line);
 }
 
 void LineDetail::setLine(StaffLine value)
 {
-    m_line = std::move(value);
+    packSetRequired<StaffLine>(handle(), kLineDetailLayout, LineDetailBit::line, std::move(value));
 }
 
 OptRef<Tenths> LineDetail::width() const noexcept
 {
-    return m_attributes.get<Tenths>(LineDetailAttr::width);
+    return packOptional<Tenths>(handle(), kLineDetailLayout, LineDetailBit::width);
 }
 
 void LineDetail::setWidth(std::optional<Tenths> value)
 {
-    m_attributes.set(LineDetailAttr::width, std::move(value));
+    packSetOptional(handle(), kLineDetailLayout, LineDetailBit::width, std::move(value));
 }
 
 OptRef<Color> LineDetail::color() const noexcept
 {
-    return m_attributes.get<Color>(LineDetailAttr::color);
+    return packOptional<Color>(handle(), kLineDetailLayout, LineDetailBit::color);
 }
 
 void LineDetail::setColor(std::optional<Color> value)
 {
-    m_attributes.set(LineDetailAttr::color, std::move(value));
+    packSetOptional(handle(), kLineDetailLayout, LineDetailBit::color, std::move(value));
 }
 
 OptRef<LineType> LineDetail::lineType() const noexcept
 {
-    return m_attributes.get<LineType>(LineDetailAttr::lineType);
+    return packOptional<LineType>(handle(), kLineDetailLayout, LineDetailBit::lineType);
 }
 
 void LineDetail::setLineType(std::optional<LineType> value)
 {
-    m_attributes.set(LineDetailAttr::lineType, std::move(value));
+    packSetOptional(handle(), kLineDetailLayout, LineDetailBit::lineType, std::move(value));
 }
 
 OptRef<YesNo> LineDetail::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(LineDetailAttr::printObject);
+    return packOptional<YesNo>(handle(), kLineDetailLayout, LineDetailBit::printObject);
 }
 
 void LineDetail::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(LineDetailAttr::printObject, std::move(value));
+    packSetOptional(handle(), kLineDetailLayout, LineDetailBit::printObject, std::move(value));
 }
 
 LineDetail parseLineDetail(Cursor &in, const ParseContext &context)
 {
-    LineDetail out;
+    PackStage stage{in.scratch(), kLineDetailLayout};
     bool seen_line = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -101,23 +101,23 @@ LineDetail parseLineDetail(Cursor &in, const ParseContext &context)
         if (a.name == "line")
         {
             seen_line = true;
-            out.setLine(parseValue<StaffLine>(a.value, context, in, "line"));
+            stage.setRequired<StaffLine>(LineDetailBit::line, parseValue<StaffLine>(a.value, context, in, "line"));
         }
         else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
+            stage.set<Tenths>(LineDetailBit::width, parseValue<Tenths>(a.value, context, in, "width"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(LineDetailBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "line-type")
         {
-            out.setLineType(parseValue<LineType>(a.value, context, in, "line-type"));
+            stage.set<LineType>(LineDetailBit::lineType, parseValue<LineType>(a.value, context, in, "line-type"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(LineDetailBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else
         {
@@ -128,41 +128,36 @@ LineDetail parseLineDetail(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "line");
     }
-    parseLineDetailContent(out, in, context);
-    return out;
-}
-
-void parseLineDetailContent(LineDetail &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    LineDetail out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeLineDetail(const LineDetail &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "line", v.line().toString());
-    if (v.width())
+    if (const auto present = v.width())
     {
-        setAttribute(out, "width", v.width()->toString());
+        setAttribute(out, "width", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.lineType())
+    if (const auto present = v.lineType())
     {
-        setAttribute(out, "line-type", v.lineType()->toString());
+        setAttribute(out, "line-type", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
     serializeLineDetailContent(v, out);
     out.end();

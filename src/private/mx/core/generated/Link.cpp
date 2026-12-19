@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,188 +14,179 @@
 namespace mx::core
 {
 
-// The optional attributes of Link, numbered in schema order.
-enum class LinkAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LinkBit
 {
-    name,
-    xlinkType,
-    xlinkRole,
-    xlinkTitle,
-    xlinkShow,
-    xlinkActuate,
-    element,
-    position,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
+    enum : unsigned
+    {
+        packTagBit,
+        name,
+        xlinkHref,
+        xlinkType,
+        xlinkRole,
+        xlinkTitle,
+        xlinkShow,
+        xlinkActuate,
+        element,
+        position,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+    };
 };
 
-bool attributeOpsLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<LinkAttr>(bit))
-    {
-    case LinkAttr::name:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case LinkAttr::xlinkType:
-        return attributeSlotOp<TypeType>(op, to, from);
-    case LinkAttr::xlinkRole:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case LinkAttr::xlinkTitle:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case LinkAttr::xlinkShow:
-        return attributeSlotOp<ShowType>(op, to, from);
-    case LinkAttr::xlinkActuate:
-        return attributeSlotOp<ActuateType>(op, to, from);
-    case LinkAttr::element:
-        return attributeSlotOp<NameToken>(op, to, from);
-    case LinkAttr::position:
-        return attributeSlotOp<PositiveInteger>(op, to, from);
-    case LinkAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case LinkAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case LinkAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case LinkAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kLinkFields = packFields({
+    packValue<CompactString>(),
+    packRequiredValue<CompactString>(),
+    packValue<TypeType>(),
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+    packValue<ShowType>(),
+    packValue<ActuateType>(),
+    packValue<NameToken>(),
+    packValue<PositiveInteger>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+});
+constinit const PackLayout kLinkLayout = packLayout(kLinkFields);
 
 OptRef<CompactString> Link::name() const noexcept
 {
-    return m_attributes.get<CompactString>(LinkAttr::name);
+    return packOptional<CompactString>(handle(), kLinkLayout, LinkBit::name);
 }
 
 void Link::setName(std::optional<CompactString> value)
 {
-    m_attributes.set(LinkAttr::name, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::name, std::move(value));
 }
 
 std::string_view Link::xlinkHref() const noexcept
 {
-    return m_xlinkHref;
+    return packRequired<CompactString>(handle(), kLinkLayout, LinkBit::xlinkHref);
 }
 
 void Link::setXlinkHref(CompactString value)
 {
-    m_xlinkHref = std::move(value);
+    packSetRequired<CompactString>(handle(), kLinkLayout, LinkBit::xlinkHref, std::move(value));
 }
 
 OptRef<TypeType> Link::xlinkType() const noexcept
 {
-    return m_attributes.get<TypeType>(LinkAttr::xlinkType);
+    return packOptional<TypeType>(handle(), kLinkLayout, LinkBit::xlinkType);
 }
 
 void Link::setXlinkType(std::optional<TypeType> value)
 {
-    m_attributes.set(LinkAttr::xlinkType, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::xlinkType, std::move(value));
 }
 
 OptRef<CompactString> Link::xlinkRole() const noexcept
 {
-    return m_attributes.get<CompactString>(LinkAttr::xlinkRole);
+    return packOptional<CompactString>(handle(), kLinkLayout, LinkBit::xlinkRole);
 }
 
 void Link::setXlinkRole(std::optional<CompactString> value)
 {
-    m_attributes.set(LinkAttr::xlinkRole, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::xlinkRole, std::move(value));
 }
 
 OptRef<CompactString> Link::xlinkTitle() const noexcept
 {
-    return m_attributes.get<CompactString>(LinkAttr::xlinkTitle);
+    return packOptional<CompactString>(handle(), kLinkLayout, LinkBit::xlinkTitle);
 }
 
 void Link::setXlinkTitle(std::optional<CompactString> value)
 {
-    m_attributes.set(LinkAttr::xlinkTitle, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::xlinkTitle, std::move(value));
 }
 
 OptRef<ShowType> Link::xlinkShow() const noexcept
 {
-    return m_attributes.get<ShowType>(LinkAttr::xlinkShow);
+    return packOptional<ShowType>(handle(), kLinkLayout, LinkBit::xlinkShow);
 }
 
 void Link::setXlinkShow(std::optional<ShowType> value)
 {
-    m_attributes.set(LinkAttr::xlinkShow, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::xlinkShow, std::move(value));
 }
 
 OptRef<ActuateType> Link::xlinkActuate() const noexcept
 {
-    return m_attributes.get<ActuateType>(LinkAttr::xlinkActuate);
+    return packOptional<ActuateType>(handle(), kLinkLayout, LinkBit::xlinkActuate);
 }
 
 void Link::setXlinkActuate(std::optional<ActuateType> value)
 {
-    m_attributes.set(LinkAttr::xlinkActuate, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::xlinkActuate, std::move(value));
 }
 
 OptRef<NameToken> Link::element() const noexcept
 {
-    return m_attributes.get<NameToken>(LinkAttr::element);
+    return packOptional<NameToken>(handle(), kLinkLayout, LinkBit::element);
 }
 
 void Link::setElement(std::optional<NameToken> value)
 {
-    m_attributes.set(LinkAttr::element, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::element, std::move(value));
 }
 
 OptRef<PositiveInteger> Link::position() const noexcept
 {
-    return m_attributes.get<PositiveInteger>(LinkAttr::position);
+    return packOptional<PositiveInteger>(handle(), kLinkLayout, LinkBit::position);
 }
 
 void Link::setPosition(std::optional<PositiveInteger> value)
 {
-    m_attributes.set(LinkAttr::position, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::position, std::move(value));
 }
 
 OptRef<Tenths> Link::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(LinkAttr::defaultX);
+    return packOptional<Tenths>(handle(), kLinkLayout, LinkBit::defaultX);
 }
 
 void Link::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(LinkAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Link::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(LinkAttr::defaultY);
+    return packOptional<Tenths>(handle(), kLinkLayout, LinkBit::defaultY);
 }
 
 void Link::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(LinkAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Link::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(LinkAttr::relativeX);
+    return packOptional<Tenths>(handle(), kLinkLayout, LinkBit::relativeX);
 }
 
 void Link::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(LinkAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Link::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(LinkAttr::relativeY);
+    return packOptional<Tenths>(handle(), kLinkLayout, LinkBit::relativeY);
 }
 
 void Link::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(LinkAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kLinkLayout, LinkBit::relativeY, std::move(value));
 }
 
 Link parseLink(Cursor &in, const ParseContext &context)
 {
-    Link out;
+    PackStage stage{in.scratch(), kLinkLayout};
     bool seen_xlinkHref = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -204,56 +196,58 @@ Link parseLink(Cursor &in, const ParseContext &context)
         }
         if (a.name == "name")
         {
-            out.setName(a.value);
+            stage.set<CompactString>(LinkBit::name, a.value);
         }
         else if (a.name == "xlink:href")
         {
             seen_xlinkHref = true;
-            out.setXlinkHref(a.value);
+            stage.setRequired<CompactString>(LinkBit::xlinkHref, a.value);
         }
         else if (a.name == "xlink:type")
         {
-            out.setXlinkType(parseValue<TypeType>(a.value, context, in, "xlink:type"));
+            stage.set<TypeType>(LinkBit::xlinkType, parseValue<TypeType>(a.value, context, in, "xlink:type"));
         }
         else if (a.name == "xlink:role")
         {
-            out.setXlinkRole(a.value);
+            stage.set<CompactString>(LinkBit::xlinkRole, a.value);
         }
         else if (a.name == "xlink:title")
         {
-            out.setXlinkTitle(a.value);
+            stage.set<CompactString>(LinkBit::xlinkTitle, a.value);
         }
         else if (a.name == "xlink:show")
         {
-            out.setXlinkShow(parseValue<ShowType>(a.value, context, in, "xlink:show"));
+            stage.set<ShowType>(LinkBit::xlinkShow, parseValue<ShowType>(a.value, context, in, "xlink:show"));
         }
         else if (a.name == "xlink:actuate")
         {
-            out.setXlinkActuate(parseValue<ActuateType>(a.value, context, in, "xlink:actuate"));
+            stage.set<ActuateType>(LinkBit::xlinkActuate,
+                                   parseValue<ActuateType>(a.value, context, in, "xlink:actuate"));
         }
         else if (a.name == "element")
         {
-            out.setElement(parseValue<NameToken>(a.value, context, in, "element"));
+            stage.set<NameToken>(LinkBit::element, parseValue<NameToken>(a.value, context, in, "element"));
         }
         else if (a.name == "position")
         {
-            out.setPosition(parseValue<PositiveInteger>(a.value, context, in, "position"));
+            stage.set<PositiveInteger>(LinkBit::position,
+                                       parseValue<PositiveInteger>(a.value, context, in, "position"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(LinkBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(LinkBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(LinkBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(LinkBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else
         {
@@ -264,73 +258,68 @@ Link parseLink(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "xlink:href");
     }
-    parseLinkContent(out, in, context);
-    return out;
-}
-
-void parseLinkContent(Link &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Link out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeLink(const Link &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.name())
+    if (const auto present = v.name())
     {
-        setAttribute(out, "name", *v.name());
+        setAttribute(out, "name", *present);
     }
     setAttribute(out, "xlink:href", v.xlinkHref());
-    if (v.xlinkType())
+    if (const auto present = v.xlinkType())
     {
-        setAttribute(out, "xlink:type", v.xlinkType()->toString());
+        setAttribute(out, "xlink:type", present->toString());
     }
-    if (v.xlinkRole())
+    if (const auto present = v.xlinkRole())
     {
-        setAttribute(out, "xlink:role", *v.xlinkRole());
+        setAttribute(out, "xlink:role", *present);
     }
-    if (v.xlinkTitle())
+    if (const auto present = v.xlinkTitle())
     {
-        setAttribute(out, "xlink:title", *v.xlinkTitle());
+        setAttribute(out, "xlink:title", *present);
     }
-    if (v.xlinkShow())
+    if (const auto present = v.xlinkShow())
     {
-        setAttribute(out, "xlink:show", v.xlinkShow()->toString());
+        setAttribute(out, "xlink:show", present->toString());
     }
-    if (v.xlinkActuate())
+    if (const auto present = v.xlinkActuate())
     {
-        setAttribute(out, "xlink:actuate", v.xlinkActuate()->toString());
+        setAttribute(out, "xlink:actuate", present->toString());
     }
-    if (v.element())
+    if (const auto present = v.element())
     {
-        setAttribute(out, "element", v.element()->toString());
+        setAttribute(out, "element", present->toString());
     }
-    if (v.position())
+    if (const auto present = v.position())
     {
-        setAttribute(out, "position", v.position()->toString());
+        setAttribute(out, "position", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
     serializeLinkContent(v, out);
     out.end();

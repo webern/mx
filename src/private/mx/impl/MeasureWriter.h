@@ -91,6 +91,7 @@ class MeasureWriter
     core::PartwiseMeasure myOutMeasure;
     MeasureCursor myPreviousCursor;
     const ScoreWriter &myScoreWriter;
+    core::PackContext &myPackContext;
 
     // Reports a mid-measure key whose staff is dropped because it is written for all staves.
     void reportMidMeasureKeyStaff() const;

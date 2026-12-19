@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,49 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SystemDividersBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        leftDivider,
+        rightDivider,
+    };
+};
+
+constexpr auto kSystemDividersFields = packFields({
+    packRequiredValue<EmptyPrintObjectStyleAlign>(),
+    packRequiredValue<EmptyPrintObjectStyleAlign>(),
+});
+constinit const PackLayout kSystemDividersLayout = packLayout(kSystemDividersFields);
+
 const EmptyPrintObjectStyleAlign &SystemDividers::leftDivider() const noexcept
 {
-    return m_leftDivider;
+    return packRequired<EmptyPrintObjectStyleAlign>(handle(), kSystemDividersLayout, SystemDividersBit::leftDivider);
 }
 
 void SystemDividers::setLeftDivider(EmptyPrintObjectStyleAlign value)
 {
-    m_leftDivider = std::move(value);
+    packSetRequired<EmptyPrintObjectStyleAlign>(handle(), kSystemDividersLayout, SystemDividersBit::leftDivider,
+                                                std::move(value));
 }
 
 const EmptyPrintObjectStyleAlign &SystemDividers::rightDivider() const noexcept
 {
-    return m_rightDivider;
+    return packRequired<EmptyPrintObjectStyleAlign>(handle(), kSystemDividersLayout, SystemDividersBit::rightDivider);
 }
 
 void SystemDividers::setRightDivider(EmptyPrintObjectStyleAlign value)
 {
-    m_rightDivider = std::move(value);
+    packSetRequired<EmptyPrintObjectStyleAlign>(handle(), kSystemDividersLayout, SystemDividersBit::rightDivider,
+                                                std::move(value));
 }
 
 SystemDividers parseSystemDividers(Cursor &in, const ParseContext &context)
 {
-    SystemDividers out;
+    PackStage stage{in.scratch(), kSystemDividersLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,16 +65,11 @@ SystemDividers parseSystemDividers(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseSystemDividersContent(out, in, context);
-    return out;
-}
-
-void parseSystemDividersContent(SystemDividers &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("left-divider"))
     {
-        out.setLeftDivider(parseEmptyPrintObjectStyleAlign(in, context));
+        stage.setRequired<EmptyPrintObjectStyleAlign>(SystemDividersBit::leftDivider,
+                                                      parseEmptyPrintObjectStyleAlign(in, context));
         in.next();
     }
     else
@@ -62,7 +78,8 @@ void parseSystemDividersContent(SystemDividers &out, Cursor &in, const ParseCont
     }
     if (in.is("right-divider"))
     {
-        out.setRightDivider(parseEmptyPrintObjectStyleAlign(in, context));
+        stage.setRequired<EmptyPrintObjectStyleAlign>(SystemDividersBit::rightDivider,
+                                                      parseEmptyPrintObjectStyleAlign(in, context));
         in.next();
     }
     else
@@ -78,6 +95,9 @@ void parseSystemDividersContent(SystemDividers &out, Cursor &in, const ParseCont
         throwUnknownElement(in);
     }
     in.ascend();
+    SystemDividers out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeSystemDividers(const SystemDividers &v, Emitter &out, const char *tag)

@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -18,7 +18,6 @@
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -29,17 +28,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class OtherDirectionAttr : std::uint32_t;
-bool attributeOpsOtherDirection(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kOtherDirectionLayout;
 
 /// The other-direction type is used to define any direction symbols not yet in the MusicXML format.
 /// The smufl attribute can be used to specify a particular direction symbol, allowing application
 /// interoperability without requiring every SMuFL glyph to have a MusicXML element equivalent. Using
 /// the other-direction type without the smufl attribute allows for extended representation, though
 /// without application interoperability.
-class OtherDirection final
+class OtherDirection final : public Packed<kOtherDirectionLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -71,19 +71,11 @@ class OtherDirection final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const OtherDirection &other) const = default;
-
-  private:
-    AttributeSet<OtherDirectionAttr, &attributeOpsOtherDirection> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 OtherDirection parseOtherDirection(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseOtherDirectionContent(OtherDirection &out, Cursor &in, const ParseContext &context);
 
 void serializeOtherDirection(const OtherDirection &v, Emitter &out, const char *tag);
 

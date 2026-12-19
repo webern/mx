@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,42 +14,64 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ArrowChoiceGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        arrowDirection,
+        arrowStyle,
+        arrowhead,
+    };
+};
+
+constexpr auto kArrowChoiceGroupFields = packFields({
+    packRequiredValue<ArrowDirection>(),
+    packValue<ArrowStyle>(),
+    packFlag(),
+});
+constinit const PackLayout kArrowChoiceGroupLayout = packLayout(kArrowChoiceGroupFields);
+
 const ArrowDirection &ArrowChoiceGroup::arrowDirection() const noexcept
 {
-    return m_arrowDirection;
+    return packRequired<ArrowDirection>(handle(), kArrowChoiceGroupLayout, ArrowChoiceGroupBit::arrowDirection);
 }
 
 void ArrowChoiceGroup::setArrowDirection(ArrowDirection value)
 {
-    m_arrowDirection = std::move(value);
+    packSetRequired<ArrowDirection>(handle(), kArrowChoiceGroupLayout, ArrowChoiceGroupBit::arrowDirection,
+                                    std::move(value));
 }
 
 OptRef<ArrowStyle> ArrowChoiceGroup::arrowStyle() const noexcept
 {
-    return OptRef<ArrowStyle>::of(m_arrowStyle);
+    return packOptional<ArrowStyle>(handle(), kArrowChoiceGroupLayout, ArrowChoiceGroupBit::arrowStyle);
 }
 
 void ArrowChoiceGroup::setArrowStyle(std::optional<ArrowStyle> value)
 {
-    m_arrowStyle = std::move(value);
+    packSetOptional(handle(), kArrowChoiceGroupLayout, ArrowChoiceGroupBit::arrowStyle, std::move(value));
 }
 
 bool ArrowChoiceGroup::arrowhead() const noexcept
 {
-    return m_arrowhead;
+    return packHas(handle(), kArrowChoiceGroupLayout, ArrowChoiceGroupBit::arrowhead);
 }
 
-void ArrowChoiceGroup::setArrowhead(bool value) noexcept
+void ArrowChoiceGroup::setArrowhead(bool value)
 {
-    m_arrowhead = value;
+    packSetFlag(handle(), kArrowChoiceGroupLayout, ArrowChoiceGroupBit::arrowhead, value);
 }
 
 ArrowChoiceGroup parseArrowChoiceGroup(Cursor &in, const ParseContext &context)
 {
-    ArrowChoiceGroup out;
+    PackStage stage{in.scratch(), kArrowChoiceGroupLayout};
     if (in.is("arrow-direction"))
     {
-        out.setArrowDirection(parseValue<ArrowDirection>(in.text(), context, in, nullptr));
+        stage.setRequired<ArrowDirection>(ArrowChoiceGroupBit::arrowDirection,
+                                          parseValue<ArrowDirection>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -57,26 +80,28 @@ ArrowChoiceGroup parseArrowChoiceGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("arrow-style"))
     {
-        out.setArrowStyle(parseValue<ArrowStyle>(in.text(), context, in, nullptr));
+        stage.set<ArrowStyle>(ArrowChoiceGroupBit::arrowStyle, parseValue<ArrowStyle>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("arrowhead"))
     {
         parseEmpty(in, context);
-        out.setArrowhead(true);
+        stage.setFlag(ArrowChoiceGroupBit::arrowhead);
         in.next();
     }
+    ArrowChoiceGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
 void serializeArrowChoiceGroup(const ArrowChoiceGroup &v, Emitter &out)
 {
     writeTextElement(out, "arrow-direction", v.arrowDirection().toString());
-    if (v.arrowStyle())
+    if (const auto present = v.arrowStyle())
     {
-        writeTextElement(out, "arrow-style", v.arrowStyle()->toString());
+        writeTextElement(out, "arrow-style", present->toString());
     }
-    if (v.arrowhead())
+    if (const auto present = v.arrowhead())
     {
         out.start("arrowhead");
         out.end();

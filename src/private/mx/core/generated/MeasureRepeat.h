@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/PositiveInteger.h"
 #include "mx/core/generated/PositiveIntegerOrEmpty.h"
 #include "mx/core/generated/StartStop.h"
@@ -17,6 +18,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMeasureRepeatLayout;
+
 /// The measure-repeat type is used for both single and multiple measure repeats. The text of the
 /// element indicates the number of measures to be repeated in a single pattern. The slashes
 /// attribute specifies the number of slashes to use in the repeat sign. It is 1 if not specified.
@@ -26,29 +29,22 @@ class ParseContext;
 /// The measure-repeat element specifies a notation style for repetitions. The actual music being
 /// repeated needs to be repeated within each measure of the MusicXML file. This element specifies
 /// the notation that indicates the repeat.
-class MeasureRepeat final
+class MeasureRepeat final : public Packed<kMeasureRepeatLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<PositiveInteger> slashes() const noexcept MX_LIFETIMEBOUND;
     void setSlashes(std::optional<PositiveInteger> value);
     const PositiveIntegerOrEmpty &value() const noexcept;
     void setValue(PositiveIntegerOrEmpty value);
-    bool operator==(const MeasureRepeat &other) const = default;
-
-  private:
-    StartStop m_type{};
-    std::optional<PositiveInteger> m_slashes;
-    PositiveIntegerOrEmpty m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 MeasureRepeat parseMeasureRepeat(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseMeasureRepeatContent(MeasureRepeat &out, Cursor &in, const ParseContext &context);
 
 void serializeMeasureRepeat(const MeasureRepeat &v, Emitter &out, const char *tag);
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,37 +14,60 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MetronomeChoiceGroupChoiceGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        beatUnit,
+        beatUnitTied,
+    };
+};
+
+constexpr auto kMetronomeChoiceGroupChoiceGroupFields = packFields({
+    packRequiredValue<BeatUnitGroup>(),
+    packList<BeatUnitTied>(),
+});
+constinit const PackLayout kMetronomeChoiceGroupChoiceGroupLayout = packLayout(kMetronomeChoiceGroupChoiceGroupFields);
+
 const BeatUnitGroup &MetronomeChoiceGroupChoiceGroup::beatUnit() const noexcept
 {
-    return m_beatUnit;
+    return packRequired<BeatUnitGroup>(handle(), kMetronomeChoiceGroupChoiceGroupLayout,
+                                       MetronomeChoiceGroupChoiceGroupBit::beatUnit);
 }
 
 void MetronomeChoiceGroupChoiceGroup::setBeatUnit(BeatUnitGroup value)
 {
-    m_beatUnit = std::move(value);
+    packSetRequired<BeatUnitGroup>(handle(), kMetronomeChoiceGroupChoiceGroupLayout,
+                                   MetronomeChoiceGroupChoiceGroupBit::beatUnit, std::move(value));
 }
 
 std::span<const BeatUnitTied> MetronomeChoiceGroupChoiceGroup::beatUnitTied() const noexcept
 {
-    return m_beatUnitTied;
+    return packSpan<BeatUnitTied>(handle(), kMetronomeChoiceGroupChoiceGroupLayout,
+                                  MetronomeChoiceGroupChoiceGroupBit::beatUnitTied);
 }
 
 void MetronomeChoiceGroupChoiceGroup::addBeatUnitTied(BeatUnitTied value)
 {
-    m_beatUnitTied.push_back(std::move(value));
+    packAdd<BeatUnitTied>(handle(), kMetronomeChoiceGroupChoiceGroupLayout,
+                          MetronomeChoiceGroupChoiceGroupBit::beatUnitTied, std::move(value));
 }
 
 void MetronomeChoiceGroupChoiceGroup::setBeatUnitTied(std::vector<BeatUnitTied> value)
 {
-    m_beatUnitTied = std::move(value);
+    packSetList(handle(), kMetronomeChoiceGroupChoiceGroupLayout, MetronomeChoiceGroupChoiceGroupBit::beatUnitTied,
+                std::move(value));
 }
 
 MetronomeChoiceGroupChoiceGroup parseMetronomeChoiceGroupChoiceGroup(Cursor &in, const ParseContext &context)
 {
-    MetronomeChoiceGroupChoiceGroup out;
+    PackStage stage{in.scratch(), kMetronomeChoiceGroupChoiceGroupLayout};
     if ((in.is("beat-unit")))
     {
-        out.setBeatUnit(parseBeatUnitGroup(in, context));
+        stage.setRequired<BeatUnitGroup>(MetronomeChoiceGroupChoiceGroupBit::beatUnit, parseBeatUnitGroup(in, context));
     }
     else
     {
@@ -51,9 +75,11 @@ MetronomeChoiceGroupChoiceGroup parseMetronomeChoiceGroupChoiceGroup(Cursor &in,
     }
     while (in.is("beat-unit-tied"))
     {
-        out.addBeatUnitTied(parseBeatUnitTied(in, context));
+        stage.add<BeatUnitTied>(MetronomeChoiceGroupChoiceGroupBit::beatUnitTied, parseBeatUnitTied(in, context));
         in.next();
     }
+    MetronomeChoiceGroupChoiceGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/SwingChoice.h"
 
 #include <optional>
@@ -18,6 +18,8 @@ namespace mx::core
 class Cursor;
 class Emitter;
 class ParseContext;
+
+extern const PackLayout kSwingLayout;
 
 /// The swing element specifies whether or not to use swing playback, where consecutive on-beat /
 /// off-beat eighth or 16th notes are played with unequal nominal durations. The straight element
@@ -35,26 +37,20 @@ class ParseContext;
 /// attributes, those values modify the swung playback.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Swing final
+class Swing final : public Packed<kSwingLayout>
 {
   public:
+    using Packed::Packed;
+
     const SwingChoice &choice() const noexcept;
     void setChoice(SwingChoice value);
     OptRef<CompactString> swingStyle() const noexcept MX_LIFETIMEBOUND;
     void setSwingStyle(std::optional<CompactString> value);
-    bool operator==(const Swing &other) const = default;
-
-  private:
-    SwingChoice m_choice{};
-    std::optional<CompactString> m_swingStyle;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Swing parseSwing(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseSwingContent(Swing &out, Cursor &in, const ParseContext &context);
 
 void serializeSwing(const Swing &v, Emitter &out, const char *tag);
 

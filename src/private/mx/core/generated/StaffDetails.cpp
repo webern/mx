@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,129 +14,136 @@
 namespace mx::core
 {
 
-// The optional attributes of StaffDetails, numbered in schema order.
-enum class StaffDetailsAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StaffDetailsBit
 {
-    number,
-    showFrets,
-    printObject,
-    printSpacing,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        showFrets,
+        printObject,
+        printSpacing,
+        staffType,
+        group,
+        capo,
+        staffSize,
+        staffTuning,
+    };
 };
 
-bool attributeOpsStaffDetails(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<StaffDetailsAttr>(bit))
-    {
-    case StaffDetailsAttr::number:
-        return attributeSlotOp<StaffNumber>(op, to, from);
-    case StaffDetailsAttr::showFrets:
-        return attributeSlotOp<ShowFrets>(op, to, from);
-    case StaffDetailsAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case StaffDetailsAttr::printSpacing:
-        return attributeSlotOp<YesNo>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kStaffDetailsFields = packFields({
+    packValue<StaffNumber>(),
+    packValue<ShowFrets>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<StaffType>(),
+    packValue<StaffDetailsGroup>(),
+    packValue<NonNegativeInteger>(),
+    packValue<StaffSize>(),
+    packList<StaffTuning>(),
+});
+constinit const PackLayout kStaffDetailsLayout = packLayout(kStaffDetailsFields);
 
 OptRef<StaffNumber> StaffDetails::number() const noexcept
 {
-    return m_attributes.get<StaffNumber>(StaffDetailsAttr::number);
+    return packOptional<StaffNumber>(handle(), kStaffDetailsLayout, StaffDetailsBit::number);
 }
 
 void StaffDetails::setNumber(std::optional<StaffNumber> value)
 {
-    m_attributes.set(StaffDetailsAttr::number, std::move(value));
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::number, std::move(value));
 }
 
 OptRef<ShowFrets> StaffDetails::showFrets() const noexcept
 {
-    return m_attributes.get<ShowFrets>(StaffDetailsAttr::showFrets);
+    return packOptional<ShowFrets>(handle(), kStaffDetailsLayout, StaffDetailsBit::showFrets);
 }
 
 void StaffDetails::setShowFrets(std::optional<ShowFrets> value)
 {
-    m_attributes.set(StaffDetailsAttr::showFrets, std::move(value));
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::showFrets, std::move(value));
 }
 
 OptRef<YesNo> StaffDetails::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(StaffDetailsAttr::printObject);
+    return packOptional<YesNo>(handle(), kStaffDetailsLayout, StaffDetailsBit::printObject);
 }
 
 void StaffDetails::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(StaffDetailsAttr::printObject, std::move(value));
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::printObject, std::move(value));
 }
 
 OptRef<YesNo> StaffDetails::printSpacing() const noexcept
 {
-    return m_attributes.get<YesNo>(StaffDetailsAttr::printSpacing);
+    return packOptional<YesNo>(handle(), kStaffDetailsLayout, StaffDetailsBit::printSpacing);
 }
 
 void StaffDetails::setPrintSpacing(std::optional<YesNo> value)
 {
-    m_attributes.set(StaffDetailsAttr::printSpacing, std::move(value));
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::printSpacing, std::move(value));
 }
 
 OptRef<StaffType> StaffDetails::staffType() const noexcept
 {
-    return OptRef<StaffType>::of(m_staffType);
+    return packOptional<StaffType>(handle(), kStaffDetailsLayout, StaffDetailsBit::staffType);
 }
 
 void StaffDetails::setStaffType(std::optional<StaffType> value)
 {
-    m_staffType = std::move(value);
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::staffType, std::move(value));
 }
 
 OptRef<StaffDetailsGroup> StaffDetails::group() const noexcept
 {
-    return OptRef<StaffDetailsGroup>::of(m_group);
+    return packOptional<StaffDetailsGroup>(handle(), kStaffDetailsLayout, StaffDetailsBit::group);
 }
 
 void StaffDetails::setGroup(std::optional<StaffDetailsGroup> value)
 {
-    m_group = std::move(value);
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::group, std::move(value));
 }
 
 std::span<const StaffTuning> StaffDetails::staffTuning() const noexcept
 {
-    return m_staffTuning;
+    return packSpan<StaffTuning>(handle(), kStaffDetailsLayout, StaffDetailsBit::staffTuning);
 }
 
 void StaffDetails::addStaffTuning(StaffTuning value)
 {
-    m_staffTuning.push_back(std::move(value));
+    packAdd<StaffTuning>(handle(), kStaffDetailsLayout, StaffDetailsBit::staffTuning, std::move(value));
 }
 
 void StaffDetails::setStaffTuning(std::vector<StaffTuning> value)
 {
-    m_staffTuning = std::move(value);
+    packSetList(handle(), kStaffDetailsLayout, StaffDetailsBit::staffTuning, std::move(value));
 }
 
 OptRef<NonNegativeInteger> StaffDetails::capo() const noexcept
 {
-    return OptRef<NonNegativeInteger>::of(m_capo);
+    return packOptional<NonNegativeInteger>(handle(), kStaffDetailsLayout, StaffDetailsBit::capo);
 }
 
 void StaffDetails::setCapo(std::optional<NonNegativeInteger> value)
 {
-    m_capo = std::move(value);
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::capo, std::move(value));
 }
 
 OptRef<StaffSize> StaffDetails::staffSize() const noexcept
 {
-    return OptRef<StaffSize>::of(m_staffSize);
+    return packOptional<StaffSize>(handle(), kStaffDetailsLayout, StaffDetailsBit::staffSize);
 }
 
 void StaffDetails::setStaffSize(std::optional<StaffSize> value)
 {
-    m_staffSize = std::move(value);
+    packSetOptional(handle(), kStaffDetailsLayout, StaffDetailsBit::staffSize, std::move(value));
 }
 
 StaffDetails parseStaffDetails(Cursor &in, const ParseContext &context)
 {
-    StaffDetails out;
+    PackStage stage{in.scratch(), kStaffDetailsLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -144,54 +152,49 @@ StaffDetails parseStaffDetails(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
+            stage.set<StaffNumber>(StaffDetailsBit::number, parseValue<StaffNumber>(a.value, context, in, "number"));
         }
         else if (a.name == "show-frets")
         {
-            out.setShowFrets(parseValue<ShowFrets>(a.value, context, in, "show-frets"));
+            stage.set<ShowFrets>(StaffDetailsBit::showFrets, parseValue<ShowFrets>(a.value, context, in, "show-frets"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(StaffDetailsBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "print-spacing")
         {
-            out.setPrintSpacing(parseValue<YesNo>(a.value, context, in, "print-spacing"));
+            stage.set<YesNo>(StaffDetailsBit::printSpacing, parseValue<YesNo>(a.value, context, in, "print-spacing"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseStaffDetailsContent(out, in, context);
-    return out;
-}
-
-void parseStaffDetailsContent(StaffDetails &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("staff-type"))
     {
-        out.setStaffType(parseValue<StaffType>(in.text(), context, in, nullptr));
+        stage.set<StaffType>(StaffDetailsBit::staffType, parseValue<StaffType>(in.text(), context, in, nullptr));
         in.next();
     }
     if ((in.is("staff-lines")))
     {
-        out.setGroup(parseStaffDetailsGroup(in, context));
+        stage.set<StaffDetailsGroup>(StaffDetailsBit::group, parseStaffDetailsGroup(in, context));
     }
     while (in.is("staff-tuning"))
     {
-        out.addStaffTuning(parseStaffTuning(in, context));
+        stage.add<StaffTuning>(StaffDetailsBit::staffTuning, parseStaffTuning(in, context));
         in.next();
     }
     if (in.is("capo"))
     {
-        out.setCapo(parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
+        stage.set<NonNegativeInteger>(StaffDetailsBit::capo,
+                                      parseValue<NonNegativeInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("staff-size"))
     {
-        out.setStaffSize(parseStaffSize(in, context));
+        stage.set<StaffSize>(StaffDetailsBit::staffSize, parseStaffSize(in, context));
         in.next();
     }
     if (in.atElement())
@@ -204,26 +207,29 @@ void parseStaffDetailsContent(StaffDetails &out, Cursor &in, const ParseContext 
         throwUnknownElement(in);
     }
     in.ascend();
+    StaffDetails out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeStaffDetails(const StaffDetails &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.showFrets())
+    if (const auto present = v.showFrets())
     {
-        setAttribute(out, "show-frets", v.showFrets()->toString());
+        setAttribute(out, "show-frets", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.printSpacing())
+    if (const auto present = v.printSpacing())
     {
-        setAttribute(out, "print-spacing", v.printSpacing()->toString());
+        setAttribute(out, "print-spacing", present->toString());
     }
     serializeStaffDetailsContent(v, out);
     out.end();
@@ -231,25 +237,25 @@ void serializeStaffDetails(const StaffDetails &v, Emitter &out, const char *tag)
 
 void serializeStaffDetailsContent(const StaffDetails &v, Emitter &out)
 {
-    if (v.staffType())
+    if (const auto present = v.staffType())
     {
-        writeTextElement(out, "staff-type", v.staffType()->toString());
+        writeTextElement(out, "staff-type", present->toString());
     }
-    if (v.group())
+    if (const auto present = v.group())
     {
-        serializeStaffDetailsGroup(*v.group(), out);
+        serializeStaffDetailsGroup(*present, out);
     }
     for (const auto &item : v.staffTuning())
     {
         serializeStaffTuning(item, out, "staff-tuning");
     }
-    if (v.capo())
+    if (const auto present = v.capo())
     {
-        writeTextElement(out, "capo", v.capo()->toString());
+        writeTextElement(out, "capo", present->toString());
     }
-    if (v.staffSize())
+    if (const auto present = v.staffSize())
     {
-        serializeStaffSize(*v.staffSize(), out, "staff-size");
+        serializeStaffSize(*present, out, "staff-size");
     }
 }
 

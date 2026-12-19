@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/Relocatable.h"
 
 #include <string>
 #include <string_view>
@@ -70,7 +71,6 @@ class CommaSeparatedText final
 };
 
 /// The only member is a CompactString, so this can be moved as one can.
-template <> inline constexpr bool kAttributeRelocatable<CommaSeparatedText> = true;
-static_assert(kAttributeInPlace<CommaSeparatedText>);
+template <> inline constexpr bool kRelocatable<CommaSeparatedText> = true;
 
 } // namespace mx::core

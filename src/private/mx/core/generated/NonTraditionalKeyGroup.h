@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/KeyAccidental.h"
 #include "mx/core/generated/Semitones.h"
 #include "mx/core/generated/Step.h"
@@ -20,29 +20,28 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kNonTraditionalKeyGroupLayout;
+
 /// The non-traditional-key group represents a single alteration within a non-traditional key
 /// signature. A sequence of these groups makes up a non-traditional key signature
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class NonTraditionalKeyGroup final
+class NonTraditionalKeyGroup final : public Packed<kNonTraditionalKeyGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const Step &keyStep() const noexcept;
     void setKeyStep(Step value);
     const Semitones &keyAlter() const noexcept;
     void setKeyAlter(Semitones value);
     OptRef<KeyAccidental> keyAccidental() const noexcept MX_LIFETIMEBOUND;
     void setKeyAccidental(std::optional<KeyAccidental> value);
-    bool operator==(const NonTraditionalKeyGroup &other) const = default;
-
-  private:
-    Step m_keyStep{};
-    Semitones m_keyAlter{};
-    BoxedOptional<KeyAccidental> m_keyAccidental;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 NonTraditionalKeyGroup parseNonTraditionalKeyGroup(Cursor &in, const ParseContext &context);
 
 void serializeNonTraditionalKeyGroup(const NonTraditionalKeyGroup &v, Emitter &out);

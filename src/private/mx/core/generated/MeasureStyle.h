@@ -2,10 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -15,7 +14,6 @@
 #include "mx/core/generated/MeasureStyleChoice.h"
 #include "mx/core/generated/StaffNumber.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -28,8 +26,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class MeasureStyleAttr : std::uint32_t;
-bool attributeOpsMeasureStyle(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kMeasureStyleLayout;
 
 /// A measure-style indicates a special way to print partial to multiple measures within a part. This
 /// includes multiple rests over several measures, repeats of beats, single, or multiple measures,
@@ -40,9 +37,11 @@ bool attributeOpsMeasureStyle(AttributeSlotOp op, std::uint32_t bit, AttributeSl
 /// to bottom on the system, as with clef.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class MeasureStyle final
+class MeasureStyle final : public Packed<kMeasureStyleLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
@@ -59,19 +58,11 @@ class MeasureStyle final
     void setID(std::optional<Token> value);
     const MeasureStyleChoice &choice() const noexcept;
     void setChoice(MeasureStyleChoice value);
-    bool operator==(const MeasureStyle &other) const = default;
-
-  private:
-    AttributeSet<MeasureStyleAttr, &attributeOpsMeasureStyle> m_attributes;
-    MeasureStyleChoice m_choice{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 MeasureStyle parseMeasureStyle(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseMeasureStyleContent(MeasureStyle &out, Cursor &in, const ParseContext &context);
 
 void serializeMeasureStyle(const MeasureStyle &v, Emitter &out, const char *tag);
 

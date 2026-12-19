@@ -13,84 +13,91 @@
 namespace mx::core
 {
 
-OrnamentsGroupChoice::OrnamentsGroupChoice()
-{
-    *this = OrnamentsGroupChoice::trillMark(EmptyTrillSound{});
-}
+// In the order of OrnamentsGroupChoice::Kind.
+constexpr PackAlternative kOrnamentsGroupChoiceAlternatives[] = {
+    packAlternative<EmptyTrillSound>(), packAlternative<HorizontalTurn>(),  packAlternative<HorizontalTurn>(),
+    packAlternative<HorizontalTurn>(),  packAlternative<HorizontalTurn>(),  packAlternative<EmptyTrillSound>(),
+    packAlternative<EmptyTrillSound>(), packAlternative<EmptyTrillSound>(), packAlternative<WavyLine>(),
+    packAlternative<Mordent>(),         packAlternative<Mordent>(),         packAlternative<EmptyPlacement>(),
+    packAlternative<Tremolo>(),         packAlternative<EmptyTrillSound>(), packAlternative<OtherPlacementText>(),
+};
+constinit const PackChoiceLayout kOrnamentsGroupChoiceLayout = packChoiceLayout(kOrnamentsGroupChoiceAlternatives, 0);
+
+OrnamentsGroupChoice::OrnamentsGroupChoice() = default;
 
 OrnamentsGroupChoice OrnamentsGroupChoice::trillMark(EmptyTrillSound value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::trillMark, std::move(value)};
 }
 
 OrnamentsGroupChoice OrnamentsGroupChoice::turn(HorizontalTurn value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::turn, std::move(value)};
 }
 
 OrnamentsGroupChoice OrnamentsGroupChoice::delayedTurn(HorizontalTurn value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::delayedTurn, std::move(value)};
 }
 
 OrnamentsGroupChoice OrnamentsGroupChoice::invertedTurn(HorizontalTurn value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<3>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::invertedTurn, std::move(value)};
 }
 
 OrnamentsGroupChoice OrnamentsGroupChoice::delayedInvertedTurn(HorizontalTurn value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<4>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::delayedInvertedTurn, std::move(value)};
 }
 
 OrnamentsGroupChoice OrnamentsGroupChoice::verticalTurn(EmptyTrillSound value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<5>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::verticalTurn, std::move(value)};
 }
 
 OrnamentsGroupChoice OrnamentsGroupChoice::invertedVerticalTurn(EmptyTrillSound value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<6>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::invertedVerticalTurn, std::move(value)};
 }
 
 OrnamentsGroupChoice OrnamentsGroupChoice::shake(EmptyTrillSound value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<7>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::shake, std::move(value)};
 }
 
 OrnamentsGroupChoice OrnamentsGroupChoice::wavyLine(WavyLine value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<8>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::wavyLine, std::move(value)};
 }
 
 OrnamentsGroupChoice OrnamentsGroupChoice::mordent(Mordent value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<9>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::mordent, std::move(value)};
 }
 
 OrnamentsGroupChoice OrnamentsGroupChoice::invertedMordent(Mordent value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<10>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::invertedMordent, std::move(value)};
 }
 
 OrnamentsGroupChoice OrnamentsGroupChoice::schleifer(EmptyPlacement value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<11>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::schleifer, std::move(value)};
 }
 
 OrnamentsGroupChoice OrnamentsGroupChoice::tremolo(Tremolo value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<12>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::tremolo, std::move(value)};
 }
 
 OrnamentsGroupChoice OrnamentsGroupChoice::haydn(EmptyTrillSound value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<13>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::haydn, std::move(value)};
 }
 
 OrnamentsGroupChoice OrnamentsGroupChoice::otherOrnament(OtherPlacementText value)
 {
-    return OrnamentsGroupChoice{Storage{std::in_place_index<14>, std::move(value)}};
+    return OrnamentsGroupChoice{Kind::otherOrnament, std::move(value)};
 }
 
 OrnamentsGroupChoice parseOrnamentsGroupChoice(Cursor &in, const ParseContext &context)

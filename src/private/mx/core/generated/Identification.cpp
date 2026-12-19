@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,84 +14,110 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct IdentificationBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        encoding,
+        source,
+        miscellaneous,
+        creator,
+        rights,
+        relation,
+    };
+};
+
+constexpr auto kIdentificationFields = packFields({
+    packValue<Encoding>(),
+    packValue<CompactString>(),
+    packValue<Miscellaneous>(),
+    packList<TypedText>(),
+    packList<TypedText>(),
+    packList<TypedText>(),
+});
+constinit const PackLayout kIdentificationLayout = packLayout(kIdentificationFields);
+
 std::span<const TypedText> Identification::creator() const noexcept
 {
-    return m_creator;
+    return packSpan<TypedText>(handle(), kIdentificationLayout, IdentificationBit::creator);
 }
 
 void Identification::addCreator(TypedText value)
 {
-    m_creator.push_back(std::move(value));
+    packAdd<TypedText>(handle(), kIdentificationLayout, IdentificationBit::creator, std::move(value));
 }
 
 void Identification::setCreator(std::vector<TypedText> value)
 {
-    m_creator = std::move(value);
+    packSetList(handle(), kIdentificationLayout, IdentificationBit::creator, std::move(value));
 }
 
 std::span<const TypedText> Identification::rights() const noexcept
 {
-    return m_rights;
+    return packSpan<TypedText>(handle(), kIdentificationLayout, IdentificationBit::rights);
 }
 
 void Identification::addRights(TypedText value)
 {
-    m_rights.push_back(std::move(value));
+    packAdd<TypedText>(handle(), kIdentificationLayout, IdentificationBit::rights, std::move(value));
 }
 
 void Identification::setRights(std::vector<TypedText> value)
 {
-    m_rights = std::move(value);
+    packSetList(handle(), kIdentificationLayout, IdentificationBit::rights, std::move(value));
 }
 
 OptRef<Encoding> Identification::encoding() const noexcept
 {
-    return OptRef<Encoding>::of(m_encoding);
+    return packOptional<Encoding>(handle(), kIdentificationLayout, IdentificationBit::encoding);
 }
 
 void Identification::setEncoding(std::optional<Encoding> value)
 {
-    m_encoding = std::move(value);
+    packSetOptional(handle(), kIdentificationLayout, IdentificationBit::encoding, std::move(value));
 }
 
 OptRef<CompactString> Identification::source() const noexcept
 {
-    return OptRef<CompactString>::of(m_source);
+    return packOptional<CompactString>(handle(), kIdentificationLayout, IdentificationBit::source);
 }
 
 void Identification::setSource(std::optional<CompactString> value)
 {
-    m_source = std::move(value);
+    packSetOptional(handle(), kIdentificationLayout, IdentificationBit::source, std::move(value));
 }
 
 std::span<const TypedText> Identification::relation() const noexcept
 {
-    return m_relation;
+    return packSpan<TypedText>(handle(), kIdentificationLayout, IdentificationBit::relation);
 }
 
 void Identification::addRelation(TypedText value)
 {
-    m_relation.push_back(std::move(value));
+    packAdd<TypedText>(handle(), kIdentificationLayout, IdentificationBit::relation, std::move(value));
 }
 
 void Identification::setRelation(std::vector<TypedText> value)
 {
-    m_relation = std::move(value);
+    packSetList(handle(), kIdentificationLayout, IdentificationBit::relation, std::move(value));
 }
 
 OptRef<Miscellaneous> Identification::miscellaneous() const noexcept
 {
-    return OptRef<Miscellaneous>::of(m_miscellaneous);
+    return packOptional<Miscellaneous>(handle(), kIdentificationLayout, IdentificationBit::miscellaneous);
 }
 
 void Identification::setMiscellaneous(std::optional<Miscellaneous> value)
 {
-    m_miscellaneous = std::move(value);
+    packSetOptional(handle(), kIdentificationLayout, IdentificationBit::miscellaneous, std::move(value));
 }
 
 Identification parseIdentification(Cursor &in, const ParseContext &context)
 {
-    Identification out;
+    PackStage stage{in.scratch(), kIdentificationLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -99,41 +126,35 @@ Identification parseIdentification(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseIdentificationContent(out, in, context);
-    return out;
-}
-
-void parseIdentificationContent(Identification &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while (in.is("creator"))
     {
-        out.addCreator(parseTypedText(in, context));
+        stage.add<TypedText>(IdentificationBit::creator, parseTypedText(in, context));
         in.next();
     }
     while (in.is("rights"))
     {
-        out.addRights(parseTypedText(in, context));
+        stage.add<TypedText>(IdentificationBit::rights, parseTypedText(in, context));
         in.next();
     }
     if (in.is("encoding"))
     {
-        out.setEncoding(parseEncoding(in, context));
+        stage.set<Encoding>(IdentificationBit::encoding, parseEncoding(in, context));
         in.next();
     }
     if (in.is("source"))
     {
-        out.setSource(in.text());
+        stage.set<CompactString>(IdentificationBit::source, in.text());
         in.next();
     }
     while (in.is("relation"))
     {
-        out.addRelation(parseTypedText(in, context));
+        stage.add<TypedText>(IdentificationBit::relation, parseTypedText(in, context));
         in.next();
     }
     if (in.is("miscellaneous"))
     {
-        out.setMiscellaneous(parseMiscellaneous(in, context));
+        stage.set<Miscellaneous>(IdentificationBit::miscellaneous, parseMiscellaneous(in, context));
         in.next();
     }
     if (in.atElement())
@@ -146,6 +167,9 @@ void parseIdentificationContent(Identification &out, Cursor &in, const ParseCont
         throwUnknownElement(in);
     }
     in.ascend();
+    Identification out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeIdentification(const Identification &v, Emitter &out, const char *tag)
@@ -165,21 +189,21 @@ void serializeIdentificationContent(const Identification &v, Emitter &out)
     {
         serializeTypedText(item, out, "rights");
     }
-    if (v.encoding())
+    if (const auto present = v.encoding())
     {
-        serializeEncoding(*v.encoding(), out, "encoding");
+        serializeEncoding(*present, out, "encoding");
     }
-    if (v.source())
+    if (const auto present = v.source())
     {
-        writeTextElement(out, "source", *v.source());
+        writeTextElement(out, "source", *present);
     }
     for (const auto &item : v.relation())
     {
         serializeTypedText(item, out, "relation");
     }
-    if (v.miscellaneous())
+    if (const auto present = v.miscellaneous())
     {
-        serializeMiscellaneous(*v.miscellaneous(), out, "miscellaneous");
+        serializeMiscellaneous(*present, out, "miscellaneous");
     }
 }
 

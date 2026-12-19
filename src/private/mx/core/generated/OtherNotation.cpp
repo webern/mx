@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,224 +14,215 @@
 namespace mx::core
 {
 
-// The optional attributes of OtherNotation, numbered in schema order.
-enum class OtherNotationAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OtherNotationBit
 {
-    number,
-    printObject,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
-    smufl,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        printObject,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        smufl,
+        id,
+        value,
+    };
 };
 
-bool attributeOpsOtherNotation(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<OtherNotationAttr>(bit))
-    {
-    case OtherNotationAttr::number:
-        return attributeSlotOp<NumberLevel>(op, to, from);
-    case OtherNotationAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case OtherNotationAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case OtherNotationAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case OtherNotationAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case OtherNotationAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case OtherNotationAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case OtherNotationAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case OtherNotationAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case OtherNotationAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case OtherNotationAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case OtherNotationAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case OtherNotationAttr::smufl:
-        return attributeSlotOp<SmuflGlyphName>(op, to, from);
-    case OtherNotationAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kOtherNotationFields = packFields({
+    packRequiredValue<StartStopSingle>(),
+    packValue<NumberLevel>(),
+    packValue<YesNo>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packValue<SmuflGlyphName>(),
+    packValue<Token>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kOtherNotationLayout = packLayout(kOtherNotationFields);
 
 const StartStopSingle &OtherNotation::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStopSingle>(handle(), kOtherNotationLayout, OtherNotationBit::type);
 }
 
 void OtherNotation::setType(StartStopSingle value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStopSingle>(handle(), kOtherNotationLayout, OtherNotationBit::type, std::move(value));
 }
 
 OptRef<NumberLevel> OtherNotation::number() const noexcept
 {
-    return m_attributes.get<NumberLevel>(OtherNotationAttr::number);
+    return packOptional<NumberLevel>(handle(), kOtherNotationLayout, OtherNotationBit::number);
 }
 
 void OtherNotation::setNumber(std::optional<NumberLevel> value)
 {
-    m_attributes.set(OtherNotationAttr::number, std::move(value));
+    packSetOptional(handle(), kOtherNotationLayout, OtherNotationBit::number, std::move(value));
 }
 
 OptRef<YesNo> OtherNotation::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(OtherNotationAttr::printObject);
+    return packOptional<YesNo>(handle(), kOtherNotationLayout, OtherNotationBit::printObject);
 }
 
 void OtherNotation::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(OtherNotationAttr::printObject, std::move(value));
+    packSetOptional(handle(), kOtherNotationLayout, OtherNotationBit::printObject, std::move(value));
 }
 
 OptRef<Tenths> OtherNotation::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(OtherNotationAttr::defaultX);
+    return packOptional<Tenths>(handle(), kOtherNotationLayout, OtherNotationBit::defaultX);
 }
 
 void OtherNotation::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(OtherNotationAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kOtherNotationLayout, OtherNotationBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> OtherNotation::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(OtherNotationAttr::defaultY);
+    return packOptional<Tenths>(handle(), kOtherNotationLayout, OtherNotationBit::defaultY);
 }
 
 void OtherNotation::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(OtherNotationAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kOtherNotationLayout, OtherNotationBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> OtherNotation::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(OtherNotationAttr::relativeX);
+    return packOptional<Tenths>(handle(), kOtherNotationLayout, OtherNotationBit::relativeX);
 }
 
 void OtherNotation::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(OtherNotationAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kOtherNotationLayout, OtherNotationBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> OtherNotation::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(OtherNotationAttr::relativeY);
+    return packOptional<Tenths>(handle(), kOtherNotationLayout, OtherNotationBit::relativeY);
 }
 
 void OtherNotation::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(OtherNotationAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kOtherNotationLayout, OtherNotationBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> OtherNotation::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(OtherNotationAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kOtherNotationLayout, OtherNotationBit::fontFamily);
 }
 
 void OtherNotation::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(OtherNotationAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kOtherNotationLayout, OtherNotationBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> OtherNotation::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(OtherNotationAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kOtherNotationLayout, OtherNotationBit::fontStyle);
 }
 
 void OtherNotation::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(OtherNotationAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kOtherNotationLayout, OtherNotationBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> OtherNotation::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(OtherNotationAttr::fontSize);
+    return packOptional<FontSize>(handle(), kOtherNotationLayout, OtherNotationBit::fontSize);
 }
 
 void OtherNotation::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(OtherNotationAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kOtherNotationLayout, OtherNotationBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> OtherNotation::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(OtherNotationAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kOtherNotationLayout, OtherNotationBit::fontWeight);
 }
 
 void OtherNotation::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(OtherNotationAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kOtherNotationLayout, OtherNotationBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> OtherNotation::color() const noexcept
 {
-    return m_attributes.get<Color>(OtherNotationAttr::color);
+    return packOptional<Color>(handle(), kOtherNotationLayout, OtherNotationBit::color);
 }
 
 void OtherNotation::setColor(std::optional<Color> value)
 {
-    m_attributes.set(OtherNotationAttr::color, std::move(value));
+    packSetOptional(handle(), kOtherNotationLayout, OtherNotationBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> OtherNotation::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(OtherNotationAttr::placement);
+    return packOptional<AboveBelow>(handle(), kOtherNotationLayout, OtherNotationBit::placement);
 }
 
 void OtherNotation::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(OtherNotationAttr::placement, std::move(value));
+    packSetOptional(handle(), kOtherNotationLayout, OtherNotationBit::placement, std::move(value));
 }
 
 OptRef<SmuflGlyphName> OtherNotation::smufl() const noexcept
 {
-    return m_attributes.get<SmuflGlyphName>(OtherNotationAttr::smufl);
+    return packOptional<SmuflGlyphName>(handle(), kOtherNotationLayout, OtherNotationBit::smufl);
 }
 
 void OtherNotation::setSmufl(std::optional<SmuflGlyphName> value)
 {
-    m_attributes.set(OtherNotationAttr::smufl, std::move(value));
+    packSetOptional(handle(), kOtherNotationLayout, OtherNotationBit::smufl, std::move(value));
 }
 
 OptRef<Token> OtherNotation::id() const noexcept
 {
-    return m_attributes.get<Token>(OtherNotationAttr::id);
+    return packOptional<Token>(handle(), kOtherNotationLayout, OtherNotationBit::id);
 }
 
 void OtherNotation::setID(std::optional<Token> value)
 {
-    m_attributes.set(OtherNotationAttr::id, std::move(value));
+    packSetOptional(handle(), kOtherNotationLayout, OtherNotationBit::id, std::move(value));
 }
 
 std::string_view OtherNotation::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kOtherNotationLayout, OtherNotationBit::value);
 }
 
 void OtherNotation::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherNotationLayout, OtherNotationBit::value, std::move(value));
 }
 
 OtherNotation parseOtherNotation(Cursor &in, const ParseContext &context)
 {
-    OtherNotation out;
+    PackStage stage{in.scratch(), kOtherNotationLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -241,63 +233,69 @@ OtherNotation parseOtherNotation(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStopSingle>(a.value, context, in, "type"));
+            stage.setRequired<StartStopSingle>(OtherNotationBit::type,
+                                               parseValue<StartStopSingle>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
+            stage.set<NumberLevel>(OtherNotationBit::number, parseValue<NumberLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(OtherNotationBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(OtherNotationBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(OtherNotationBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(OtherNotationBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(OtherNotationBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(OtherNotationBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(OtherNotationBit::fontStyle,
+                                 parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(OtherNotationBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(OtherNotationBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(OtherNotationBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(OtherNotationBit::placement,
+                                  parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflGlyphName>(OtherNotationBit::smufl,
+                                      parseValue<SmuflGlyphName>(a.value, context, in, "smufl"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(OtherNotationBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -308,80 +306,77 @@ OtherNotation parseOtherNotation(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseOtherNotationContent(out, in, context);
-    return out;
-}
-
-void parseOtherNotationContent(OtherNotation &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(OtherNotationBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    OtherNotation out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeOtherNotation(const OtherNotation &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeOtherNotationContent(v, out);
     out.end();

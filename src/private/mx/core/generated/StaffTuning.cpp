@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StaffTuningBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        line,
+        tuning,
+    };
+};
+
+constexpr auto kStaffTuningFields = packFields({
+    packRequiredValue<StaffLine>(),
+    packRequiredValue<TuningGroup>(),
+});
+constinit const PackLayout kStaffTuningLayout = packLayout(kStaffTuningFields);
+
 const StaffLine &StaffTuning::line() const noexcept
 {
-    return m_line;
+    return packRequired<StaffLine>(handle(), kStaffTuningLayout, StaffTuningBit::line);
 }
 
 void StaffTuning::setLine(StaffLine value)
 {
-    m_line = std::move(value);
+    packSetRequired<StaffLine>(handle(), kStaffTuningLayout, StaffTuningBit::line, std::move(value));
 }
 
 const TuningGroup &StaffTuning::tuning() const noexcept
 {
-    return m_tuning;
+    return packRequired<TuningGroup>(handle(), kStaffTuningLayout, StaffTuningBit::tuning);
 }
 
 void StaffTuning::setTuning(TuningGroup value)
 {
-    m_tuning = std::move(value);
+    packSetRequired<TuningGroup>(handle(), kStaffTuningLayout, StaffTuningBit::tuning, std::move(value));
 }
 
 StaffTuning parseStaffTuning(Cursor &in, const ParseContext &context)
 {
-    StaffTuning out;
+    PackStage stage{in.scratch(), kStaffTuningLayout};
     bool seen_line = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -46,7 +65,7 @@ StaffTuning parseStaffTuning(Cursor &in, const ParseContext &context)
         if (a.name == "line")
         {
             seen_line = true;
-            out.setLine(parseValue<StaffLine>(a.value, context, in, "line"));
+            stage.setRequired<StaffLine>(StaffTuningBit::line, parseValue<StaffLine>(a.value, context, in, "line"));
         }
         else
         {
@@ -57,16 +76,10 @@ StaffTuning parseStaffTuning(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "line");
     }
-    parseStaffTuningContent(out, in, context);
-    return out;
-}
-
-void parseStaffTuningContent(StaffTuning &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("tuning-step")))
     {
-        out.setTuning(parseTuningGroup(in, context));
+        stage.setRequired<TuningGroup>(StaffTuningBit::tuning, parseTuningGroup(in, context));
     }
     else
     {
@@ -81,6 +94,9 @@ void parseStaffTuningContent(StaffTuning &out, Cursor &in, const ParseContext &c
         throwUnknownElement(in);
     }
     in.ascend();
+    StaffTuning out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeStaffTuning(const StaffTuning &v, Emitter &out, const char *tag)

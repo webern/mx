@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,136 +14,131 @@
 namespace mx::core
 {
 
-// The optional attributes of Notehead, numbered in schema order.
-enum class NoteheadAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NoteheadBit
 {
-    filled,
-    parentheses,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    smufl,
+    enum : unsigned
+    {
+        packTagBit,
+        filled,
+        parentheses,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        smufl,
+        value,
+    };
 };
 
-bool attributeOpsNotehead(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<NoteheadAttr>(bit))
-    {
-    case NoteheadAttr::filled:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case NoteheadAttr::parentheses:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case NoteheadAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case NoteheadAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case NoteheadAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case NoteheadAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case NoteheadAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case NoteheadAttr::smufl:
-        return attributeSlotOp<SmuflGlyphName>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kNoteheadFields = packFields({
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<SmuflGlyphName>(),
+    packRequiredValue<NoteheadValue>(),
+});
+constinit const PackLayout kNoteheadLayout = packLayout(kNoteheadFields);
 
 OptRef<YesNo> Notehead::filled() const noexcept
 {
-    return m_attributes.get<YesNo>(NoteheadAttr::filled);
+    return packOptional<YesNo>(handle(), kNoteheadLayout, NoteheadBit::filled);
 }
 
 void Notehead::setFilled(std::optional<YesNo> value)
 {
-    m_attributes.set(NoteheadAttr::filled, std::move(value));
+    packSetOptional(handle(), kNoteheadLayout, NoteheadBit::filled, std::move(value));
 }
 
 OptRef<YesNo> Notehead::parentheses() const noexcept
 {
-    return m_attributes.get<YesNo>(NoteheadAttr::parentheses);
+    return packOptional<YesNo>(handle(), kNoteheadLayout, NoteheadBit::parentheses);
 }
 
 void Notehead::setParentheses(std::optional<YesNo> value)
 {
-    m_attributes.set(NoteheadAttr::parentheses, std::move(value));
+    packSetOptional(handle(), kNoteheadLayout, NoteheadBit::parentheses, std::move(value));
 }
 
 OptRef<FontFamily> Notehead::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(NoteheadAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kNoteheadLayout, NoteheadBit::fontFamily);
 }
 
 void Notehead::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(NoteheadAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kNoteheadLayout, NoteheadBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Notehead::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(NoteheadAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kNoteheadLayout, NoteheadBit::fontStyle);
 }
 
 void Notehead::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(NoteheadAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kNoteheadLayout, NoteheadBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Notehead::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(NoteheadAttr::fontSize);
+    return packOptional<FontSize>(handle(), kNoteheadLayout, NoteheadBit::fontSize);
 }
 
 void Notehead::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(NoteheadAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kNoteheadLayout, NoteheadBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Notehead::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(NoteheadAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kNoteheadLayout, NoteheadBit::fontWeight);
 }
 
 void Notehead::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(NoteheadAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kNoteheadLayout, NoteheadBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Notehead::color() const noexcept
 {
-    return m_attributes.get<Color>(NoteheadAttr::color);
+    return packOptional<Color>(handle(), kNoteheadLayout, NoteheadBit::color);
 }
 
 void Notehead::setColor(std::optional<Color> value)
 {
-    m_attributes.set(NoteheadAttr::color, std::move(value));
+    packSetOptional(handle(), kNoteheadLayout, NoteheadBit::color, std::move(value));
 }
 
 OptRef<SmuflGlyphName> Notehead::smufl() const noexcept
 {
-    return m_attributes.get<SmuflGlyphName>(NoteheadAttr::smufl);
+    return packOptional<SmuflGlyphName>(handle(), kNoteheadLayout, NoteheadBit::smufl);
 }
 
 void Notehead::setSmufl(std::optional<SmuflGlyphName> value)
 {
-    m_attributes.set(NoteheadAttr::smufl, std::move(value));
+    packSetOptional(handle(), kNoteheadLayout, NoteheadBit::smufl, std::move(value));
 }
 
 const NoteheadValue &Notehead::value() const noexcept
 {
-    return m_value;
+    return packRequired<NoteheadValue>(handle(), kNoteheadLayout, NoteheadBit::value);
 }
 
 void Notehead::setValue(NoteheadValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<NoteheadValue>(handle(), kNoteheadLayout, NoteheadBit::value, std::move(value));
 }
 
 Notehead parseNotehead(Cursor &in, const ParseContext &context)
 {
-    Notehead out;
+    PackStage stage{in.scratch(), kNoteheadLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -151,90 +147,87 @@ Notehead parseNotehead(Cursor &in, const ParseContext &context)
         }
         if (a.name == "filled")
         {
-            out.setFilled(parseValue<YesNo>(a.value, context, in, "filled"));
+            stage.set<YesNo>(NoteheadBit::filled, parseValue<YesNo>(a.value, context, in, "filled"));
         }
         else if (a.name == "parentheses")
         {
-            out.setParentheses(parseValue<YesNo>(a.value, context, in, "parentheses"));
+            stage.set<YesNo>(NoteheadBit::parentheses, parseValue<YesNo>(a.value, context, in, "parentheses"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(NoteheadBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(NoteheadBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(NoteheadBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(NoteheadBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(NoteheadBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflGlyphName>(NoteheadBit::smufl, parseValue<SmuflGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseNoteheadContent(out, in, context);
-    return out;
-}
-
-void parseNoteheadContent(Notehead &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<NoteheadValue>(in.text(), context, in, nullptr));
+    stage.setRequired<NoteheadValue>(NoteheadBit::value, parseValue<NoteheadValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Notehead out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeNotehead(const Notehead &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.filled())
+    if (const auto present = v.filled())
     {
-        setAttribute(out, "filled", v.filled()->toString());
+        setAttribute(out, "filled", present->toString());
     }
-    if (v.parentheses())
+    if (const auto present = v.parentheses())
     {
-        setAttribute(out, "parentheses", v.parentheses()->toString());
+        setAttribute(out, "parentheses", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeNoteheadContent(v, out);
     out.end();

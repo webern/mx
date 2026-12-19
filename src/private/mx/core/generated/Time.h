@@ -2,11 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -22,7 +21,6 @@
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -35,8 +33,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class TimeAttr : std::uint32_t;
-bool attributeOpsTime(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kTimeLayout;
 
 /// Time signatures are represented by the beats element for the numerator and the beat-type element
 /// for the denominator. The symbol attribute is used to indicate common and cut time symbols as well
@@ -48,9 +45,11 @@ bool attributeOpsTime(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, 
 /// the time signature applies to all staves in the part.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Time final
+class Time final : public Packed<kTimeLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
     OptRef<TimeSymbol> symbol() const noexcept MX_LIFETIMEBOUND;
@@ -85,19 +84,11 @@ class Time final
     void setID(std::optional<Token> value);
     const TimeChoice &choice() const noexcept;
     void setChoice(TimeChoice value);
-    bool operator==(const Time &other) const = default;
-
-  private:
-    AttributeSet<TimeAttr, &attributeOpsTime> m_attributes;
-    TimeChoice m_choice{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Time parseTime(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseTimeContent(Time &out, Cursor &in, const ParseContext &context);
 
 void serializeTime(const Time &v, Emitter &out, const char *tag);
 

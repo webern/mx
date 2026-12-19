@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/EffectValue.h"
 #include "mx/core/generated/SmuflPictogramGlyphName.h"
 
@@ -16,28 +17,24 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kEffectLayout;
+
 /// The effect type represents pictograms for sound effect percussion instruments. The smufl
 /// attribute is used to distinguish different SMuFL stylistic alternates.
-class Effect final
+class Effect final : public Packed<kEffectLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const EffectValue &value() const noexcept;
     void setValue(EffectValue value);
-    bool operator==(const Effect &other) const = default;
-
-  private:
-    std::optional<SmuflPictogramGlyphName> m_smufl;
-    EffectValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Effect parseEffect(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseEffectContent(Effect &out, Cursor &in, const ParseContext &context);
 
 void serializeEffect(const Effect &v, Emitter &out, const char *tag);
 

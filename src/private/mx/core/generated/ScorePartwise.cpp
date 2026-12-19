@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,44 +14,64 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ScorePartwiseBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        version,
+        scoreHeader,
+        part,
+    };
+};
+
+constexpr auto kScorePartwiseFields = packFields({
+    packValue<CompactString>(),
+    packRequiredValue<ScoreHeaderGroup>(),
+    packRequiredList<PartwisePart>(),
+});
+constinit const PackLayout kScorePartwiseLayout = packLayout(kScorePartwiseFields);
+
 OptRef<CompactString> ScorePartwise::version() const noexcept
 {
-    return OptRef<CompactString>::of(m_version);
+    return packOptional<CompactString>(handle(), kScorePartwiseLayout, ScorePartwiseBit::version);
 }
 
 void ScorePartwise::setVersion(std::optional<CompactString> value)
 {
-    m_version = std::move(value);
+    packSetOptional(handle(), kScorePartwiseLayout, ScorePartwiseBit::version, std::move(value));
 }
 
 const ScoreHeaderGroup &ScorePartwise::scoreHeader() const noexcept
 {
-    return m_scoreHeader;
+    return packRequired<ScoreHeaderGroup>(handle(), kScorePartwiseLayout, ScorePartwiseBit::scoreHeader);
 }
 
 void ScorePartwise::setScoreHeader(ScoreHeaderGroup value)
 {
-    m_scoreHeader = std::move(value);
+    packSetRequired<ScoreHeaderGroup>(handle(), kScorePartwiseLayout, ScorePartwiseBit::scoreHeader, std::move(value));
 }
 
 std::span<const PartwisePart> ScorePartwise::part() const noexcept
 {
-    return m_part.items();
+    return packRequiredSpan<PartwisePart>(handle(), kScorePartwiseLayout, ScorePartwiseBit::part);
 }
 
 void ScorePartwise::addPart(PartwisePart value)
 {
-    m_part.add(std::move(value));
+    packAdd<PartwisePart>(handle(), kScorePartwiseLayout, ScorePartwiseBit::part, std::move(value));
 }
 
 void ScorePartwise::setPart(OneOrMore<PartwisePart> value)
 {
-    m_part = std::move(value);
+    packSetRequiredList(handle(), kScorePartwiseLayout, ScorePartwiseBit::part, std::move(value));
 }
 
 ScorePartwise parseScorePartwise(Cursor &in, const ParseContext &context)
 {
-    ScorePartwise out;
+    PackStage stage{in.scratch(), kScorePartwiseLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -59,24 +80,18 @@ ScorePartwise parseScorePartwise(Cursor &in, const ParseContext &context)
         }
         if (a.name == "version")
         {
-            out.setVersion(a.value);
+            stage.set<CompactString>(ScorePartwiseBit::version, a.value);
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseScorePartwiseContent(out, in, context);
-    return out;
-}
-
-void parseScorePartwiseContent(ScorePartwise &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("work") || in.is("movement-number") || in.is("movement-title") || in.is("identification") ||
          in.is("defaults") || in.is("credit") || in.is("part-list")))
     {
-        out.setScoreHeader(parseScoreHeaderGroup(in, context));
+        stage.setRequired<ScoreHeaderGroup>(ScorePartwiseBit::scoreHeader, parseScoreHeaderGroup(in, context));
     }
     else
     {
@@ -86,13 +101,11 @@ void parseScorePartwiseContent(ScorePartwise &out, Cursor &in, const ParseContex
     {
         throwMissingOrMisplaced(in, "part");
     }
-    out.setPart(OneOrMore<PartwisePart>{parsePartwisePart(in, context)});
-    in.next();
-    while (in.is("part"))
+    do
     {
-        out.addPart(parsePartwisePart(in, context));
+        stage.add<PartwisePart>(ScorePartwiseBit::part, parsePartwisePart(in, context));
         in.next();
-    }
+    } while (in.is("part"));
     if (in.atElement())
     {
         if (in.is("work") || in.is("movement-number") || in.is("movement-title") || in.is("identification") ||
@@ -103,14 +116,17 @@ void parseScorePartwiseContent(ScorePartwise &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    ScorePartwise out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeScorePartwise(const ScorePartwise &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.version())
+    if (const auto present = v.version())
     {
-        setAttribute(out, "version", *v.version());
+        setAttribute(out, "version", *present);
     }
     serializeScorePartwiseContent(v, out);
     out.end();

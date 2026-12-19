@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
 #include <optional>
 #include <string>
@@ -15,30 +16,26 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kFeatureLayout;
+
 /// The feature type is a part of the grouping element used for musical analysis. The type attribute
 /// represents the type of the feature and the element content represents its value. This type is
 /// flexible to allow for different analyses.
-class Feature final
+class Feature final : public Packed<kFeatureLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<CompactString> value);
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const Feature &other) const = default;
-
-  private:
-    std::optional<CompactString> m_type;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Feature parseFeature(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseFeatureContent(Feature &out, Cursor &in, const ParseContext &context);
 
 void serializeFeature(const Feature &v, Emitter &out, const char *tag);
 

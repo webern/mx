@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/BarStyle.h"
 #include "mx/core/generated/Color.h"
 
@@ -16,27 +17,23 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kBarStyleColorLayout;
+
 /// The bar-style-color type contains barline style and color information.
-class BarStyleColor final
+class BarStyleColor final : public Packed<kBarStyleColorLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
     const BarStyle &value() const noexcept;
     void setValue(BarStyle value);
-    bool operator==(const BarStyleColor &other) const = default;
-
-  private:
-    std::optional<Color> m_color;
-    BarStyle m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 BarStyleColor parseBarStyleColor(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseBarStyleColorContent(BarStyleColor &out, Cursor &in, const ParseContext &context);
 
 void serializeBarStyleColor(const BarStyleColor &v, Emitter &out, const char *tag);
 

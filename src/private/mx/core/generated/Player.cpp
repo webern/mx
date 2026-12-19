@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PlayerBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        playerName,
+    };
+};
+
+constexpr auto kPlayerFields = packFields({
+    packRequiredValue<Token>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kPlayerLayout = packLayout(kPlayerFields);
+
 const Token &Player::id() const noexcept
 {
-    return m_id;
+    return packRequired<Token>(handle(), kPlayerLayout, PlayerBit::id);
 }
 
 void Player::setID(Token value)
 {
-    m_id = std::move(value);
+    packSetRequired<Token>(handle(), kPlayerLayout, PlayerBit::id, std::move(value));
 }
 
 std::string_view Player::playerName() const noexcept
 {
-    return m_playerName;
+    return packRequired<CompactString>(handle(), kPlayerLayout, PlayerBit::playerName);
 }
 
 void Player::setPlayerName(CompactString value)
 {
-    m_playerName = std::move(value);
+    packSetRequired<CompactString>(handle(), kPlayerLayout, PlayerBit::playerName, std::move(value));
 }
 
 Player parsePlayer(Cursor &in, const ParseContext &context)
 {
-    Player out;
+    PackStage stage{in.scratch(), kPlayerLayout};
     bool seen_id = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -46,7 +65,7 @@ Player parsePlayer(Cursor &in, const ParseContext &context)
         if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.setRequired<Token>(PlayerBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -57,16 +76,10 @@ Player parsePlayer(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "id");
     }
-    parsePlayerContent(out, in, context);
-    return out;
-}
-
-void parsePlayerContent(Player &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("player-name"))
     {
-        out.setPlayerName(in.text());
+        stage.setRequired<CompactString>(PlayerBit::playerName, in.text());
         in.next();
     }
     else
@@ -82,6 +95,9 @@ void parsePlayerContent(Player &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Player out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePlayer(const Player &v, Emitter &out, const char *tag)

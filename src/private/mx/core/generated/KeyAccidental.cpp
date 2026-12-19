@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct KeyAccidentalBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr auto kKeyAccidentalFields = packFields({
+    packValue<SmuflAccidentalGlyphName>(),
+    packRequiredValue<AccidentalValue>(),
+});
+constinit const PackLayout kKeyAccidentalLayout = packLayout(kKeyAccidentalFields);
+
 OptRef<SmuflAccidentalGlyphName> KeyAccidental::smufl() const noexcept
 {
-    return OptRef<SmuflAccidentalGlyphName>::of(m_smufl);
+    return packOptional<SmuflAccidentalGlyphName>(handle(), kKeyAccidentalLayout, KeyAccidentalBit::smufl);
 }
 
 void KeyAccidental::setSmufl(std::optional<SmuflAccidentalGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kKeyAccidentalLayout, KeyAccidentalBit::smufl, std::move(value));
 }
 
 const AccidentalValue &KeyAccidental::value() const noexcept
 {
-    return m_value;
+    return packRequired<AccidentalValue>(handle(), kKeyAccidentalLayout, KeyAccidentalBit::value);
 }
 
 void KeyAccidental::setValue(AccidentalValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<AccidentalValue>(handle(), kKeyAccidentalLayout, KeyAccidentalBit::value, std::move(value));
 }
 
 KeyAccidental parseKeyAccidental(Cursor &in, const ParseContext &context)
 {
-    KeyAccidental out;
+    PackStage stage{in.scratch(), kKeyAccidentalLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,33 @@ KeyAccidental parseKeyAccidental(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflAccidentalGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflAccidentalGlyphName>(KeyAccidentalBit::smufl,
+                                                parseValue<SmuflAccidentalGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseKeyAccidentalContent(out, in, context);
-    return out;
-}
-
-void parseKeyAccidentalContent(KeyAccidental &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<AccidentalValue>(in.text(), context, in, nullptr));
+    stage.setRequired<AccidentalValue>(KeyAccidentalBit::value,
+                                       parseValue<AccidentalValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    KeyAccidental out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeKeyAccidental(const KeyAccidental &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeKeyAccidentalContent(v, out);
     out.end();

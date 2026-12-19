@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -16,7 +16,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/Valign.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -27,13 +26,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class StringMuteAttr : std::uint32_t;
-bool attributeOpsStringMute(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kStringMuteLayout;
 
 /// The string-mute type represents string mute on and mute off symbols.
-class StringMute final
+class StringMute final : public Packed<kStringMuteLayout>
 {
   public:
+    using Packed::Packed;
+
     const OnOff &type() const noexcept;
     void setType(OnOff value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -60,19 +60,11 @@ class StringMute final
     void setValign(std::optional<Valign> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const StringMute &other) const = default;
-
-  private:
-    AttributeSet<StringMuteAttr, &attributeOpsStringMute> m_attributes;
-    OnOff m_type{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 StringMute parseStringMute(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseStringMuteContent(StringMute &out, Cursor &in, const ParseContext &context);
 
 void serializeStringMute(const StringMute &v, Emitter &out, const char *tag);
 

@@ -2,14 +2,16 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/Numeral.h"
 #include "mx/core/generated/Root.h"
 #include "mx/core/generated/StyleText.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -19,11 +21,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kHarmonyChordGroupChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class HarmonyChordGroupChoice final
+class HarmonyChordGroupChoice final : public PackedChoice<kHarmonyChordGroupChoiceLayout>
 {
   public:
     enum class Kind
@@ -42,59 +46,53 @@ class HarmonyChordGroupChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isRoot() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::root;
     }
 
-    /// Precondition: isRoot().
+    /// The default value of its type when the choice has another alternative.
     const Root &asRoot() const noexcept
     {
-        assert(isRoot());
-        return *std::get_if<0>(&m_value);
+        return packGet<Root>(0);
     }
 
     bool isNumeral() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::numeral;
     }
 
-    /// Precondition: isNumeral().
+    /// The default value of its type when the choice has another alternative.
     const Numeral &asNumeral() const noexcept
     {
-        assert(isNumeral());
-        return *std::get_if<1>(&m_value);
+        return packGet<Numeral>(1);
     }
 
     bool isFunction() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::function;
     }
 
-    /// Precondition: isFunction().
+    /// The default value of its type when the choice has another alternative.
     const StyleText &asFunction() const noexcept
     {
-        assert(isFunction());
-        return *std::get_if<2>(&m_value);
+        return packGet<StyleText>(2);
     }
-
-    bool operator==(const HarmonyChordGroupChoice &other) const = default;
 
   private:
-    using Storage = std::variant<Root, Numeral, StyleText>;
-
-    explicit HarmonyChordGroupChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    HarmonyChordGroupChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 HarmonyChordGroupChoice parseHarmonyChordGroupChoice(Cursor &in, const ParseContext &context);
 
 void serializeHarmonyChordGroupChoice(const HarmonyChordGroupChoice &v, Emitter &out);

@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -12,7 +12,6 @@
 #include "mx/core/generated/FontWeight.h"
 #include "mx/core/generated/SmuflLyricsGlyphName.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -23,8 +22,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class ElisionAttr : std::uint32_t;
-bool attributeOpsElision(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kElisionLayout;
 
 /// The elision type represents an elision between lyric syllables. The text content specifies the
 /// symbol used to display the elision. Common values are a no-break space (Unicode 00A0), an
@@ -33,9 +31,11 @@ bool attributeOpsElision(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *t
 /// starts with lyrics. The SMuFL attribute is ignored if the elision glyph is already specified by
 /// the text content. If neither text content nor a smufl attribute are present, the elision glyph is
 /// application-specific.
-class Elision final
+class Elision final : public Packed<kElisionLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflLyricsGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflLyricsGlyphName> value);
     OptRef<FontFamily> fontFamily() const noexcept MX_LIFETIMEBOUND;
@@ -51,19 +51,11 @@ class Elision final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const Elision &other) const = default;
-
-  private:
-    AttributeSet<ElisionAttr, &attributeOpsElision> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Elision parseElision(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseElisionContent(Elision &out, Cursor &in, const ParseContext &context);
 
 void serializeElision(const Elision &v, Emitter &out, const char *tag);
 

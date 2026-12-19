@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/BeamLevel.h"
 #include "mx/core/generated/BeamValue.h"
 
@@ -16,28 +17,24 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMetronomeBeamLayout;
+
 /// The metronome-beam type works like the beam type in defining metric relationships, but does not
 /// include all the attributes available in the beam type.
-class MetronomeBeam final
+class MetronomeBeam final : public Packed<kMetronomeBeamLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<BeamLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<BeamLevel> value);
     const BeamValue &value() const noexcept;
     void setValue(BeamValue value);
-    bool operator==(const MetronomeBeam &other) const = default;
-
-  private:
-    std::optional<BeamLevel> m_number;
-    BeamValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 MetronomeBeam parseMetronomeBeam(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseMetronomeBeamContent(MetronomeBeam &out, Cursor &in, const ParseContext &context);
 
 void serializeMetronomeBeam(const MetronomeBeam &v, Emitter &out, const char *tag);
 

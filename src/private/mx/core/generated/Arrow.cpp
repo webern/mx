@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,175 +14,167 @@
 namespace mx::core
 {
 
-// The optional attributes of Arrow, numbered in schema order.
-enum class ArrowAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ArrowBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
-    smufl,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        smufl,
+        choice,
+    };
 };
 
-bool attributeOpsArrow(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<ArrowAttr>(bit))
-    {
-    case ArrowAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ArrowAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ArrowAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ArrowAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ArrowAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case ArrowAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case ArrowAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case ArrowAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case ArrowAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case ArrowAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case ArrowAttr::smufl:
-        return attributeSlotOp<SmuflGlyphName>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kArrowFields = packFields({
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packValue<SmuflGlyphName>(),
+    packRequiredValue<ArrowChoice>(),
+});
+constinit const PackLayout kArrowLayout = packLayout(kArrowFields);
 
 OptRef<Tenths> Arrow::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(ArrowAttr::defaultX);
+    return packOptional<Tenths>(handle(), kArrowLayout, ArrowBit::defaultX);
 }
 
 void Arrow::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(ArrowAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Arrow::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(ArrowAttr::defaultY);
+    return packOptional<Tenths>(handle(), kArrowLayout, ArrowBit::defaultY);
 }
 
 void Arrow::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(ArrowAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Arrow::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(ArrowAttr::relativeX);
+    return packOptional<Tenths>(handle(), kArrowLayout, ArrowBit::relativeX);
 }
 
 void Arrow::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(ArrowAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Arrow::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(ArrowAttr::relativeY);
+    return packOptional<Tenths>(handle(), kArrowLayout, ArrowBit::relativeY);
 }
 
 void Arrow::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(ArrowAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Arrow::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(ArrowAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kArrowLayout, ArrowBit::fontFamily);
 }
 
 void Arrow::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(ArrowAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Arrow::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(ArrowAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kArrowLayout, ArrowBit::fontStyle);
 }
 
 void Arrow::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(ArrowAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Arrow::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(ArrowAttr::fontSize);
+    return packOptional<FontSize>(handle(), kArrowLayout, ArrowBit::fontSize);
 }
 
 void Arrow::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(ArrowAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Arrow::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(ArrowAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kArrowLayout, ArrowBit::fontWeight);
 }
 
 void Arrow::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(ArrowAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Arrow::color() const noexcept
 {
-    return m_attributes.get<Color>(ArrowAttr::color);
+    return packOptional<Color>(handle(), kArrowLayout, ArrowBit::color);
 }
 
 void Arrow::setColor(std::optional<Color> value)
 {
-    m_attributes.set(ArrowAttr::color, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> Arrow::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(ArrowAttr::placement);
+    return packOptional<AboveBelow>(handle(), kArrowLayout, ArrowBit::placement);
 }
 
 void Arrow::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(ArrowAttr::placement, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::placement, std::move(value));
 }
 
 OptRef<SmuflGlyphName> Arrow::smufl() const noexcept
 {
-    return m_attributes.get<SmuflGlyphName>(ArrowAttr::smufl);
+    return packOptional<SmuflGlyphName>(handle(), kArrowLayout, ArrowBit::smufl);
 }
 
 void Arrow::setSmufl(std::optional<SmuflGlyphName> value)
 {
-    m_attributes.set(ArrowAttr::smufl, std::move(value));
+    packSetOptional(handle(), kArrowLayout, ArrowBit::smufl, std::move(value));
 }
 
 const ArrowChoice &Arrow::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<ArrowChoice>(handle(), kArrowLayout, ArrowBit::choice);
 }
 
 void Arrow::setChoice(ArrowChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<ArrowChoice>(handle(), kArrowLayout, ArrowBit::choice, std::move(value));
 }
 
 Arrow parseArrow(Cursor &in, const ParseContext &context)
 {
-    Arrow out;
+    PackStage stage{in.scratch(), kArrowLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -190,63 +183,57 @@ Arrow parseArrow(Cursor &in, const ParseContext &context)
         }
         if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(ArrowBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(ArrowBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(ArrowBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(ArrowBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(ArrowBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(ArrowBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(ArrowBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(ArrowBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(ArrowBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(ArrowBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflGlyphName>(ArrowBit::smufl, parseValue<SmuflGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseArrowContent(out, in, context);
-    return out;
-}
-
-void parseArrowContent(Arrow &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("arrow-direction") || in.is("circular-arrow")))
     {
-        out.setChoice(parseArrowChoice(in, context));
+        stage.setRequired<ArrowChoice>(ArrowBit::choice, parseArrowChoice(in, context));
     }
     else
     {
@@ -261,54 +248,57 @@ void parseArrowContent(Arrow &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Arrow out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeArrow(const Arrow &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeArrowContent(v, out);
     out.end();

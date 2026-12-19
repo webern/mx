@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,39 +14,59 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LyricLanguageBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        name,
+        xmlLang,
+    };
+};
+
+constexpr auto kLyricLanguageFields = packFields({
+    packValue<NameToken>(),
+    packValue<CompactString>(),
+    packRequiredValue<Language>(),
+});
+constinit const PackLayout kLyricLanguageLayout = packLayout(kLyricLanguageFields);
+
 OptRef<NameToken> LyricLanguage::number() const noexcept
 {
-    return OptRef<NameToken>::of(m_number);
+    return packOptional<NameToken>(handle(), kLyricLanguageLayout, LyricLanguageBit::number);
 }
 
 void LyricLanguage::setNumber(std::optional<NameToken> value)
 {
-    m_number = std::move(value);
+    packSetOptional(handle(), kLyricLanguageLayout, LyricLanguageBit::number, std::move(value));
 }
 
 OptRef<CompactString> LyricLanguage::name() const noexcept
 {
-    return OptRef<CompactString>::of(m_name);
+    return packOptional<CompactString>(handle(), kLyricLanguageLayout, LyricLanguageBit::name);
 }
 
 void LyricLanguage::setName(std::optional<CompactString> value)
 {
-    m_name = std::move(value);
+    packSetOptional(handle(), kLyricLanguageLayout, LyricLanguageBit::name, std::move(value));
 }
 
 const Language &LyricLanguage::xmlLang() const noexcept
 {
-    return m_xmlLang;
+    return packRequired<Language>(handle(), kLyricLanguageLayout, LyricLanguageBit::xmlLang);
 }
 
 void LyricLanguage::setXMLLang(Language value)
 {
-    m_xmlLang = std::move(value);
+    packSetRequired<Language>(handle(), kLyricLanguageLayout, LyricLanguageBit::xmlLang, std::move(value));
 }
 
 LyricLanguage parseLyricLanguage(Cursor &in, const ParseContext &context)
 {
-    LyricLanguage out;
+    PackStage stage{in.scratch(), kLyricLanguageLayout};
     bool seen_xmlLang = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -55,16 +76,17 @@ LyricLanguage parseLyricLanguage(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<NameToken>(a.value, context, in, "number"));
+            stage.set<NameToken>(LyricLanguageBit::number, parseValue<NameToken>(a.value, context, in, "number"));
         }
         else if (a.name == "name")
         {
-            out.setName(a.value);
+            stage.set<CompactString>(LyricLanguageBit::name, a.value);
         }
         else if (a.name == "xml:lang")
         {
             seen_xmlLang = true;
-            out.setXMLLang(parseValue<Language>(a.value, context, in, "xml:lang"));
+            stage.setRequired<Language>(LyricLanguageBit::xmlLang,
+                                        parseValue<Language>(a.value, context, in, "xml:lang"));
         }
         else
         {
@@ -74,35 +96,30 @@ LyricLanguage parseLyricLanguage(Cursor &in, const ParseContext &context)
     if (!seen_xmlLang)
     {
         // Configured import repair: inject the default.
-        out.setXMLLang(Language::parse("und"));
+        stage.setRequired<Language>(LyricLanguageBit::xmlLang, Language::parse("und"));
         reportAttributeDefaulted(context, in, "xml:lang", "und");
     }
-    parseLyricLanguageContent(out, in, context);
-    return out;
-}
-
-void parseLyricLanguageContent(LyricLanguage &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    LyricLanguage out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeLyricLanguage(const LyricLanguage &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.name())
+    if (const auto present = v.name())
     {
-        setAttribute(out, "name", *v.name());
+        setAttribute(out, "name", *present);
     }
     setAttribute(out, "xml:lang", v.xmlLang().toString());
     serializeLyricLanguageContent(v, out);

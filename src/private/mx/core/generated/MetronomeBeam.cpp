@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MetronomeBeamBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        value,
+    };
+};
+
+constexpr auto kMetronomeBeamFields = packFields({
+    packValue<BeamLevel>(),
+    packRequiredValue<BeamValue>(),
+});
+constinit const PackLayout kMetronomeBeamLayout = packLayout(kMetronomeBeamFields);
+
 OptRef<BeamLevel> MetronomeBeam::number() const noexcept
 {
-    return OptRef<BeamLevel>::of(m_number);
+    return packOptional<BeamLevel>(handle(), kMetronomeBeamLayout, MetronomeBeamBit::number);
 }
 
 void MetronomeBeam::setNumber(std::optional<BeamLevel> value)
 {
-    m_number = std::move(value);
+    packSetOptional(handle(), kMetronomeBeamLayout, MetronomeBeamBit::number, std::move(value));
 }
 
 const BeamValue &MetronomeBeam::value() const noexcept
 {
-    return m_value;
+    return packRequired<BeamValue>(handle(), kMetronomeBeamLayout, MetronomeBeamBit::value);
 }
 
 void MetronomeBeam::setValue(BeamValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<BeamValue>(handle(), kMetronomeBeamLayout, MetronomeBeamBit::value, std::move(value));
 }
 
 MetronomeBeam parseMetronomeBeam(Cursor &in, const ParseContext &context)
 {
-    MetronomeBeam out;
+    PackStage stage{in.scratch(), kMetronomeBeamLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,31 @@ MetronomeBeam parseMetronomeBeam(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<BeamLevel>(a.value, context, in, "number"));
+            stage.set<BeamLevel>(MetronomeBeamBit::number, parseValue<BeamLevel>(a.value, context, in, "number"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseMetronomeBeamContent(out, in, context);
-    return out;
-}
-
-void parseMetronomeBeamContent(MetronomeBeam &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<BeamValue>(in.text(), context, in, nullptr));
+    stage.setRequired<BeamValue>(MetronomeBeamBit::value, parseValue<BeamValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    MetronomeBeam out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeMetronomeBeam(const MetronomeBeam &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
     serializeMetronomeBeamContent(v, out);
     out.end();

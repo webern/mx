@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Cancel.h"
 #include "mx/core/generated/Fifths.h"
 #include "mx/core/generated/Mode.h"
@@ -20,28 +20,27 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTraditionalKeyGroupLayout;
+
 /// The traditional-key group represents a traditional key signature using the cycle of fifths.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class TraditionalKeyGroup final
+class TraditionalKeyGroup final : public Packed<kTraditionalKeyGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Cancel> cancel() const noexcept MX_LIFETIMEBOUND;
     void setCancel(std::optional<Cancel> value);
     const Fifths &fifths() const noexcept;
     void setFifths(Fifths value);
     OptRef<Mode> mode() const noexcept MX_LIFETIMEBOUND;
     void setMode(std::optional<Mode> value);
-    bool operator==(const TraditionalKeyGroup &other) const = default;
-
-  private:
-    std::optional<Cancel> m_cancel;
-    Fifths m_fifths{};
-    std::optional<Mode> m_mode;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 TraditionalKeyGroup parseTraditionalKeyGroup(Cursor &in, const ParseContext &context);
 
 void serializeTraditionalKeyGroup(const TraditionalKeyGroup &v, Emitter &out);

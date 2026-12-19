@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,49 +14,71 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SystemLayoutBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        systemMargins,
+        systemDistance,
+        topSystemDistance,
+        systemDividers,
+    };
+};
+
+constexpr auto kSystemLayoutFields = packFields({
+    packValue<SystemMargins>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<SystemDividers>(),
+});
+constinit const PackLayout kSystemLayoutLayout = packLayout(kSystemLayoutFields);
+
 OptRef<SystemMargins> SystemLayout::systemMargins() const noexcept
 {
-    return OptRef<SystemMargins>::of(m_systemMargins);
+    return packOptional<SystemMargins>(handle(), kSystemLayoutLayout, SystemLayoutBit::systemMargins);
 }
 
 void SystemLayout::setSystemMargins(std::optional<SystemMargins> value)
 {
-    m_systemMargins = std::move(value);
+    packSetOptional(handle(), kSystemLayoutLayout, SystemLayoutBit::systemMargins, std::move(value));
 }
 
 OptRef<Tenths> SystemLayout::systemDistance() const noexcept
 {
-    return OptRef<Tenths>::of(m_systemDistance);
+    return packOptional<Tenths>(handle(), kSystemLayoutLayout, SystemLayoutBit::systemDistance);
 }
 
 void SystemLayout::setSystemDistance(std::optional<Tenths> value)
 {
-    m_systemDistance = std::move(value);
+    packSetOptional(handle(), kSystemLayoutLayout, SystemLayoutBit::systemDistance, std::move(value));
 }
 
 OptRef<Tenths> SystemLayout::topSystemDistance() const noexcept
 {
-    return OptRef<Tenths>::of(m_topSystemDistance);
+    return packOptional<Tenths>(handle(), kSystemLayoutLayout, SystemLayoutBit::topSystemDistance);
 }
 
 void SystemLayout::setTopSystemDistance(std::optional<Tenths> value)
 {
-    m_topSystemDistance = std::move(value);
+    packSetOptional(handle(), kSystemLayoutLayout, SystemLayoutBit::topSystemDistance, std::move(value));
 }
 
 OptRef<SystemDividers> SystemLayout::systemDividers() const noexcept
 {
-    return OptRef<SystemDividers>::of(m_systemDividers);
+    return packOptional<SystemDividers>(handle(), kSystemLayoutLayout, SystemLayoutBit::systemDividers);
 }
 
 void SystemLayout::setSystemDividers(std::optional<SystemDividers> value)
 {
-    m_systemDividers = std::move(value);
+    packSetOptional(handle(), kSystemLayoutLayout, SystemLayoutBit::systemDividers, std::move(value));
 }
 
 SystemLayout parseSystemLayout(Cursor &in, const ParseContext &context)
 {
-    SystemLayout out;
+    PackStage stage{in.scratch(), kSystemLayoutLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -64,31 +87,25 @@ SystemLayout parseSystemLayout(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseSystemLayoutContent(out, in, context);
-    return out;
-}
-
-void parseSystemLayoutContent(SystemLayout &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("system-margins"))
     {
-        out.setSystemMargins(parseSystemMargins(in, context));
+        stage.set<SystemMargins>(SystemLayoutBit::systemMargins, parseSystemMargins(in, context));
         in.next();
     }
     if (in.is("system-distance"))
     {
-        out.setSystemDistance(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.set<Tenths>(SystemLayoutBit::systemDistance, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("top-system-distance"))
     {
-        out.setTopSystemDistance(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.set<Tenths>(SystemLayoutBit::topSystemDistance, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("system-dividers"))
     {
-        out.setSystemDividers(parseSystemDividers(in, context));
+        stage.set<SystemDividers>(SystemLayoutBit::systemDividers, parseSystemDividers(in, context));
         in.next();
     }
     if (in.atElement())
@@ -101,6 +118,9 @@ void parseSystemLayoutContent(SystemLayout &out, Cursor &in, const ParseContext 
         throwUnknownElement(in);
     }
     in.ascend();
+    SystemLayout out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeSystemLayout(const SystemLayout &v, Emitter &out, const char *tag)
@@ -112,21 +132,21 @@ void serializeSystemLayout(const SystemLayout &v, Emitter &out, const char *tag)
 
 void serializeSystemLayoutContent(const SystemLayout &v, Emitter &out)
 {
-    if (v.systemMargins())
+    if (const auto present = v.systemMargins())
     {
-        serializeSystemMargins(*v.systemMargins(), out, "system-margins");
+        serializeSystemMargins(*present, out, "system-margins");
     }
-    if (v.systemDistance())
+    if (const auto present = v.systemDistance())
     {
-        writeTextElement(out, "system-distance", v.systemDistance()->toString());
+        writeTextElement(out, "system-distance", present->toString());
     }
-    if (v.topSystemDistance())
+    if (const auto present = v.topSystemDistance())
     {
-        writeTextElement(out, "top-system-distance", v.topSystemDistance()->toString());
+        writeTextElement(out, "top-system-distance", present->toString());
     }
-    if (v.systemDividers())
+    if (const auto present = v.systemDividers())
     {
-        serializeSystemDividers(*v.systemDividers(), out, "system-dividers");
+        serializeSystemDividers(*present, out, "system-dividers");
     }
 }
 

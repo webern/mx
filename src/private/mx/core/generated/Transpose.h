@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/StaffNumber.h"
 #include "mx/core/generated/TransposeGroup.h"
@@ -21,35 +21,30 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTransposeLayout;
+
 /// The transpose type represents what must be added to a written pitch to get a correct sounding
 /// pitch. The optional number attribute refers to staff numbers, from top to bottom on the system.
 /// If absent, the transposition applies to all staves in the part. Per-staff transposition is most
 /// often used in parts that represent multiple instruments.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Transpose final
+class Transpose final : public Packed<kTransposeLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     const TransposeGroup &transpose() const noexcept;
     void setTranspose(TransposeGroup value);
-    bool operator==(const Transpose &other) const = default;
-
-  private:
-    std::optional<StaffNumber> m_number;
-    std::optional<Token> m_id;
-    TransposeGroup m_transpose{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Transpose parseTranspose(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseTransposeContent(Transpose &out, Cursor &in, const ParseContext &context);
 
 void serializeTranspose(const Transpose &v, Emitter &out, const char *tag);
 

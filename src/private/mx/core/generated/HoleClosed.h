@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/HoleClosedLocation.h"
 #include "mx/core/generated/HoleClosedValue.h"
 
@@ -16,29 +17,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kHoleClosedLayout;
+
 /// The hole-closed type represents whether the hole is closed, open, or half-open. The optional
 /// location attribute indicates which portion of the hole is filled in when the element value is
 /// half.
-class HoleClosed final
+class HoleClosed final : public Packed<kHoleClosedLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<HoleClosedLocation> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<HoleClosedLocation> value);
     const HoleClosedValue &value() const noexcept;
     void setValue(HoleClosedValue value);
-    bool operator==(const HoleClosed &other) const = default;
-
-  private:
-    std::optional<HoleClosedLocation> m_location;
-    HoleClosedValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 HoleClosed parseHoleClosed(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseHoleClosedContent(HoleClosed &out, Cursor &in, const ParseContext &context);
 
 void serializeHoleClosed(const HoleClosed &v, Emitter &out, const char *tag);
 

@@ -14,6 +14,7 @@ namespace mx
 namespace core
 {
 class NameDisplay;
+class PackContext;
 class PartName;
 class GroupName;
 } // namespace core
@@ -36,6 +37,6 @@ std::optional<api::NameDisplayData> readDeprecatedNameFormatting(const NAME_ELEM
 // The display element for a NameDisplayData. Reports a diagnostic at location for an invalid
 // smufl name.
 core::NameDisplay makeNameDisplay(const api::NameDisplayData &nameDisplayData, const DiagnosticsContext &diagnostics,
-                                  const api::Location &location);
+                                  const api::Location &location, core::PackContext &packContext);
 } // namespace impl
 } // namespace mx

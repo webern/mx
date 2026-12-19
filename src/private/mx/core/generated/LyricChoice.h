@@ -2,14 +2,16 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/Extend.h"
 #include "mx/core/generated/LyricTextGroup.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -19,11 +21,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kLyricChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class LyricChoice final
+class LyricChoice final : public PackedChoice<kLyricChoiceLayout>
 {
   public:
     enum class Kind
@@ -44,71 +48,64 @@ class LyricChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isLyricTextGroup() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::lyricTextGroup;
     }
 
-    /// Precondition: isLyricTextGroup().
+    /// The default value of its type when the choice has another alternative.
     const LyricTextGroup &asLyricTextGroup() const noexcept
     {
-        assert(isLyricTextGroup());
-        return *std::get_if<0>(&m_value);
+        return packGet<LyricTextGroup>(0);
     }
 
     bool isExtend() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::extend;
     }
 
-    /// Precondition: isExtend().
+    /// The default value of its type when the choice has another alternative.
     const Extend &asExtend() const noexcept
     {
-        assert(isExtend());
-        return *std::get_if<1>(&m_value);
+        return packGet<Extend>(1);
     }
 
     bool isLaughing() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::laughing;
     }
 
-    /// Precondition: isLaughing().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asLaughing() const noexcept
     {
-        assert(isLaughing());
-        return *std::get_if<2>(&m_value);
+        return packGet<Empty>(2);
     }
 
     bool isHumming() const noexcept
     {
-        return m_value.index() == 3;
+        return kind() == Kind::humming;
     }
 
-    /// Precondition: isHumming().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asHumming() const noexcept
     {
-        assert(isHumming());
-        return *std::get_if<3>(&m_value);
+        return packGet<Empty>(3);
     }
-
-    bool operator==(const LyricChoice &other) const = default;
 
   private:
-    using Storage = std::variant<LyricTextGroup, Extend, Empty, Empty>;
-
-    explicit LyricChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    LyricChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 LyricChoice parseLyricChoice(Cursor &in, const ParseContext &context);
 
 void serializeLyricChoice(const LyricChoice &v, Emitter &out);

@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/BassStep.h"
 #include "mx/core/generated/HarmonyAlter.h"
 #include "mx/core/generated/HarmonyArrangement.h"
@@ -21,15 +21,19 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kBassLayout;
+
 /// The bass type is used to indicate a bass note in popular music chord symbols, e.g. G/C. It is
 /// generally not used in functional harmony, as inversion is generally not used in pop chord
 /// symbols. As with root, it is divided into step and alter elements, similar to pitches. The
 /// arrangement attribute specifies where the bass is displayed relative to what precedes it.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Bass final
+class Bass final : public Packed<kBassLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<HarmonyArrangement> arrangement() const noexcept MX_LIFETIMEBOUND;
     void setArrangement(std::optional<HarmonyArrangement> value);
     OptRef<StyleText> bassSeparator() const noexcept MX_LIFETIMEBOUND;
@@ -38,21 +42,11 @@ class Bass final
     void setBassStep(BassStep value);
     OptRef<HarmonyAlter> bassAlter() const noexcept MX_LIFETIMEBOUND;
     void setBassAlter(std::optional<HarmonyAlter> value);
-    bool operator==(const Bass &other) const = default;
-
-  private:
-    std::optional<HarmonyArrangement> m_arrangement;
-    BoxedOptional<StyleText> m_bassSeparator;
-    BassStep m_bassStep{};
-    BoxedOptional<HarmonyAlter> m_bassAlter;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Bass parseBass(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseBassContent(Bass &out, Cursor &in, const ParseContext &context);
 
 void serializeBass(const Bass &v, Emitter &out, const char *tag);
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,208 +14,203 @@
 namespace mx::core
 {
 
-// The optional attributes of PrincipalVoice, numbered in schema order.
-enum class PrincipalVoiceAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PrincipalVoiceBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    halign,
-    valign,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        symbol,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        halign,
+        valign,
+        id,
+        value,
+    };
 };
 
-bool attributeOpsPrincipalVoice(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<PrincipalVoiceAttr>(bit))
-    {
-    case PrincipalVoiceAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PrincipalVoiceAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PrincipalVoiceAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PrincipalVoiceAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PrincipalVoiceAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case PrincipalVoiceAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case PrincipalVoiceAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case PrincipalVoiceAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case PrincipalVoiceAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case PrincipalVoiceAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case PrincipalVoiceAttr::valign:
-        return attributeSlotOp<Valign>(op, to, from);
-    case PrincipalVoiceAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kPrincipalVoiceFields = packFields({
+    packRequiredValue<StartStop>(),
+    packRequiredValue<PrincipalVoiceSymbol>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packValue<Valign>(),
+    packValue<Token>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kPrincipalVoiceLayout = packLayout(kPrincipalVoiceFields);
 
 const StartStop &PrincipalVoice::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::type);
 }
 
 void PrincipalVoice::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::type, std::move(value));
 }
 
 const PrincipalVoiceSymbol &PrincipalVoice::symbol() const noexcept
 {
-    return m_symbol;
+    return packRequired<PrincipalVoiceSymbol>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::symbol);
 }
 
 void PrincipalVoice::setSymbol(PrincipalVoiceSymbol value)
 {
-    m_symbol = std::move(value);
+    packSetRequired<PrincipalVoiceSymbol>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::symbol, std::move(value));
 }
 
 OptRef<Tenths> PrincipalVoice::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(PrincipalVoiceAttr::defaultX);
+    return packOptional<Tenths>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::defaultX);
 }
 
 void PrincipalVoice::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(PrincipalVoiceAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> PrincipalVoice::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(PrincipalVoiceAttr::defaultY);
+    return packOptional<Tenths>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::defaultY);
 }
 
 void PrincipalVoice::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(PrincipalVoiceAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> PrincipalVoice::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(PrincipalVoiceAttr::relativeX);
+    return packOptional<Tenths>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::relativeX);
 }
 
 void PrincipalVoice::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(PrincipalVoiceAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> PrincipalVoice::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(PrincipalVoiceAttr::relativeY);
+    return packOptional<Tenths>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::relativeY);
 }
 
 void PrincipalVoice::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(PrincipalVoiceAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> PrincipalVoice::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(PrincipalVoiceAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::fontFamily);
 }
 
 void PrincipalVoice::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(PrincipalVoiceAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> PrincipalVoice::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(PrincipalVoiceAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::fontStyle);
 }
 
 void PrincipalVoice::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(PrincipalVoiceAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> PrincipalVoice::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(PrincipalVoiceAttr::fontSize);
+    return packOptional<FontSize>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::fontSize);
 }
 
 void PrincipalVoice::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(PrincipalVoiceAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> PrincipalVoice::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(PrincipalVoiceAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::fontWeight);
 }
 
 void PrincipalVoice::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(PrincipalVoiceAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> PrincipalVoice::color() const noexcept
 {
-    return m_attributes.get<Color>(PrincipalVoiceAttr::color);
+    return packOptional<Color>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::color);
 }
 
 void PrincipalVoice::setColor(std::optional<Color> value)
 {
-    m_attributes.set(PrincipalVoiceAttr::color, std::move(value));
+    packSetOptional(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> PrincipalVoice::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(PrincipalVoiceAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::halign);
 }
 
 void PrincipalVoice::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(PrincipalVoiceAttr::halign, std::move(value));
+    packSetOptional(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::halign, std::move(value));
 }
 
 OptRef<Valign> PrincipalVoice::valign() const noexcept
 {
-    return m_attributes.get<Valign>(PrincipalVoiceAttr::valign);
+    return packOptional<Valign>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::valign);
 }
 
 void PrincipalVoice::setValign(std::optional<Valign> value)
 {
-    m_attributes.set(PrincipalVoiceAttr::valign, std::move(value));
+    packSetOptional(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::valign, std::move(value));
 }
 
 OptRef<Token> PrincipalVoice::id() const noexcept
 {
-    return m_attributes.get<Token>(PrincipalVoiceAttr::id);
+    return packOptional<Token>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::id);
 }
 
 void PrincipalVoice::setID(std::optional<Token> value)
 {
-    m_attributes.set(PrincipalVoiceAttr::id, std::move(value));
+    packSetOptional(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::id, std::move(value));
 }
 
 std::string_view PrincipalVoice::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::value);
 }
 
 void PrincipalVoice::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kPrincipalVoiceLayout, PrincipalVoiceBit::value, std::move(value));
 }
 
 PrincipalVoice parsePrincipalVoice(Cursor &in, const ParseContext &context)
 {
-    PrincipalVoice out;
+    PackStage stage{in.scratch(), kPrincipalVoiceLayout};
     bool seen_type = false;
     bool seen_symbol = false;
     for (const mx::xml::AttributeView &a : in.attributes())
@@ -226,60 +222,65 @@ PrincipalVoice parsePrincipalVoice(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(PrincipalVoiceBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "symbol")
         {
             seen_symbol = true;
-            out.setSymbol(parseValue<PrincipalVoiceSymbol>(a.value, context, in, "symbol"));
+            stage.setRequired<PrincipalVoiceSymbol>(PrincipalVoiceBit::symbol,
+                                                    parseValue<PrincipalVoiceSymbol>(a.value, context, in, "symbol"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(PrincipalVoiceBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(PrincipalVoiceBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(PrincipalVoiceBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(PrincipalVoiceBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(PrincipalVoiceBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(PrincipalVoiceBit::fontStyle,
+                                 parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(PrincipalVoiceBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(PrincipalVoiceBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(PrincipalVoiceBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(PrincipalVoiceBit::halign,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<Valign>(a.value, context, in, "valign"));
+            stage.set<Valign>(PrincipalVoiceBit::valign, parseValue<Valign>(a.value, context, in, "valign"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(PrincipalVoiceBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -294,19 +295,16 @@ PrincipalVoice parsePrincipalVoice(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "symbol");
     }
-    parsePrincipalVoiceContent(out, in, context);
-    return out;
-}
-
-void parsePrincipalVoiceContent(PrincipalVoice &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(PrincipalVoiceBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    PrincipalVoice out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePrincipalVoice(const PrincipalVoice &v, Emitter &out, const char *tag)
@@ -314,53 +312,53 @@ void serializePrincipalVoice(const PrincipalVoice &v, Emitter &out, const char *
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
     setAttribute(out, "symbol", v.symbol().toString());
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.halign())
+    if (const auto present = v.halign())
     {
-        setAttribute(out, "halign", v.halign()->toString());
+        setAttribute(out, "halign", present->toString());
     }
-    if (v.valign())
+    if (const auto present = v.valign())
     {
-        setAttribute(out, "valign", v.valign()->toString());
+        setAttribute(out, "valign", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializePrincipalVoiceContent(v, out);
     out.end();

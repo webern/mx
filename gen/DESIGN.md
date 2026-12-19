@@ -480,12 +480,6 @@ reference to any language:
 - `[target] inheritance = true | false`: selects the `inherit` vs `flatten` derived strategy.
 - `[target] promote-primitives`: numeric primitives whose direct uses project as synthesized
   number types (see Primitive -> target type).
-- `[target] inline-types`: composite types (complex types, groups, choices) that references
-  mark with `PlateRef.inline`. The C++ target stores an optional member of one of these types
-  in place and boxes the others.
-- `[target] attribute-set-min`: complex types with at least this many optional attributes are
-  marked `ComplexPlate.attribute_set`. The C++ target stores only the attributes that are present
-  in such a type. A marked type may have at most 32 optional attributes.
 - `[target] flatten-types`: groups and choices to store in the element that contains them.
   `ComplexPlate.slots` lists what each complex type then stores, and `ComplexPlate.flattened` maps
   the members of the listed types to it. A listed type must be a required member wherever it is

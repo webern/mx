@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -15,7 +15,6 @@
 #include "mx/core/generated/LineType.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -26,14 +25,15 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class EmptyLineAttr : std::uint32_t;
-bool attributeOpsEmptyLine(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kEmptyLineLayout;
 
 /// The empty-line type represents an empty element with line-shape, line-type, line-length,
 /// dashed-formatting, print-style and placement attributes.
-class EmptyLine final
+class EmptyLine final : public Packed<kEmptyLineLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<LineShape> lineShape() const noexcept MX_LIFETIMEBOUND;
     void setLineShape(std::optional<LineShape> value);
     OptRef<LineType> lineType() const noexcept MX_LIFETIMEBOUND;
@@ -64,18 +64,11 @@ class EmptyLine final
     void setColor(std::optional<Color> value);
     OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
-    bool operator==(const EmptyLine &other) const = default;
-
-  private:
-    AttributeSet<EmptyLineAttr, &attributeOpsEmptyLine> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 EmptyLine parseEmptyLine(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseEmptyLineContent(EmptyLine &out, Cursor &in, const ParseContext &context);
 
 void serializeEmptyLine(const EmptyLine &v, Emitter &out, const char *tag);
 

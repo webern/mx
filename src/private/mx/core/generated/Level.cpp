@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,97 +14,95 @@
 namespace mx::core
 {
 
-// The optional attributes of Level, numbered in schema order.
-enum class LevelAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LevelBit
 {
-    reference,
-    type,
-    parentheses,
-    bracket,
-    size,
+    enum : unsigned
+    {
+        packTagBit,
+        reference,
+        type,
+        parentheses,
+        bracket,
+        size,
+        value,
+    };
 };
 
-bool attributeOpsLevel(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<LevelAttr>(bit))
-    {
-    case LevelAttr::reference:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case LevelAttr::type:
-        return attributeSlotOp<StartStopSingle>(op, to, from);
-    case LevelAttr::parentheses:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case LevelAttr::bracket:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case LevelAttr::size:
-        return attributeSlotOp<SymbolSize>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kLevelFields = packFields({
+    packValue<YesNo>(),
+    packValue<StartStopSingle>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<SymbolSize>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kLevelLayout = packLayout(kLevelFields);
 
 OptRef<YesNo> Level::reference() const noexcept
 {
-    return m_attributes.get<YesNo>(LevelAttr::reference);
+    return packOptional<YesNo>(handle(), kLevelLayout, LevelBit::reference);
 }
 
 void Level::setReference(std::optional<YesNo> value)
 {
-    m_attributes.set(LevelAttr::reference, std::move(value));
+    packSetOptional(handle(), kLevelLayout, LevelBit::reference, std::move(value));
 }
 
 OptRef<StartStopSingle> Level::type() const noexcept
 {
-    return m_attributes.get<StartStopSingle>(LevelAttr::type);
+    return packOptional<StartStopSingle>(handle(), kLevelLayout, LevelBit::type);
 }
 
 void Level::setType(std::optional<StartStopSingle> value)
 {
-    m_attributes.set(LevelAttr::type, std::move(value));
+    packSetOptional(handle(), kLevelLayout, LevelBit::type, std::move(value));
 }
 
 OptRef<YesNo> Level::parentheses() const noexcept
 {
-    return m_attributes.get<YesNo>(LevelAttr::parentheses);
+    return packOptional<YesNo>(handle(), kLevelLayout, LevelBit::parentheses);
 }
 
 void Level::setParentheses(std::optional<YesNo> value)
 {
-    m_attributes.set(LevelAttr::parentheses, std::move(value));
+    packSetOptional(handle(), kLevelLayout, LevelBit::parentheses, std::move(value));
 }
 
 OptRef<YesNo> Level::bracket() const noexcept
 {
-    return m_attributes.get<YesNo>(LevelAttr::bracket);
+    return packOptional<YesNo>(handle(), kLevelLayout, LevelBit::bracket);
 }
 
 void Level::setBracket(std::optional<YesNo> value)
 {
-    m_attributes.set(LevelAttr::bracket, std::move(value));
+    packSetOptional(handle(), kLevelLayout, LevelBit::bracket, std::move(value));
 }
 
 OptRef<SymbolSize> Level::size() const noexcept
 {
-    return m_attributes.get<SymbolSize>(LevelAttr::size);
+    return packOptional<SymbolSize>(handle(), kLevelLayout, LevelBit::size);
 }
 
 void Level::setSize(std::optional<SymbolSize> value)
 {
-    m_attributes.set(LevelAttr::size, std::move(value));
+    packSetOptional(handle(), kLevelLayout, LevelBit::size, std::move(value));
 }
 
 std::string_view Level::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kLevelLayout, LevelBit::value);
 }
 
 void Level::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kLevelLayout, LevelBit::value, std::move(value));
 }
 
 Level parseLevel(Cursor &in, const ParseContext &context)
 {
-    Level out;
+    PackStage stage{in.scratch(), kLevelLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -112,66 +111,63 @@ Level parseLevel(Cursor &in, const ParseContext &context)
         }
         if (a.name == "reference")
         {
-            out.setReference(parseValue<YesNo>(a.value, context, in, "reference"));
+            stage.set<YesNo>(LevelBit::reference, parseValue<YesNo>(a.value, context, in, "reference"));
         }
         else if (a.name == "type")
         {
-            out.setType(parseValue<StartStopSingle>(a.value, context, in, "type"));
+            stage.set<StartStopSingle>(LevelBit::type, parseValue<StartStopSingle>(a.value, context, in, "type"));
         }
         else if (a.name == "parentheses")
         {
-            out.setParentheses(parseValue<YesNo>(a.value, context, in, "parentheses"));
+            stage.set<YesNo>(LevelBit::parentheses, parseValue<YesNo>(a.value, context, in, "parentheses"));
         }
         else if (a.name == "bracket")
         {
-            out.setBracket(parseValue<YesNo>(a.value, context, in, "bracket"));
+            stage.set<YesNo>(LevelBit::bracket, parseValue<YesNo>(a.value, context, in, "bracket"));
         }
         else if (a.name == "size")
         {
-            out.setSize(parseValue<SymbolSize>(a.value, context, in, "size"));
+            stage.set<SymbolSize>(LevelBit::size, parseValue<SymbolSize>(a.value, context, in, "size"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseLevelContent(out, in, context);
-    return out;
-}
-
-void parseLevelContent(Level &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(LevelBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Level out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeLevel(const Level &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.reference())
+    if (const auto present = v.reference())
     {
-        setAttribute(out, "reference", v.reference()->toString());
+        setAttribute(out, "reference", present->toString());
     }
-    if (v.type())
+    if (const auto present = v.type())
     {
-        setAttribute(out, "type", v.type()->toString());
+        setAttribute(out, "type", present->toString());
     }
-    if (v.parentheses())
+    if (const auto present = v.parentheses())
     {
-        setAttribute(out, "parentheses", v.parentheses()->toString());
+        setAttribute(out, "parentheses", present->toString());
     }
-    if (v.bracket())
+    if (const auto present = v.bracket())
     {
-        setAttribute(out, "bracket", v.bracket()->toString());
+        setAttribute(out, "bracket", present->toString());
     }
-    if (v.size())
+    if (const auto present = v.size())
     {
-        setAttribute(out, "size", v.size()->toString());
+        setAttribute(out, "size", present->toString());
     }
     serializeLevelContent(v, out);
     out.end();

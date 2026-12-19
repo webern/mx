@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/ElisionSyllabicGroup.h"
 #include "mx/core/generated/TextElementData.h"
 
@@ -19,25 +19,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kLyricSyllableGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class LyricSyllableGroup final
+class LyricSyllableGroup final : public Packed<kLyricSyllableGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<ElisionSyllabicGroup> elisionSyllabicGroup() const noexcept MX_LIFETIMEBOUND;
     void setElisionSyllabicGroup(std::optional<ElisionSyllabicGroup> value);
     const TextElementData &text() const noexcept;
     void setText(TextElementData value);
-    bool operator==(const LyricSyllableGroup &other) const = default;
-
-  private:
-    BoxedOptional<ElisionSyllabicGroup> m_elisionSyllabicGroup;
-    TextElementData m_text{};
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 LyricSyllableGroup parseLyricSyllableGroup(Cursor &in, const ParseContext &context);
 
 void serializeLyricSyllableGroup(const LyricSyllableGroup &v, Emitter &out);

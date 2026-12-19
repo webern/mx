@@ -21,10 +21,18 @@
 //     on Pack.h does, because only its handle is in the slot.
 //   - A PackBox, for an alternative that is larger, such as a date with a year, a
 //     month and a day.
-//   - A PackListBox, for an alternative that is a list.
+//   - A PackListBox or a PackRequiredListBox, for an alternative that is a list.
 //
-// The two boxes are elements with a single member, so they also are a handle of 8
-// bytes. Copying, growing and freeing their memory is done by Pack.cpp.
+// The boxes are elements with a single member, so they also are a handle of 8
+// bytes. Copying and freeing their memory is done by Pack.cpp.
+//
+// A box that a factory function makes does not use an arena: its block, and the
+// blocks of the elements in it, come from the allocator. Only a list box that a
+// parser builds is in the arena of the document. A parser makes a PackBox with
+// the factory function, so that one uses the allocator too. This costs some time
+// when mx::impl writes a choice whose alternative is a list or a large value,
+// such as the dynamics or the words of a direction. The alternatives of the music
+// data of a measure fit in the slot, so most choices are not boxes.
 //
 // The type of the object depends on the index. Each class has a table with one
 // entry for each alternative, the PackChoiceLayout, and everything that depends on
@@ -34,6 +42,7 @@
 
 #pragma once
 
+#include "mx/core/OneOrMore.h"
 #include "mx/core/Pack.h"
 
 #include <cassert>
@@ -53,7 +62,10 @@ namespace mx::core
 /// The size of the slot. A handle fits exactly.
 inline constexpr std::size_t kPackSlotBytes = kPackHandleBytes;
 
-template <typename T> inline constexpr PackField kPackBoxFields[] = {packRequiredValue<T>()};
+/// The bit of the one member that a box has.
+inline constexpr unsigned kPackBoxBit = 1;
+
+template <typename T> inline constexpr auto kPackBoxFields = packFields({packRequiredValue<T>()});
 template <typename T> inline constexpr PackLayout kPackBoxLayout = packLayout(kPackBoxFields<T>);
 
 /// Holds one T that is too large for the slot. It is stored like a required
@@ -61,38 +73,67 @@ template <typename T> inline constexpr PackLayout kPackBoxLayout = packLayout(kP
 template <typename T> class PackBox final : public Packed<kPackBoxLayout<T>>
 {
   public:
+    using Packed<kPackBoxLayout<T>>::Packed;
+
     PackBox() noexcept = default;
 
     explicit PackBox(T &&value)
     {
-        packSetRequired<T>(this->handle(), kPackBoxLayout<T>, 1, std::move(value));
-        this->packTrimForParent();
+        packSetRequired<T>(this->handle(), kPackBoxLayout<T>, kPackBoxBit, std::move(value));
+        this->packSettle(nullptr);
     }
 
     const T &value() const noexcept MX_LIFETIMEBOUND
     {
-        return packRequired<T>(this->handle(), kPackBoxLayout<T>, 1);
+        return packRequired<T>(this->handle(), kPackBoxLayout<T>, kPackBoxBit);
     }
 };
 
-template <typename T> inline constexpr PackField kPackListBoxFields[] = {packList<T>()};
+template <typename T> inline constexpr auto kPackListBoxFields = packFields({packList<T>()});
 template <typename T> inline constexpr PackLayout kPackListBoxLayout = packLayout(kPackListBoxFields<T>);
 
 /// Holds a list of T. An empty list does not allocate.
 template <typename T> class PackListBox final : public Packed<kPackListBoxLayout<T>>
 {
   public:
+    using Packed<kPackListBoxLayout<T>>::Packed;
+
     PackListBox() noexcept = default;
 
     explicit PackListBox(std::vector<T> &&items)
     {
-        packSetList<T>(this->handle(), kPackListBoxLayout<T>, 1, std::move(items));
-        this->packTrimForParent();
+        packSetList<T>(this->handle(), kPackListBoxLayout<T>, kPackBoxBit, std::move(items));
+        this->packSettle(nullptr);
     }
 
     std::span<const T> items() const noexcept MX_LIFETIMEBOUND
     {
-        return packSpan<T>(this->handle(), kPackListBoxLayout<T>, 1);
+        return packSpan<T>(this->handle(), kPackListBoxLayout<T>, kPackBoxBit);
+    }
+};
+
+template <typename T> inline constexpr auto kPackRequiredListBoxFields = packFields({packRequiredList<T>()});
+template <typename T>
+inline constexpr PackLayout kPackRequiredListBoxLayout = packLayout(kPackRequiredListBoxFields<T>);
+
+/// Holds a list that has at least one T. A list that only has the placeholder of a
+/// OneOrMore does not allocate.
+template <typename T> class PackRequiredListBox final : public Packed<kPackRequiredListBoxLayout<T>>
+{
+  public:
+    using Packed<kPackRequiredListBoxLayout<T>>::Packed;
+
+    PackRequiredListBox() noexcept = default;
+
+    explicit PackRequiredListBox(OneOrMore<T> &&items)
+    {
+        packSetRequiredList<T>(this->handle(), kPackRequiredListBoxLayout<T>, kPackBoxBit, std::move(items));
+        this->packSettle(nullptr);
+    }
+
+    std::span<const T> items() const noexcept MX_LIFETIMEBOUND
+    {
+        return packRequiredSpan<T>(this->handle(), kPackRequiredListBoxLayout<T>, kPackBoxBit);
     }
 };
 
@@ -101,7 +142,7 @@ template <typename T> class PackListBox final : public Packed<kPackListBoxLayout
 template <typename T> inline constexpr bool kPackFitsSlot = sizeof(T) <= kPackSlotBytes && alignof(T) <= kPackMaxAlign;
 
 /// The type of the object in the slot for an alternative of type T. A
-/// std::vector<T> stands for an alternative that is a list of T.
+/// std::vector<T> or a OneOrMore<T> stands for an alternative that is a list of T.
 template <typename T> struct PackSlotType
 {
     using type = std::conditional_t<kPackFitsSlot<T>, T, PackBox<T>>;
@@ -110,6 +151,11 @@ template <typename T> struct PackSlotType
 template <typename T> struct PackSlotType<std::vector<T>>
 {
     using type = PackListBox<T>;
+};
+
+template <typename T> struct PackSlotType<OneOrMore<T>>
+{
+    using type = PackRequiredListBox<T>;
 };
 
 // --- The layout of a choice class -------------------------------------------
@@ -137,7 +183,8 @@ struct PackAlternative
     void (*move)(void *to, void *from) noexcept;
 };
 
-/// Describes an alternative. T is its type, or std::vector<T> for a list of T.
+/// Describes an alternative. T is its type, or std::vector<T> for a list of T, or
+/// OneOrMore<T> for a list that has at least one T.
 template <typename T> consteval PackAlternative packAlternative()
 {
     using Held = typename PackSlotType<T>::type;
@@ -183,9 +230,9 @@ consteval PackChoiceLayout packChoiceLayout(const PackAlternative (&alternatives
 /// A choice that was moved from still has the same alternative, with an
 /// unspecified value. It can be assigned to and destroyed.
 ///
-/// The alternative can only be replaced as a whole. An element or a list is
-/// trimmed on its way into the slot (see packTrim) and cannot grow after that, so
-/// a choice does not have to be trimmed when it gets a parent itself.
+/// The alternative can only be replaced as a whole. An element that is still
+/// open stays open in the slot, and is packed when the choice becomes a member.
+/// See packSettle.
 template <const PackChoiceLayout &Layout> class PackedChoice
 {
   public:
@@ -232,6 +279,16 @@ template <const PackChoiceLayout &Layout> class PackedChoice
         return a.m_index == b.m_index && a.alternative().ops->equal(a.m_slot, b.m_slot);
     }
 
+    /// Called when this choice is about to become a member of an element. See
+    /// packSettle in Pack.h.
+    void packSettle(PackArena *arena)
+    {
+        if (alternative().ops->settle != nullptr)
+        {
+            alternative().ops->settle(m_slot, arena);
+        }
+    }
+
   protected:
     /// Makes a choice with the alternative `index`. T is the type that this
     /// alternative was declared with in the layout. Debug builds check that, here
@@ -241,7 +298,6 @@ template <const PackChoiceLayout &Layout> class PackedChoice
     PackedChoice(unsigned index, T &&value) : m_index{static_cast<std::uint8_t>(index)}
     {
         assert(isAlternative<T>(index));
-        packTrimMember(value);
         ::new (static_cast<void *>(m_slot)) typename PackSlotType<T>::type(std::move(value));
     }
 
@@ -250,8 +306,8 @@ template <const PackChoiceLayout &Layout> class PackedChoice
         return m_index;
     }
 
-    /// The value of the alternative `index`, which must be the one that this
-    /// choice has.
+    /// The value of the alternative `index`. If this choice has another one, this
+    /// returns T{}, as an OptRef does for an absent value.
     template <typename T> const T &packGet(unsigned index) const noexcept MX_LIFETIMEBOUND
     {
         if constexpr (kPackFitsSlot<T>)
@@ -264,11 +320,18 @@ template <const PackChoiceLayout &Layout> class PackedChoice
         }
     }
 
-    /// The items of the alternative `index`, which must be the one that this
-    /// choice has, and a list of T.
+    /// The items of the alternative `index`, which is a list of T. If this choice
+    /// has another one, the list is empty.
     template <typename T> std::span<const T> packGetList(unsigned index) const noexcept MX_LIFETIMEBOUND
     {
         return held<std::vector<T>>(index).items();
+    }
+
+    /// The same for an alternative that is a OneOrMore<T>. The list is never
+    /// empty. If this choice has another alternative, it has the one item T{}.
+    template <typename T> std::span<const T> packGetRequiredList(unsigned index) const noexcept MX_LIFETIMEBOUND
+    {
+        return held<OneOrMore<T>>(index).items();
     }
 
   private:
@@ -284,11 +347,13 @@ template <const PackChoiceLayout &Layout> class PackedChoice
         return index < Layout.count && Layout.alternatives[index].ops == &kPackOps<typename PackSlotType<T>::type>;
     }
 
-    /// The object in the slot.
+    /// The object in the slot, or a default one if the choice does not have the
+    /// alternative `index`.
     template <typename T> const typename PackSlotType<T>::type &held(unsigned index) const noexcept
     {
-        assert(index == m_index && isAlternative<T>(index));
-        return *packObject<typename PackSlotType<T>::type>(static_cast<const void *>(m_slot));
+        using Held = typename PackSlotType<T>::type;
+        assert(isAlternative<T>(index));
+        return index == m_index ? *packObject<Held>(static_cast<const void *>(m_slot)) : OptRef<Held>{}.value();
     }
 
     /// Destroys the object in the slot. The caller has to construct a new one,

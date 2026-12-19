@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,74 +14,71 @@
 namespace mx::core
 {
 
-// The optional attributes of EmptyFont, numbered in schema order.
-enum class EmptyFontAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EmptyFontBit
 {
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
+    enum : unsigned
+    {
+        packTagBit,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+    };
 };
 
-bool attributeOpsEmptyFont(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<EmptyFontAttr>(bit))
-    {
-    case EmptyFontAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case EmptyFontAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case EmptyFontAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case EmptyFontAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kEmptyFontFields = packFields({
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+});
+constinit const PackLayout kEmptyFontLayout = packLayout(kEmptyFontFields);
 
 OptRef<FontFamily> EmptyFont::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(EmptyFontAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kEmptyFontLayout, EmptyFontBit::fontFamily);
 }
 
 void EmptyFont::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(EmptyFontAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kEmptyFontLayout, EmptyFontBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> EmptyFont::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(EmptyFontAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kEmptyFontLayout, EmptyFontBit::fontStyle);
 }
 
 void EmptyFont::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(EmptyFontAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kEmptyFontLayout, EmptyFontBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> EmptyFont::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(EmptyFontAttr::fontSize);
+    return packOptional<FontSize>(handle(), kEmptyFontLayout, EmptyFontBit::fontSize);
 }
 
 void EmptyFont::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(EmptyFontAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kEmptyFontLayout, EmptyFontBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> EmptyFont::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(EmptyFontAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kEmptyFontLayout, EmptyFontBit::fontWeight);
 }
 
 void EmptyFont::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(EmptyFontAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kEmptyFontLayout, EmptyFontBit::fontWeight, std::move(value));
 }
 
 EmptyFont parseEmptyFont(Cursor &in, const ParseContext &context)
 {
-    EmptyFont out;
+    PackStage stage{in.scratch(), kEmptyFontLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -89,59 +87,56 @@ EmptyFont parseEmptyFont(Cursor &in, const ParseContext &context)
         }
         if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(EmptyFontBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(EmptyFontBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(EmptyFontBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(EmptyFontBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseEmptyFontContent(out, in, context);
-    return out;
-}
-
-void parseEmptyFontContent(EmptyFont &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    EmptyFont out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeEmptyFont(const EmptyFont &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
     serializeEmptyFontContent(v, out);
     out.end();

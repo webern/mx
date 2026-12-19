@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/MetronomeBeam.h"
 #include "mx/core/generated/MetronomeTied.h"
@@ -22,12 +22,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMetronomeNoteLayout;
+
 /// The metronome-note type defines the appearance of a note within a metric relationship mark.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class MetronomeNote final
+class MetronomeNote final : public Packed<kMetronomeNoteLayout>
 {
   public:
+    using Packed::Packed;
+
     const NoteTypeValue &metronomeType() const noexcept;
     void setMetronomeType(NoteTypeValue value);
     std::span<const Empty> metronomeDot() const noexcept;
@@ -40,22 +44,11 @@ class MetronomeNote final
     void setMetronomeTied(std::optional<MetronomeTied> value);
     OptRef<MetronomeTuplet> metronomeTuplet() const noexcept MX_LIFETIMEBOUND;
     void setMetronomeTuplet(std::optional<MetronomeTuplet> value);
-    bool operator==(const MetronomeNote &other) const = default;
-
-  private:
-    NoteTypeValue m_metronomeType{};
-    std::vector<Empty> m_metronomeDot;
-    std::vector<MetronomeBeam> m_metronomeBeam;
-    std::optional<MetronomeTied> m_metronomeTied;
-    BoxedOptional<MetronomeTuplet> m_metronomeTuplet;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 MetronomeNote parseMetronomeNote(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseMetronomeNoteContent(MetronomeNote &out, Cursor &in, const ParseContext &context);
 
 void serializeMetronomeNote(const MetronomeNote &v, Emitter &out, const char *tag);
 

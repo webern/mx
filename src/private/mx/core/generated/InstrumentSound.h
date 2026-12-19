@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/Relocatable.h"
 #include "mx/core/generated/SoundID.h"
 
 #include <cassert>
@@ -88,7 +89,6 @@ class InstrumentSound final
 
 /// The only member is the size of a CompactString and is stored in one, so
 /// this can be moved as a CompactString can.
-template <> inline constexpr bool kAttributeRelocatable<InstrumentSound> = true;
-static_assert(kAttributeInPlace<InstrumentSound>);
+template <> inline constexpr bool kRelocatable<InstrumentSound> = true;
 
 } // namespace mx::core

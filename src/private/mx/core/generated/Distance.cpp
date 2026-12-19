@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DistanceBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        value,
+    };
+};
+
+constexpr auto kDistanceFields = packFields({
+    packRequiredValue<DistanceType>(),
+    packRequiredValue<Tenths>(),
+});
+constinit const PackLayout kDistanceLayout = packLayout(kDistanceFields);
+
 const DistanceType &Distance::type() const noexcept
 {
-    return m_type;
+    return packRequired<DistanceType>(handle(), kDistanceLayout, DistanceBit::type);
 }
 
 void Distance::setType(DistanceType value)
 {
-    m_type = std::move(value);
+    packSetRequired<DistanceType>(handle(), kDistanceLayout, DistanceBit::type, std::move(value));
 }
 
 const Tenths &Distance::value() const noexcept
 {
-    return m_value;
+    return packRequired<Tenths>(handle(), kDistanceLayout, DistanceBit::value);
 }
 
 void Distance::setValue(Tenths value)
 {
-    m_value = std::move(value);
+    packSetRequired<Tenths>(handle(), kDistanceLayout, DistanceBit::value, std::move(value));
 }
 
 Distance parseDistance(Cursor &in, const ParseContext &context)
 {
-    Distance out;
+    PackStage stage{in.scratch(), kDistanceLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -46,7 +65,7 @@ Distance parseDistance(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<DistanceType>(a.value, context, in, "type"));
+            stage.setRequired<DistanceType>(DistanceBit::type, parseValue<DistanceType>(a.value, context, in, "type"));
         }
         else
         {
@@ -57,19 +76,16 @@ Distance parseDistance(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseDistanceContent(out, in, context);
-    return out;
-}
-
-void parseDistanceContent(Distance &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<Tenths>(in.text(), context, in, nullptr));
+    stage.setRequired<Tenths>(DistanceBit::value, parseValue<Tenths>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Distance out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeDistance(const Distance &v, Emitter &out, const char *tag)

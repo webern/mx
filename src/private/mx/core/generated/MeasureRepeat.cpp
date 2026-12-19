@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,39 +14,59 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MeasureRepeatBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        slashes,
+        value,
+    };
+};
+
+constexpr auto kMeasureRepeatFields = packFields({
+    packRequiredValue<StartStop>(),
+    packValue<PositiveInteger>(),
+    packRequiredValue<PositiveIntegerOrEmpty>(),
+});
+constinit const PackLayout kMeasureRepeatLayout = packLayout(kMeasureRepeatFields);
+
 const StartStop &MeasureRepeat::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kMeasureRepeatLayout, MeasureRepeatBit::type);
 }
 
 void MeasureRepeat::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kMeasureRepeatLayout, MeasureRepeatBit::type, std::move(value));
 }
 
 OptRef<PositiveInteger> MeasureRepeat::slashes() const noexcept
 {
-    return OptRef<PositiveInteger>::of(m_slashes);
+    return packOptional<PositiveInteger>(handle(), kMeasureRepeatLayout, MeasureRepeatBit::slashes);
 }
 
 void MeasureRepeat::setSlashes(std::optional<PositiveInteger> value)
 {
-    m_slashes = std::move(value);
+    packSetOptional(handle(), kMeasureRepeatLayout, MeasureRepeatBit::slashes, std::move(value));
 }
 
 const PositiveIntegerOrEmpty &MeasureRepeat::value() const noexcept
 {
-    return m_value;
+    return packRequired<PositiveIntegerOrEmpty>(handle(), kMeasureRepeatLayout, MeasureRepeatBit::value);
 }
 
 void MeasureRepeat::setValue(PositiveIntegerOrEmpty value)
 {
-    m_value = std::move(value);
+    packSetRequired<PositiveIntegerOrEmpty>(handle(), kMeasureRepeatLayout, MeasureRepeatBit::value, std::move(value));
 }
 
 MeasureRepeat parseMeasureRepeat(Cursor &in, const ParseContext &context)
 {
-    MeasureRepeat out;
+    PackStage stage{in.scratch(), kMeasureRepeatLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -56,11 +77,12 @@ MeasureRepeat parseMeasureRepeat(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(MeasureRepeatBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "slashes")
         {
-            out.setSlashes(parseValue<PositiveInteger>(a.value, context, in, "slashes"));
+            stage.set<PositiveInteger>(MeasureRepeatBit::slashes,
+                                       parseValue<PositiveInteger>(a.value, context, in, "slashes"));
         }
         else
         {
@@ -71,28 +93,26 @@ MeasureRepeat parseMeasureRepeat(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseMeasureRepeatContent(out, in, context);
-    return out;
-}
-
-void parseMeasureRepeatContent(MeasureRepeat &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<PositiveIntegerOrEmpty>(in.text(), context, in, nullptr));
+    stage.setRequired<PositiveIntegerOrEmpty>(MeasureRepeatBit::value,
+                                              parseValue<PositiveIntegerOrEmpty>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    MeasureRepeat out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeMeasureRepeat(const MeasureRepeat &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.slashes())
+    if (const auto present = v.slashes())
     {
-        setAttribute(out, "slashes", v.slashes()->toString());
+        setAttribute(out, "slashes", present->toString());
     }
     serializeMeasureRepeatContent(v, out);
     out.end();

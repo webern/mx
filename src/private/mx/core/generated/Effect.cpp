@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EffectBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr auto kEffectFields = packFields({
+    packValue<SmuflPictogramGlyphName>(),
+    packRequiredValue<EffectValue>(),
+});
+constinit const PackLayout kEffectLayout = packLayout(kEffectFields);
+
 OptRef<SmuflPictogramGlyphName> Effect::smufl() const noexcept
 {
-    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
+    return packOptional<SmuflPictogramGlyphName>(handle(), kEffectLayout, EffectBit::smufl);
 }
 
 void Effect::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kEffectLayout, EffectBit::smufl, std::move(value));
 }
 
 const EffectValue &Effect::value() const noexcept
 {
-    return m_value;
+    return packRequired<EffectValue>(handle(), kEffectLayout, EffectBit::value);
 }
 
 void Effect::setValue(EffectValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<EffectValue>(handle(), kEffectLayout, EffectBit::value, std::move(value));
 }
 
 Effect parseEffect(Cursor &in, const ParseContext &context)
 {
-    Effect out;
+    PackStage stage{in.scratch(), kEffectLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,32 @@ Effect parseEffect(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflPictogramGlyphName>(EffectBit::smufl,
+                                               parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseEffectContent(out, in, context);
-    return out;
-}
-
-void parseEffectContent(Effect &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<EffectValue>(in.text(), context, in, nullptr));
+    stage.setRequired<EffectValue>(EffectBit::value, parseValue<EffectValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Effect out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeEffect(const Effect &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeEffectContent(v, out);
     out.end();

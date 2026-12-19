@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
 #include <optional>
 #include <string>
@@ -15,30 +16,26 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kOtherPlayLayout;
+
 /// The other-play element represents other types of playback. The required type attribute indicates
 /// the type of playback to which the element content applies.
-class OtherPlay final
+class OtherPlay final : public Packed<kOtherPlayLayout>
 {
   public:
+    using Packed::Packed;
+
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view type() const noexcept MX_LIFETIMEBOUND;
     void setType(CompactString value);
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const OtherPlay &other) const = default;
-
-  private:
-    CompactString m_type{};
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 OtherPlay parseOtherPlay(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseOtherPlayContent(OtherPlay &out, Cursor &in, const ParseContext &context);
 
 void serializeOtherPlay(const OtherPlay &v, Emitter &out, const char *tag);
 

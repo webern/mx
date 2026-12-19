@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,47 +14,67 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TraditionalKeyGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        cancel,
+        fifths,
+        mode,
+    };
+};
+
+constexpr auto kTraditionalKeyGroupFields = packFields({
+    packValue<Cancel>(),
+    packRequiredValue<Fifths>(),
+    packValue<Mode>(),
+});
+constinit const PackLayout kTraditionalKeyGroupLayout = packLayout(kTraditionalKeyGroupFields);
+
 OptRef<Cancel> TraditionalKeyGroup::cancel() const noexcept
 {
-    return OptRef<Cancel>::of(m_cancel);
+    return packOptional<Cancel>(handle(), kTraditionalKeyGroupLayout, TraditionalKeyGroupBit::cancel);
 }
 
 void TraditionalKeyGroup::setCancel(std::optional<Cancel> value)
 {
-    m_cancel = std::move(value);
+    packSetOptional(handle(), kTraditionalKeyGroupLayout, TraditionalKeyGroupBit::cancel, std::move(value));
 }
 
 const Fifths &TraditionalKeyGroup::fifths() const noexcept
 {
-    return m_fifths;
+    return packRequired<Fifths>(handle(), kTraditionalKeyGroupLayout, TraditionalKeyGroupBit::fifths);
 }
 
 void TraditionalKeyGroup::setFifths(Fifths value)
 {
-    m_fifths = std::move(value);
+    packSetRequired<Fifths>(handle(), kTraditionalKeyGroupLayout, TraditionalKeyGroupBit::fifths, std::move(value));
 }
 
 OptRef<Mode> TraditionalKeyGroup::mode() const noexcept
 {
-    return OptRef<Mode>::of(m_mode);
+    return packOptional<Mode>(handle(), kTraditionalKeyGroupLayout, TraditionalKeyGroupBit::mode);
 }
 
 void TraditionalKeyGroup::setMode(std::optional<Mode> value)
 {
-    m_mode = std::move(value);
+    packSetOptional(handle(), kTraditionalKeyGroupLayout, TraditionalKeyGroupBit::mode, std::move(value));
 }
 
 TraditionalKeyGroup parseTraditionalKeyGroup(Cursor &in, const ParseContext &context)
 {
-    TraditionalKeyGroup out;
+    PackStage stage{in.scratch(), kTraditionalKeyGroupLayout};
     if (in.is("cancel"))
     {
-        out.setCancel(parseCancel(in, context));
+        stage.set<Cancel>(TraditionalKeyGroupBit::cancel, parseCancel(in, context));
         in.next();
     }
     if (in.is("fifths"))
     {
-        out.setFifths(parseValue<Fifths>(in.text(), context, in, nullptr));
+        stage.setRequired<Fifths>(TraditionalKeyGroupBit::fifths, parseValue<Fifths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -62,22 +83,24 @@ TraditionalKeyGroup parseTraditionalKeyGroup(Cursor &in, const ParseContext &con
     }
     if (in.is("mode"))
     {
-        out.setMode(parseValue<Mode>(in.text(), context, in, nullptr));
+        stage.set<Mode>(TraditionalKeyGroupBit::mode, parseValue<Mode>(in.text(), context, in, nullptr));
         in.next();
     }
+    TraditionalKeyGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
 void serializeTraditionalKeyGroup(const TraditionalKeyGroup &v, Emitter &out)
 {
-    if (v.cancel())
+    if (const auto present = v.cancel())
     {
-        serializeCancel(*v.cancel(), out, "cancel");
+        serializeCancel(*present, out, "cancel");
     }
     writeTextElement(out, "fifths", v.fifths().toString());
-    if (v.mode())
+    if (const auto present = v.mode())
     {
-        writeTextElement(out, "mode", v.mode()->toString());
+        writeTextElement(out, "mode", present->toString());
     }
 }
 

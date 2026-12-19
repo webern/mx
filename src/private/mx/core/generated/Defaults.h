@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Appearance.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/EmptyFont.h"
@@ -24,19 +24,23 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kDefaultsLayout;
+
 /// The defaults type specifies score-wide defaults for scaling; whether or not the file is a concert
 /// score; layout; and default values for the music font, word font, lyric font, and lyric language.
 /// Except for the concert-score element, if any defaults are missing, the choice of what to use is
 /// determined by the application.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Defaults final
+class Defaults final : public Packed<kDefaultsLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Scaling> scaling() const noexcept MX_LIFETIMEBOUND;
     void setScaling(std::optional<Scaling> value);
     bool concertScore() const noexcept;
-    void setConcertScore(bool value) noexcept;
+    void setConcertScore(bool value);
     const LayoutGroup &layout() const noexcept;
     void setLayout(LayoutGroup value);
     OptRef<Appearance> appearance() const noexcept MX_LIFETIMEBOUND;
@@ -51,25 +55,11 @@ class Defaults final
     std::span<const LyricLanguage> lyricLanguage() const noexcept;
     void addLyricLanguage(LyricLanguage value);
     void setLyricLanguage(std::vector<LyricLanguage> value);
-    bool operator==(const Defaults &other) const = default;
-
-  private:
-    BoxedOptional<Scaling> m_scaling;
-    bool m_concertScore{false};
-    LayoutGroup m_layout{};
-    BoxedOptional<Appearance> m_appearance;
-    BoxedOptional<EmptyFont> m_musicFont;
-    BoxedOptional<EmptyFont> m_wordFont;
-    std::vector<LyricFont> m_lyricFont;
-    std::vector<LyricLanguage> m_lyricLanguage;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Defaults parseDefaults(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseDefaultsContent(Defaults &out, Cursor &in, const ParseContext &context);
 
 void serializeDefaults(const Defaults &v, Emitter &out, const char *tag);
 

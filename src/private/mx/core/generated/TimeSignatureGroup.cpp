@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,32 +14,51 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TimeSignatureGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        beats,
+        beatType,
+    };
+};
+
+constexpr auto kTimeSignatureGroupFields = packFields({
+    packRequiredValue<CompactString>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kTimeSignatureGroupLayout = packLayout(kTimeSignatureGroupFields);
+
 std::string_view TimeSignatureGroup::beats() const noexcept
 {
-    return m_beats;
+    return packRequired<CompactString>(handle(), kTimeSignatureGroupLayout, TimeSignatureGroupBit::beats);
 }
 
 void TimeSignatureGroup::setBeats(CompactString value)
 {
-    m_beats = std::move(value);
+    packSetRequired<CompactString>(handle(), kTimeSignatureGroupLayout, TimeSignatureGroupBit::beats, std::move(value));
 }
 
 std::string_view TimeSignatureGroup::beatType() const noexcept
 {
-    return m_beatType;
+    return packRequired<CompactString>(handle(), kTimeSignatureGroupLayout, TimeSignatureGroupBit::beatType);
 }
 
 void TimeSignatureGroup::setBeatType(CompactString value)
 {
-    m_beatType = std::move(value);
+    packSetRequired<CompactString>(handle(), kTimeSignatureGroupLayout, TimeSignatureGroupBit::beatType,
+                                   std::move(value));
 }
 
 TimeSignatureGroup parseTimeSignatureGroup(Cursor &in, const ParseContext &context)
 {
-    TimeSignatureGroup out;
+    PackStage stage{in.scratch(), kTimeSignatureGroupLayout};
     if (in.is("beats"))
     {
-        out.setBeats(in.text());
+        stage.setRequired<CompactString>(TimeSignatureGroupBit::beats, in.text());
         in.next();
     }
     else
@@ -47,13 +67,15 @@ TimeSignatureGroup parseTimeSignatureGroup(Cursor &in, const ParseContext &conte
     }
     if (in.is("beat-type"))
     {
-        out.setBeatType(in.text());
+        stage.setRequired<CompactString>(TimeSignatureGroupBit::beatType, in.text());
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "beat-type");
     }
+    TimeSignatureGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

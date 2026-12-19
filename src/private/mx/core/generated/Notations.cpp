@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,54 +14,76 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NotationsBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        printObject,
+        id,
+        editorial,
+        choice,
+    };
+};
+
+constexpr auto kNotationsFields = packFields({
+    packValue<YesNo>(),
+    packValue<Token>(),
+    packRequiredValue<EditorialGroup>(),
+    packList<NotationsChoice>(),
+});
+constinit const PackLayout kNotationsLayout = packLayout(kNotationsFields);
+
 OptRef<YesNo> Notations::printObject() const noexcept
 {
-    return OptRef<YesNo>::of(m_printObject);
+    return packOptional<YesNo>(handle(), kNotationsLayout, NotationsBit::printObject);
 }
 
 void Notations::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    packSetOptional(handle(), kNotationsLayout, NotationsBit::printObject, std::move(value));
 }
 
 OptRef<Token> Notations::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kNotationsLayout, NotationsBit::id);
 }
 
 void Notations::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kNotationsLayout, NotationsBit::id, std::move(value));
 }
 
 const EditorialGroup &Notations::editorial() const noexcept
 {
-    return m_editorial;
+    return packRequired<EditorialGroup>(handle(), kNotationsLayout, NotationsBit::editorial);
 }
 
 void Notations::setEditorial(EditorialGroup value)
 {
-    m_editorial = std::move(value);
+    packSetRequired<EditorialGroup>(handle(), kNotationsLayout, NotationsBit::editorial, std::move(value));
 }
 
 std::span<const NotationsChoice> Notations::choice() const noexcept
 {
-    return m_choice;
+    return packSpan<NotationsChoice>(handle(), kNotationsLayout, NotationsBit::choice);
 }
 
 void Notations::addChoice(NotationsChoice value)
 {
-    m_choice.push_back(std::move(value));
+    packAdd<NotationsChoice>(handle(), kNotationsLayout, NotationsBit::choice, std::move(value));
 }
 
 void Notations::setChoice(std::vector<NotationsChoice> value)
 {
-    m_choice = std::move(value);
+    packSetList(handle(), kNotationsLayout, NotationsBit::choice, std::move(value));
 }
 
 Notations parseNotations(Cursor &in, const ParseContext &context)
 {
-    Notations out;
+    PackStage stage{in.scratch(), kNotationsLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -69,34 +92,28 @@ Notations parseNotations(Cursor &in, const ParseContext &context)
         }
         if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(NotationsBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(NotationsBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseNotationsContent(out, in, context);
-    return out;
-}
-
-void parseNotationsContent(Notations &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(NotationsBit::editorial, parseEditorialGroup(in, context));
     }
     while ((in.is("tied") || in.is("slur") || in.is("tuplet") || in.is("glissando") || in.is("slide") ||
             in.is("ornaments") || in.is("technical") || in.is("articulations") || in.is("dynamics") ||
             in.is("fermata") || in.is("arpeggiate") || in.is("non-arpeggiate") || in.is("accidental-mark") ||
             in.is("other-notation")))
     {
-        out.addChoice(parseNotationsChoice(in, context));
+        stage.add<NotationsChoice>(NotationsBit::choice, parseNotationsChoice(in, context));
     }
     if (in.atElement())
     {
@@ -110,18 +127,21 @@ void parseNotationsContent(Notations &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    Notations out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeNotations(const Notations &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeNotationsContent(v, out);
     out.end();

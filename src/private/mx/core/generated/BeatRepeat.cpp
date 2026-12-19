@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,49 +14,71 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BeatRepeatBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        slashes,
+        useDots,
+        slash,
+    };
+};
+
+constexpr auto kBeatRepeatFields = packFields({
+    packRequiredValue<StartStop>(),
+    packValue<PositiveInteger>(),
+    packValue<YesNo>(),
+    packValue<SlashGroup>(),
+});
+constinit const PackLayout kBeatRepeatLayout = packLayout(kBeatRepeatFields);
+
 const StartStop &BeatRepeat::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kBeatRepeatLayout, BeatRepeatBit::type);
 }
 
 void BeatRepeat::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kBeatRepeatLayout, BeatRepeatBit::type, std::move(value));
 }
 
 OptRef<PositiveInteger> BeatRepeat::slashes() const noexcept
 {
-    return OptRef<PositiveInteger>::of(m_slashes);
+    return packOptional<PositiveInteger>(handle(), kBeatRepeatLayout, BeatRepeatBit::slashes);
 }
 
 void BeatRepeat::setSlashes(std::optional<PositiveInteger> value)
 {
-    m_slashes = std::move(value);
+    packSetOptional(handle(), kBeatRepeatLayout, BeatRepeatBit::slashes, std::move(value));
 }
 
 OptRef<YesNo> BeatRepeat::useDots() const noexcept
 {
-    return OptRef<YesNo>::of(m_useDots);
+    return packOptional<YesNo>(handle(), kBeatRepeatLayout, BeatRepeatBit::useDots);
 }
 
 void BeatRepeat::setUseDots(std::optional<YesNo> value)
 {
-    m_useDots = std::move(value);
+    packSetOptional(handle(), kBeatRepeatLayout, BeatRepeatBit::useDots, std::move(value));
 }
 
 OptRef<SlashGroup> BeatRepeat::slash() const noexcept
 {
-    return OptRef<SlashGroup>::of(m_slash);
+    return packOptional<SlashGroup>(handle(), kBeatRepeatLayout, BeatRepeatBit::slash);
 }
 
 void BeatRepeat::setSlash(std::optional<SlashGroup> value)
 {
-    m_slash = std::move(value);
+    packSetOptional(handle(), kBeatRepeatLayout, BeatRepeatBit::slash, std::move(value));
 }
 
 BeatRepeat parseBeatRepeat(Cursor &in, const ParseContext &context)
 {
-    BeatRepeat out;
+    PackStage stage{in.scratch(), kBeatRepeatLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -66,15 +89,16 @@ BeatRepeat parseBeatRepeat(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(BeatRepeatBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "slashes")
         {
-            out.setSlashes(parseValue<PositiveInteger>(a.value, context, in, "slashes"));
+            stage.set<PositiveInteger>(BeatRepeatBit::slashes,
+                                       parseValue<PositiveInteger>(a.value, context, in, "slashes"));
         }
         else if (a.name == "use-dots")
         {
-            out.setUseDots(parseValue<YesNo>(a.value, context, in, "use-dots"));
+            stage.set<YesNo>(BeatRepeatBit::useDots, parseValue<YesNo>(a.value, context, in, "use-dots"));
         }
         else
         {
@@ -85,16 +109,10 @@ BeatRepeat parseBeatRepeat(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseBeatRepeatContent(out, in, context);
-    return out;
-}
-
-void parseBeatRepeatContent(BeatRepeat &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("slash-type") || in.is("except-voice")))
     {
-        out.setSlash(parseSlashGroup(in, context));
+        stage.set<SlashGroup>(BeatRepeatBit::slash, parseSlashGroup(in, context));
     }
     if (in.atElement())
     {
@@ -105,19 +123,22 @@ void parseBeatRepeatContent(BeatRepeat &out, Cursor &in, const ParseContext &con
         throwUnknownElement(in);
     }
     in.ascend();
+    BeatRepeat out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeBeatRepeat(const BeatRepeat &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.slashes())
+    if (const auto present = v.slashes())
     {
-        setAttribute(out, "slashes", v.slashes()->toString());
+        setAttribute(out, "slashes", present->toString());
     }
-    if (v.useDots())
+    if (const auto present = v.useDots())
     {
-        setAttribute(out, "use-dots", v.useDots()->toString());
+        setAttribute(out, "use-dots", present->toString());
     }
     serializeBeatRepeatContent(v, out);
     out.end();
@@ -125,9 +146,9 @@ void serializeBeatRepeat(const BeatRepeat &v, Emitter &out, const char *tag)
 
 void serializeBeatRepeatContent(const BeatRepeat &v, Emitter &out)
 {
-    if (v.slash())
+    if (const auto present = v.slash())
     {
-        serializeSlashGroup(*v.slash(), out);
+        serializeSlashGroup(*present, out);
     }
 }
 

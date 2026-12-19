@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StaffSizeBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        scaling,
+        value,
+    };
+};
+
+constexpr auto kStaffSizeFields = packFields({
+    packValue<NonNegativeDecimal>(),
+    packRequiredValue<NonNegativeDecimal>(),
+});
+constinit const PackLayout kStaffSizeLayout = packLayout(kStaffSizeFields);
+
 OptRef<NonNegativeDecimal> StaffSize::scaling() const noexcept
 {
-    return OptRef<NonNegativeDecimal>::of(m_scaling);
+    return packOptional<NonNegativeDecimal>(handle(), kStaffSizeLayout, StaffSizeBit::scaling);
 }
 
 void StaffSize::setScaling(std::optional<NonNegativeDecimal> value)
 {
-    m_scaling = std::move(value);
+    packSetOptional(handle(), kStaffSizeLayout, StaffSizeBit::scaling, std::move(value));
 }
 
 const NonNegativeDecimal &StaffSize::value() const noexcept
 {
-    return m_value;
+    return packRequired<NonNegativeDecimal>(handle(), kStaffSizeLayout, StaffSizeBit::value);
 }
 
 void StaffSize::setValue(NonNegativeDecimal value)
 {
-    m_value = std::move(value);
+    packSetRequired<NonNegativeDecimal>(handle(), kStaffSizeLayout, StaffSizeBit::value, std::move(value));
 }
 
 StaffSize parseStaffSize(Cursor &in, const ParseContext &context)
 {
-    StaffSize out;
+    PackStage stage{in.scratch(), kStaffSizeLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,33 @@ StaffSize parseStaffSize(Cursor &in, const ParseContext &context)
         }
         if (a.name == "scaling")
         {
-            out.setScaling(parseValue<NonNegativeDecimal>(a.value, context, in, "scaling"));
+            stage.set<NonNegativeDecimal>(StaffSizeBit::scaling,
+                                          parseValue<NonNegativeDecimal>(a.value, context, in, "scaling"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseStaffSizeContent(out, in, context);
-    return out;
-}
-
-void parseStaffSizeContent(StaffSize &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<NonNegativeDecimal>(in.text(), context, in, nullptr));
+    stage.setRequired<NonNegativeDecimal>(StaffSizeBit::value,
+                                          parseValue<NonNegativeDecimal>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    StaffSize out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeStaffSize(const StaffSize &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.scaling())
+    if (const auto present = v.scaling())
     {
-        setAttribute(out, "scaling", v.scaling()->toString());
+        setAttribute(out, "scaling", present->toString());
     }
     serializeStaffSizeContent(v, out);
     out.end();

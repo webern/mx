@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct RestBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        measure,
+        displayStepOctave,
+    };
+};
+
+constexpr auto kRestFields = packFields({
+    packValue<YesNo>(),
+    packValue<DisplayStepOctaveGroup>(),
+});
+constinit const PackLayout kRestLayout = packLayout(kRestFields);
+
 OptRef<YesNo> Rest::measure() const noexcept
 {
-    return OptRef<YesNo>::of(m_measure);
+    return packOptional<YesNo>(handle(), kRestLayout, RestBit::measure);
 }
 
 void Rest::setMeasure(std::optional<YesNo> value)
 {
-    m_measure = std::move(value);
+    packSetOptional(handle(), kRestLayout, RestBit::measure, std::move(value));
 }
 
 OptRef<DisplayStepOctaveGroup> Rest::displayStepOctave() const noexcept
 {
-    return OptRef<DisplayStepOctaveGroup>::of(m_displayStepOctave);
+    return packOptional<DisplayStepOctaveGroup>(handle(), kRestLayout, RestBit::displayStepOctave);
 }
 
 void Rest::setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value)
 {
-    m_displayStepOctave = std::move(value);
+    packSetOptional(handle(), kRestLayout, RestBit::displayStepOctave, std::move(value));
 }
 
 Rest parseRest(Cursor &in, const ParseContext &context)
 {
-    Rest out;
+    PackStage stage{in.scratch(), kRestLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,23 +63,17 @@ Rest parseRest(Cursor &in, const ParseContext &context)
         }
         if (a.name == "measure")
         {
-            out.setMeasure(parseValue<YesNo>(a.value, context, in, "measure"));
+            stage.set<YesNo>(RestBit::measure, parseValue<YesNo>(a.value, context, in, "measure"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseRestContent(out, in, context);
-    return out;
-}
-
-void parseRestContent(Rest &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("display-step")))
     {
-        out.setDisplayStepOctave(parseDisplayStepOctaveGroup(in, context));
+        stage.set<DisplayStepOctaveGroup>(RestBit::displayStepOctave, parseDisplayStepOctaveGroup(in, context));
     }
     if (in.atElement())
     {
@@ -71,14 +84,17 @@ void parseRestContent(Rest &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Rest out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeRest(const Rest &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.measure())
+    if (const auto present = v.measure())
     {
-        setAttribute(out, "measure", v.measure()->toString());
+        setAttribute(out, "measure", present->toString());
     }
     serializeRestContent(v, out);
     out.end();
@@ -86,9 +102,9 @@ void serializeRest(const Rest &v, Emitter &out, const char *tag)
 
 void serializeRestContent(const Rest &v, Emitter &out)
 {
-    if (v.displayStepOctave())
+    if (const auto present = v.displayStepOctave())
     {
-        serializeDisplayStepOctaveGroup(*v.displayStepOctave(), out);
+        serializeDisplayStepOctaveGroup(*present, out);
     }
 }
 

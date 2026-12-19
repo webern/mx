@@ -13,24 +13,30 @@
 namespace mx::core
 {
 
-HarmonyChordGroupChoice::HarmonyChordGroupChoice()
-{
-    *this = HarmonyChordGroupChoice::root(Root{});
-}
+// In the order of HarmonyChordGroupChoice::Kind.
+constexpr PackAlternative kHarmonyChordGroupChoiceAlternatives[] = {
+    packAlternative<Root>(),
+    packAlternative<Numeral>(),
+    packAlternative<StyleText>(),
+};
+constinit const PackChoiceLayout kHarmonyChordGroupChoiceLayout =
+    packChoiceLayout(kHarmonyChordGroupChoiceAlternatives, 0);
+
+HarmonyChordGroupChoice::HarmonyChordGroupChoice() = default;
 
 HarmonyChordGroupChoice HarmonyChordGroupChoice::root(Root value)
 {
-    return HarmonyChordGroupChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return HarmonyChordGroupChoice{Kind::root, std::move(value)};
 }
 
 HarmonyChordGroupChoice HarmonyChordGroupChoice::numeral(Numeral value)
 {
-    return HarmonyChordGroupChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return HarmonyChordGroupChoice{Kind::numeral, std::move(value)};
 }
 
 HarmonyChordGroupChoice HarmonyChordGroupChoice::function(StyleText value)
 {
-    return HarmonyChordGroupChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return HarmonyChordGroupChoice{Kind::function, std::move(value)};
 }
 
 HarmonyChordGroupChoice parseHarmonyChordGroupChoice(Cursor &in, const ParseContext &context)

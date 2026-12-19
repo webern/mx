@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/GlyphType.h"
 #include "mx/core/generated/SmuflGlyphName.h"
 
@@ -16,6 +17,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kGlyphLayout;
+
 /// The glyph element represents what SMuFL glyph should be used for different variations of symbols
 /// that are semantically identical. The type attribute specifies what type of glyph is being
 /// defined. The element value specifies what SMuFL glyph to use, including recommended stylistic
@@ -23,26 +26,20 @@ class ParseContext;
 /// would use values restQuarter, restQuarterOld, or restQuarterZ. A type of g-clef-ottava-bassa
 /// would use values gClef8vb, gClef8vbOld, or gClef8vbCClef. A type of octave-shift-up-8 would use
 /// values ottava, ottavaBassa, ottavaBassaBa, ottavaBassaVb, or octaveBassa.
-class Glyph final
+class Glyph final : public Packed<kGlyphLayout>
 {
   public:
+    using Packed::Packed;
+
     const GlyphType &type() const noexcept;
     void setType(GlyphType value);
     const SmuflGlyphName &value() const noexcept;
     void setValue(SmuflGlyphName value);
-    bool operator==(const Glyph &other) const = default;
-
-  private:
-    GlyphType m_type{};
-    SmuflGlyphName m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Glyph parseGlyph(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseGlyphContent(Glyph &out, Cursor &in, const ParseContext &context);
 
 void serializeGlyph(const Glyph &v, Emitter &out, const char *tag);
 

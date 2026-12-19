@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,39 +14,59 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TransposeBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        id,
+        transpose,
+    };
+};
+
+constexpr auto kTransposeFields = packFields({
+    packValue<StaffNumber>(),
+    packValue<Token>(),
+    packRequiredValue<TransposeGroup>(),
+});
+constinit const PackLayout kTransposeLayout = packLayout(kTransposeFields);
+
 OptRef<StaffNumber> Transpose::number() const noexcept
 {
-    return OptRef<StaffNumber>::of(m_number);
+    return packOptional<StaffNumber>(handle(), kTransposeLayout, TransposeBit::number);
 }
 
 void Transpose::setNumber(std::optional<StaffNumber> value)
 {
-    m_number = std::move(value);
+    packSetOptional(handle(), kTransposeLayout, TransposeBit::number, std::move(value));
 }
 
 OptRef<Token> Transpose::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kTransposeLayout, TransposeBit::id);
 }
 
 void Transpose::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kTransposeLayout, TransposeBit::id, std::move(value));
 }
 
 const TransposeGroup &Transpose::transpose() const noexcept
 {
-    return m_transpose;
+    return packRequired<TransposeGroup>(handle(), kTransposeLayout, TransposeBit::transpose);
 }
 
 void Transpose::setTranspose(TransposeGroup value)
 {
-    m_transpose = std::move(value);
+    packSetRequired<TransposeGroup>(handle(), kTransposeLayout, TransposeBit::transpose, std::move(value));
 }
 
 Transpose parseTranspose(Cursor &in, const ParseContext &context)
 {
-    Transpose out;
+    PackStage stage{in.scratch(), kTransposeLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -54,27 +75,21 @@ Transpose parseTranspose(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
+            stage.set<StaffNumber>(TransposeBit::number, parseValue<StaffNumber>(a.value, context, in, "number"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(TransposeBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseTransposeContent(out, in, context);
-    return out;
-}
-
-void parseTransposeContent(Transpose &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("diatonic") || in.is("chromatic")))
     {
-        out.setTranspose(parseTransposeGroup(in, context));
+        stage.setRequired<TransposeGroup>(TransposeBit::transpose, parseTransposeGroup(in, context));
     }
     else
     {
@@ -89,18 +104,21 @@ void parseTransposeContent(Transpose &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    Transpose out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeTranspose(const Transpose &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeTransposeContent(v, out);
     out.end();

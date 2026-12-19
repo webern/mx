@@ -85,7 +85,7 @@ struct MeasureStyleWrite
 // ordered by staff and then by tick, with a stop ahead of a start at the same tick.
 std::vector<MeasureStyleWrite> makeMeasureStyleWrites(const api::MeasureData *previous, const api::MeasureData &measure,
                                                       int partStaffCount, const DiagnosticsContext &diagnostics,
-                                                      const api::Location &location);
+                                                      const api::Location &location, core::PackContext &packContext);
 
 } // namespace impl
 } // namespace mx

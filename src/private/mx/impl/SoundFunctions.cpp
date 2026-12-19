@@ -74,9 +74,9 @@ api::SwingData soundFunctionsToApiSwingData(const core::Swing &inSwing)
 }
 
 core::Swing soundFunctionsToCoreSwing(const api::SwingData &inSwingData, const DiagnosticsContext &diagnostics,
-                                      const api::Location &location)
+                                      const api::Location &location, core::PackContext &packContext)
 {
-    core::Swing outSwing{};
+    core::Swing outSwing{packContext};
 
     if (inSwingData.isStraight)
     {
@@ -84,7 +84,7 @@ core::Swing soundFunctionsToCoreSwing(const api::SwingData &inSwingData, const D
     }
     else
     {
-        core::SwingChoiceGroup group{};
+        core::SwingChoiceGroup group{packContext};
         group.setFirst(core::PositiveInteger{inSwingData.ratioFirst});
         group.setSecond(core::PositiveInteger{inSwingData.ratioSecond});
         reportAdjusted(diagnostics, location, "swing first", inSwingData.ratioFirst, group.first().value());
@@ -183,7 +183,8 @@ api::SoundData readSoundData(const core::Sound &inSound, const std::string &inst
 }
 
 void writeSoundData(const api::SoundData &inSoundData, core::Sound &outSound, const std::string &instrumentId,
-                    const DiagnosticsContext &diagnostics, const api::Location &location)
+                    const DiagnosticsContext &diagnostics, const api::Location &location,
+                    core::PackContext &packContext)
 {
     setId(inSoundData.id, outSound, diagnostics, location);
 
@@ -239,16 +240,17 @@ void writeSoundData(const api::SoundData &inSoundData, core::Sound &outSound, co
 
     if (inSoundData.swing.has_value())
     {
-        outSound.setSwing(soundFunctionsToCoreSwing(*inSoundData.swing, diagnostics, location));
+        outSound.setSwing(soundFunctionsToCoreSwing(*inSoundData.swing, diagnostics, location, packContext));
     }
 
     if (inSoundData.instrumentChange.has_value())
     {
-        core::InstrumentChange instrumentChange{};
+        core::InstrumentChange instrumentChange{packContext};
         instrumentChange.setID(core::Token{instrumentId});
-        instrumentChange.setVirtualInstrumentData(writeVirtualInstrumentData(*inSoundData.instrumentChange));
+        instrumentChange.setVirtualInstrumentData(
+            writeVirtualInstrumentData(*inSoundData.instrumentChange, packContext));
 
-        core::SoundGroup group{};
+        core::SoundGroup group{packContext};
         group.setInstrumentChange(std::move(instrumentChange));
         outSound.addGroup(std::move(group));
     }

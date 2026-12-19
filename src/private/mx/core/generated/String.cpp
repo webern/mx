@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,162 +14,155 @@
 namespace mx::core
 {
 
-// The optional attributes of String, numbered in schema order.
-enum class StringAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StringBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        value,
+    };
 };
 
-bool attributeOpsString(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<StringAttr>(bit))
-    {
-    case StringAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StringAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StringAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StringAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StringAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case StringAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case StringAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case StringAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case StringAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case StringAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kStringFields = packFields({
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packRequiredValue<StringNumber>(),
+});
+constinit const PackLayout kStringLayout = packLayout(kStringFields);
 
 OptRef<Tenths> String::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(StringAttr::defaultX);
+    return packOptional<Tenths>(handle(), kStringLayout, StringBit::defaultX);
 }
 
 void String::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(StringAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> String::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(StringAttr::defaultY);
+    return packOptional<Tenths>(handle(), kStringLayout, StringBit::defaultY);
 }
 
 void String::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(StringAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> String::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(StringAttr::relativeX);
+    return packOptional<Tenths>(handle(), kStringLayout, StringBit::relativeX);
 }
 
 void String::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(StringAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> String::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(StringAttr::relativeY);
+    return packOptional<Tenths>(handle(), kStringLayout, StringBit::relativeY);
 }
 
 void String::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(StringAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> String::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(StringAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kStringLayout, StringBit::fontFamily);
 }
 
 void String::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(StringAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> String::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(StringAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kStringLayout, StringBit::fontStyle);
 }
 
 void String::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(StringAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> String::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(StringAttr::fontSize);
+    return packOptional<FontSize>(handle(), kStringLayout, StringBit::fontSize);
 }
 
 void String::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(StringAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> String::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(StringAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kStringLayout, StringBit::fontWeight);
 }
 
 void String::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(StringAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> String::color() const noexcept
 {
-    return m_attributes.get<Color>(StringAttr::color);
+    return packOptional<Color>(handle(), kStringLayout, StringBit::color);
 }
 
 void String::setColor(std::optional<Color> value)
 {
-    m_attributes.set(StringAttr::color, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> String::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(StringAttr::placement);
+    return packOptional<AboveBelow>(handle(), kStringLayout, StringBit::placement);
 }
 
 void String::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(StringAttr::placement, std::move(value));
+    packSetOptional(handle(), kStringLayout, StringBit::placement, std::move(value));
 }
 
 const StringNumber &String::value() const noexcept
 {
-    return m_value;
+    return packRequired<StringNumber>(handle(), kStringLayout, StringBit::value);
 }
 
 void String::setValue(StringNumber value)
 {
-    m_value = std::move(value);
+    packSetRequired<StringNumber>(handle(), kStringLayout, StringBit::value, std::move(value));
 }
 
 String parseString(Cursor &in, const ParseContext &context)
 {
-    String out;
+    PackStage stage{in.scratch(), kStringLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -177,106 +171,103 @@ String parseString(Cursor &in, const ParseContext &context)
         }
         if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(StringBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(StringBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(StringBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(StringBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(StringBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(StringBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(StringBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(StringBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(StringBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(StringBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseStringContent(out, in, context);
-    return out;
-}
-
-void parseStringContent(String &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<StringNumber>(in.text(), context, in, nullptr));
+    stage.setRequired<StringNumber>(StringBit::value, parseValue<StringNumber>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    String out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeString(const String &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
     serializeStringContent(v, out);
     out.end();

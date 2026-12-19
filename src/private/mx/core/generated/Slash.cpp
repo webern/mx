@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,49 +14,71 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SlashBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        useDots,
+        useStems,
+        slash,
+    };
+};
+
+constexpr auto kSlashFields = packFields({
+    packRequiredValue<StartStop>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<SlashGroup>(),
+});
+constinit const PackLayout kSlashLayout = packLayout(kSlashFields);
+
 const StartStop &Slash::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kSlashLayout, SlashBit::type);
 }
 
 void Slash::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kSlashLayout, SlashBit::type, std::move(value));
 }
 
 OptRef<YesNo> Slash::useDots() const noexcept
 {
-    return OptRef<YesNo>::of(m_useDots);
+    return packOptional<YesNo>(handle(), kSlashLayout, SlashBit::useDots);
 }
 
 void Slash::setUseDots(std::optional<YesNo> value)
 {
-    m_useDots = std::move(value);
+    packSetOptional(handle(), kSlashLayout, SlashBit::useDots, std::move(value));
 }
 
 OptRef<YesNo> Slash::useStems() const noexcept
 {
-    return OptRef<YesNo>::of(m_useStems);
+    return packOptional<YesNo>(handle(), kSlashLayout, SlashBit::useStems);
 }
 
 void Slash::setUseStems(std::optional<YesNo> value)
 {
-    m_useStems = std::move(value);
+    packSetOptional(handle(), kSlashLayout, SlashBit::useStems, std::move(value));
 }
 
 OptRef<SlashGroup> Slash::slash() const noexcept
 {
-    return OptRef<SlashGroup>::of(m_slash);
+    return packOptional<SlashGroup>(handle(), kSlashLayout, SlashBit::slash);
 }
 
 void Slash::setSlash(std::optional<SlashGroup> value)
 {
-    m_slash = std::move(value);
+    packSetOptional(handle(), kSlashLayout, SlashBit::slash, std::move(value));
 }
 
 Slash parseSlash(Cursor &in, const ParseContext &context)
 {
-    Slash out;
+    PackStage stage{in.scratch(), kSlashLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -66,15 +89,15 @@ Slash parseSlash(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(SlashBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "use-dots")
         {
-            out.setUseDots(parseValue<YesNo>(a.value, context, in, "use-dots"));
+            stage.set<YesNo>(SlashBit::useDots, parseValue<YesNo>(a.value, context, in, "use-dots"));
         }
         else if (a.name == "use-stems")
         {
-            out.setUseStems(parseValue<YesNo>(a.value, context, in, "use-stems"));
+            stage.set<YesNo>(SlashBit::useStems, parseValue<YesNo>(a.value, context, in, "use-stems"));
         }
         else
         {
@@ -85,16 +108,10 @@ Slash parseSlash(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseSlashContent(out, in, context);
-    return out;
-}
-
-void parseSlashContent(Slash &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("slash-type") || in.is("except-voice")))
     {
-        out.setSlash(parseSlashGroup(in, context));
+        stage.set<SlashGroup>(SlashBit::slash, parseSlashGroup(in, context));
     }
     if (in.atElement())
     {
@@ -105,19 +122,22 @@ void parseSlashContent(Slash &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Slash out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeSlash(const Slash &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.useDots())
+    if (const auto present = v.useDots())
     {
-        setAttribute(out, "use-dots", v.useDots()->toString());
+        setAttribute(out, "use-dots", present->toString());
     }
-    if (v.useStems())
+    if (const auto present = v.useStems())
     {
-        setAttribute(out, "use-stems", v.useStems()->toString());
+        setAttribute(out, "use-stems", present->toString());
     }
     serializeSlashContent(v, out);
     out.end();
@@ -125,9 +145,9 @@ void serializeSlash(const Slash &v, Emitter &out, const char *tag)
 
 void serializeSlashContent(const Slash &v, Emitter &out)
 {
-    if (v.slash())
+    if (const auto present = v.slash())
     {
-        serializeSlashGroup(*v.slash(), out);
+        serializeSlashGroup(*present, out);
     }
 }
 

@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/EditorialGroup.h"
 #include "mx/core/generated/NotationsChoice.h"
@@ -22,15 +22,19 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kNotationsLayout;
+
 /// Notations refer to musical notations, not XML notations. Multiple notations are allowed in order
 /// to represent multiple editorial levels. The print-object attribute, added in Version 3.0, allows
 /// notations to represent details of performance technique, such as fingerings, without having them
 /// appear in the score.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Notations final
+class Notations final : public Packed<kNotationsLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
     void setPrintObject(std::optional<YesNo> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
@@ -40,21 +44,11 @@ class Notations final
     std::span<const NotationsChoice> choice() const noexcept;
     void addChoice(NotationsChoice value);
     void setChoice(std::vector<NotationsChoice> value);
-    bool operator==(const Notations &other) const = default;
-
-  private:
-    std::optional<YesNo> m_printObject;
-    std::optional<Token> m_id;
-    EditorialGroup m_editorial{};
-    std::vector<NotationsChoice> m_choice;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Notations parseNotations(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseNotationsContent(Notations &out, Cursor &in, const ParseContext &context);
 
 void serializeNotations(const Notations &v, Emitter &out, const char *tag);
 

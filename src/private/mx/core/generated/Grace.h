@@ -2,13 +2,12 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Divisions.h"
 #include "mx/core/generated/Percent.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -19,8 +18,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class GraceAttr : std::uint32_t;
-bool attributeOpsGrace(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kGraceLayout;
 
 /// The grace type indicates the presence of a grace note. The slash attribute for a grace note is
 /// yes for slashed grace notes. The steal-time-previous attribute indicates the percentage of time
@@ -28,9 +26,11 @@ bool attributeOpsGrace(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 /// the percentage of time to steal from the following note for the grace note, as for appoggiaturas.
 /// The make-time attribute indicates to make time, not steal time; the units are in real-time
 /// divisions for the grace note.
-class Grace final
+class Grace final : public Packed<kGraceLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Percent> stealTimePrevious() const noexcept MX_LIFETIMEBOUND;
     void setStealTimePrevious(std::optional<Percent> value);
     OptRef<Percent> stealTimeFollowing() const noexcept MX_LIFETIMEBOUND;
@@ -39,18 +39,11 @@ class Grace final
     void setMakeTime(std::optional<Divisions> value);
     OptRef<YesNo> slash() const noexcept MX_LIFETIMEBOUND;
     void setSlash(std::optional<YesNo> value);
-    bool operator==(const Grace &other) const = default;
-
-  private:
-    AttributeSet<GraceAttr, &attributeOpsGrace> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Grace parseGrace(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseGraceContent(Grace &out, Cursor &in, const ParseContext &context);
 
 void serializeGrace(const Grace &v, Emitter &out, const char *tag);
 

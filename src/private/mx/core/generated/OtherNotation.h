@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
@@ -19,7 +19,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -30,8 +29,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class OtherNotationAttr : std::uint32_t;
-bool attributeOpsOtherNotation(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kOtherNotationLayout;
 
 /// The other-notation type is used to define any notations not yet in the MusicXML format. It
 /// handles notations where more specific extension elements such as other-dynamics and
@@ -39,9 +37,11 @@ bool attributeOpsOtherNotation(AttributeSlotOp op, std::uint32_t bit, AttributeS
 /// notation, allowing application interoperability without requiring every SMuFL glyph to have a
 /// MusicXML element equivalent. Using the other-notation type without the smufl attribute allows for
 /// extended representation, though without application interoperability.
-class OtherNotation final
+class OtherNotation final : public Packed<kOtherNotationLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStopSingle &type() const noexcept;
     void setType(StartStopSingle value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
@@ -75,20 +75,11 @@ class OtherNotation final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const OtherNotation &other) const = default;
-
-  private:
-    AttributeSet<OtherNotationAttr, &attributeOpsOtherNotation> m_attributes;
-    StartStopSingle m_type{};
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 OtherNotation parseOtherNotation(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseOtherNotationContent(OtherNotation &out, Cursor &in, const ParseContext &context);
 
 void serializeOtherNotation(const OtherNotation &v, Emitter &out, const char *tag);
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,34 +14,52 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OrnamentsBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        group,
+    };
+};
+
+constexpr auto kOrnamentsFields = packFields({
+    packValue<Token>(),
+    packList<OrnamentsGroup>(),
+});
+constinit const PackLayout kOrnamentsLayout = packLayout(kOrnamentsFields);
+
 OptRef<Token> Ornaments::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kOrnamentsLayout, OrnamentsBit::id);
 }
 
 void Ornaments::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kOrnamentsLayout, OrnamentsBit::id, std::move(value));
 }
 
 std::span<const OrnamentsGroup> Ornaments::group() const noexcept
 {
-    return m_group;
+    return packSpan<OrnamentsGroup>(handle(), kOrnamentsLayout, OrnamentsBit::group);
 }
 
 void Ornaments::addGroup(OrnamentsGroup value)
 {
-    m_group.push_back(std::move(value));
+    packAdd<OrnamentsGroup>(handle(), kOrnamentsLayout, OrnamentsBit::group, std::move(value));
 }
 
 void Ornaments::setGroup(std::vector<OrnamentsGroup> value)
 {
-    m_group = std::move(value);
+    packSetList(handle(), kOrnamentsLayout, OrnamentsBit::group, std::move(value));
 }
 
 Ornaments parseOrnaments(Cursor &in, const ParseContext &context)
 {
-    Ornaments out;
+    PackStage stage{in.scratch(), kOrnamentsLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -49,26 +68,20 @@ Ornaments parseOrnaments(Cursor &in, const ParseContext &context)
         }
         if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(OrnamentsBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseOrnamentsContent(out, in, context);
-    return out;
-}
-
-void parseOrnamentsContent(Ornaments &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("trill-mark") || in.is("turn") || in.is("delayed-turn") || in.is("inverted-turn") ||
             in.is("delayed-inverted-turn") || in.is("vertical-turn") || in.is("inverted-vertical-turn") ||
             in.is("shake") || in.is("wavy-line") || in.is("mordent") || in.is("inverted-mordent") ||
             in.is("schleifer") || in.is("tremolo") || in.is("haydn") || in.is("other-ornament")))
     {
-        out.addGroup(parseOrnamentsGroup(in, context));
+        stage.add<OrnamentsGroup>(OrnamentsBit::group, parseOrnamentsGroup(in, context));
     }
     if (in.atElement())
     {
@@ -83,14 +96,17 @@ void parseOrnamentsContent(Ornaments &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    Ornaments out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeOrnaments(const Ornaments &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeOrnamentsContent(v, out);
     out.end();

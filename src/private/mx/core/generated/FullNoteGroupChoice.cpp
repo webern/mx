@@ -13,24 +13,29 @@
 namespace mx::core
 {
 
-FullNoteGroupChoice::FullNoteGroupChoice()
-{
-    *this = FullNoteGroupChoice::pitch(Pitch{});
-}
+// In the order of FullNoteGroupChoice::Kind.
+constexpr PackAlternative kFullNoteGroupChoiceAlternatives[] = {
+    packAlternative<Pitch>(),
+    packAlternative<Unpitched>(),
+    packAlternative<Rest>(),
+};
+constinit const PackChoiceLayout kFullNoteGroupChoiceLayout = packChoiceLayout(kFullNoteGroupChoiceAlternatives, 0);
+
+FullNoteGroupChoice::FullNoteGroupChoice() = default;
 
 FullNoteGroupChoice FullNoteGroupChoice::pitch(Pitch value)
 {
-    return FullNoteGroupChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return FullNoteGroupChoice{Kind::pitch, std::move(value)};
 }
 
 FullNoteGroupChoice FullNoteGroupChoice::unpitched(Unpitched value)
 {
-    return FullNoteGroupChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return FullNoteGroupChoice{Kind::unpitched, std::move(value)};
 }
 
 FullNoteGroupChoice FullNoteGroupChoice::rest(Rest value)
 {
-    return FullNoteGroupChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return FullNoteGroupChoice{Kind::rest, std::move(value)};
 }
 
 FullNoteGroupChoice parseFullNoteGroupChoice(Cursor &in, const ParseContext &context)

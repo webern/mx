@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/InstrumentSound.h"
 #include "mx/core/generated/VirtualInstrument.h"
 #include "mx/core/generated/VirtualInstrumentDataGroupChoice.h"
@@ -20,29 +20,28 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kVirtualInstrumentDataGroupLayout;
+
 /// Virtual instrument data can be part of either the score-instrument element at the start of a
 /// part, or an instrument-change element within a part.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class VirtualInstrumentDataGroup final
+class VirtualInstrumentDataGroup final : public Packed<kVirtualInstrumentDataGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<InstrumentSound> instrumentSound() const noexcept MX_LIFETIMEBOUND;
     void setInstrumentSound(std::optional<InstrumentSound> value);
     OptRef<VirtualInstrumentDataGroupChoice> choice() const noexcept MX_LIFETIMEBOUND;
     void setChoice(std::optional<VirtualInstrumentDataGroupChoice> value);
     OptRef<VirtualInstrument> virtualInstrument() const noexcept MX_LIFETIMEBOUND;
     void setVirtualInstrument(std::optional<VirtualInstrument> value);
-    bool operator==(const VirtualInstrumentDataGroup &other) const = default;
-
-  private:
-    std::optional<InstrumentSound> m_instrumentSound;
-    std::optional<VirtualInstrumentDataGroupChoice> m_choice;
-    BoxedOptional<VirtualInstrument> m_virtualInstrument;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 VirtualInstrumentDataGroup parseVirtualInstrumentDataGroup(Cursor &in, const ParseContext &context);
 
 void serializeVirtualInstrumentDataGroup(const VirtualInstrumentDataGroup &v, Emitter &out);

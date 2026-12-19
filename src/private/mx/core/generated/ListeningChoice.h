@@ -2,13 +2,15 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/OtherListening.h"
 #include "mx/core/generated/Sync.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kListeningChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class ListeningChoice final
+class ListeningChoice final : public PackedChoice<kListeningChoiceLayout>
 {
   public:
     enum class Kind
@@ -39,47 +43,42 @@ class ListeningChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isSync() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::sync;
     }
 
-    /// Precondition: isSync().
+    /// The default value of its type when the choice has another alternative.
     const Sync &asSync() const noexcept
     {
-        assert(isSync());
-        return *std::get_if<0>(&m_value);
+        return packGet<Sync>(0);
     }
 
     bool isOtherListening() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::otherListening;
     }
 
-    /// Precondition: isOtherListening().
+    /// The default value of its type when the choice has another alternative.
     const OtherListening &asOtherListening() const noexcept
     {
-        assert(isOtherListening());
-        return *std::get_if<1>(&m_value);
+        return packGet<OtherListening>(1);
     }
-
-    bool operator==(const ListeningChoice &other) const = default;
 
   private:
-    using Storage = std::variant<Sync, OtherListening>;
-
-    explicit ListeningChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    ListeningChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 ListeningChoice parseListeningChoice(Cursor &in, const ParseContext &context);
 
 void serializeListeningChoice(const ListeningChoice &v, Emitter &out);

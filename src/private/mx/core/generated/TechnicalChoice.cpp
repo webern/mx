@@ -13,164 +13,197 @@
 namespace mx::core
 {
 
-TechnicalChoice::TechnicalChoice()
-{
-    *this = TechnicalChoice::upBow(EmptyPlacement{});
-}
+// In the order of TechnicalChoice::Kind.
+constexpr PackAlternative kTechnicalChoiceAlternatives[] = {
+    packAlternative<EmptyPlacement>(),
+    packAlternative<EmptyPlacement>(),
+    packAlternative<Harmonic>(),
+    packAlternative<EmptyPlacement>(),
+    packAlternative<EmptyPlacement>(),
+    packAlternative<Fingering>(),
+    packAlternative<PlacementText>(),
+    packAlternative<EmptyPlacement>(),
+    packAlternative<EmptyPlacement>(),
+    packAlternative<EmptyPlacementSmufl>(),
+    packAlternative<EmptyPlacement>(),
+    packAlternative<Fret>(),
+    packAlternative<String>(),
+    packAlternative<HammerOnPullOff>(),
+    packAlternative<HammerOnPullOff>(),
+    packAlternative<Bend>(),
+    packAlternative<Tap>(),
+    packAlternative<HeelToe>(),
+    packAlternative<HeelToe>(),
+    packAlternative<EmptyPlacement>(),
+    packAlternative<Hole>(),
+    packAlternative<Arrow>(),
+    packAlternative<Handbell>(),
+    packAlternative<EmptyPlacement>(),
+    packAlternative<EmptyPlacement>(),
+    packAlternative<EmptyPlacement>(),
+    packAlternative<EmptyPlacementSmufl>(),
+    packAlternative<EmptyPlacementSmufl>(),
+    packAlternative<HarmonMute>(),
+    packAlternative<EmptyPlacement>(),
+    packAlternative<OtherPlacementText>(),
+};
+constinit const PackChoiceLayout kTechnicalChoiceLayout = packChoiceLayout(kTechnicalChoiceAlternatives, 0);
+
+TechnicalChoice::TechnicalChoice() = default;
 
 TechnicalChoice TechnicalChoice::upBow(EmptyPlacement value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return TechnicalChoice{Kind::upBow, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::downBow(EmptyPlacement value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return TechnicalChoice{Kind::downBow, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::harmonic(Harmonic value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return TechnicalChoice{Kind::harmonic, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::openString(EmptyPlacement value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<3>, std::move(value)}};
+    return TechnicalChoice{Kind::openString, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::thumbPosition(EmptyPlacement value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<4>, std::move(value)}};
+    return TechnicalChoice{Kind::thumbPosition, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::fingering(Fingering value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<5>, std::move(value)}};
+    return TechnicalChoice{Kind::fingering, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::pluck(PlacementText value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<6>, std::move(value)}};
+    return TechnicalChoice{Kind::pluck, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::doubleTongue(EmptyPlacement value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<7>, std::move(value)}};
+    return TechnicalChoice{Kind::doubleTongue, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::tripleTongue(EmptyPlacement value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<8>, std::move(value)}};
+    return TechnicalChoice{Kind::tripleTongue, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::stopped(EmptyPlacementSmufl value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<9>, std::move(value)}};
+    return TechnicalChoice{Kind::stopped, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::snapPizzicato(EmptyPlacement value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<10>, std::move(value)}};
+    return TechnicalChoice{Kind::snapPizzicato, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::fret(Fret value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<11>, std::move(value)}};
+    return TechnicalChoice{Kind::fret, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::string(String value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<12>, std::move(value)}};
+    return TechnicalChoice{Kind::string, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::hammerOn(HammerOnPullOff value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<13>, std::move(value)}};
+    return TechnicalChoice{Kind::hammerOn, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::pullOff(HammerOnPullOff value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<14>, std::move(value)}};
+    return TechnicalChoice{Kind::pullOff, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::bend(Bend value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<15>, std::move(value)}};
+    return TechnicalChoice{Kind::bend, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::tap(Tap value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<16>, std::move(value)}};
+    return TechnicalChoice{Kind::tap, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::heel(HeelToe value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<17>, std::move(value)}};
+    return TechnicalChoice{Kind::heel, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::toe(HeelToe value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<18>, std::move(value)}};
+    return TechnicalChoice{Kind::toe, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::fingernails(EmptyPlacement value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<19>, std::move(value)}};
+    return TechnicalChoice{Kind::fingernails, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::hole(Hole value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<20>, std::move(value)}};
+    return TechnicalChoice{Kind::hole, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::arrow(Arrow value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<21>, std::move(value)}};
+    return TechnicalChoice{Kind::arrow, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::handbell(Handbell value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<22>, std::move(value)}};
+    return TechnicalChoice{Kind::handbell, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::brassBend(EmptyPlacement value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<23>, std::move(value)}};
+    return TechnicalChoice{Kind::brassBend, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::flip(EmptyPlacement value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<24>, std::move(value)}};
+    return TechnicalChoice{Kind::flip, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::smear(EmptyPlacement value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<25>, std::move(value)}};
+    return TechnicalChoice{Kind::smear, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::open(EmptyPlacementSmufl value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<26>, std::move(value)}};
+    return TechnicalChoice{Kind::open, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::halfMuted(EmptyPlacementSmufl value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<27>, std::move(value)}};
+    return TechnicalChoice{Kind::halfMuted, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::harmonMute(HarmonMute value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<28>, std::move(value)}};
+    return TechnicalChoice{Kind::harmonMute, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::golpe(EmptyPlacement value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<29>, std::move(value)}};
+    return TechnicalChoice{Kind::golpe, std::move(value)};
 }
 
 TechnicalChoice TechnicalChoice::otherTechnical(OtherPlacementText value)
 {
-    return TechnicalChoice{Storage{std::in_place_index<30>, std::move(value)}};
+    return TechnicalChoice{Kind::otherTechnical, std::move(value)};
 }
 
 TechnicalChoice parseTechnicalChoice(Cursor &in, const ParseContext &context)

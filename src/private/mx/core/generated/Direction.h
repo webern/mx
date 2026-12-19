@@ -2,12 +2,11 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/DirectionType.h"
@@ -19,7 +18,6 @@
 #include "mx/core/generated/SystemRelation.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -32,8 +30,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class DirectionAttr : std::uint32_t;
-bool attributeOpsDirection(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kDirectionLayout;
 
 /// A direction is a musical indication that is not necessarily attached to a specific note. Two or
 /// more may be combined to indicate words followed by the start of a dashed line, the end of a wedge
@@ -45,9 +42,11 @@ bool attributeOpsDirection(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
 /// formatting attributes are carried over from the previous element by default.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Direction final
+class Direction final : public Packed<kDirectionLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<AboveBelow> placement() const noexcept MX_LIFETIMEBOUND;
     void setPlacement(std::optional<AboveBelow> value);
     OptRef<YesNo> directive() const noexcept MX_LIFETIMEBOUND;
@@ -69,24 +68,11 @@ class Direction final
     void setSound(std::optional<Sound> value);
     OptRef<Listening> listening() const noexcept MX_LIFETIMEBOUND;
     void setListening(std::optional<Listening> value);
-    bool operator==(const Direction &other) const = default;
-
-  private:
-    AttributeSet<DirectionAttr, &attributeOpsDirection> m_attributes;
-    OneOrMore<DirectionType> m_directionType;
-    std::optional<Offset> m_offset;
-    EditorialVoiceDirectionGroup m_editorialVoiceDirection{};
-    std::optional<PositiveInteger> m_staff;
-    BoxedOptional<Sound> m_sound;
-    BoxedOptional<Listening> m_listening;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Direction parseDirection(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseDirectionContent(Direction &out, Cursor &in, const ParseContext &context);
 
 void serializeDirection(const Direction &v, Emitter &out, const char *tag);
 

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/GlassValue.h"
 #include "mx/core/generated/SmuflPictogramGlyphName.h"
 
@@ -16,29 +17,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kGlassLayout;
+
 /// The glass type represents pictograms for glass percussion instruments. The smufl attribute is
 /// used to distinguish different SMuFL glyphs for wind chimes in the Chimes pictograms range,
 /// including those made of materials other than glass.
-class Glass final
+class Glass final : public Packed<kGlassLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const GlassValue &value() const noexcept;
     void setValue(GlassValue value);
-    bool operator==(const Glass &other) const = default;
-
-  private:
-    std::optional<SmuflPictogramGlyphName> m_smufl;
-    GlassValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Glass parseGlass(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseGlassContent(Glass &out, Cursor &in, const ParseContext &context);
 
 void serializeGlass(const Glass &v, Emitter &out, const char *tag);
 

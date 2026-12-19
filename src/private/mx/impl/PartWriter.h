@@ -13,6 +13,7 @@ namespace mx
 {
 namespace core
 {
+class PackContext;
 class PartwisePart;
 class ScoreInstrument;
 class ScorePart;
@@ -38,6 +39,7 @@ class PartWriter
     const int myTicksPerQuarter;
     mutable std::mutex myMutex;
     const ScoreWriter &myScoreWriter;
+    core::PackContext &myPackContext;
 
     const DiagnosticsContext &diagnostics() const;
     // Builds an id token from text, reporting text that is not a valid id.

@@ -2,9 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/ShowFrets.h"
 #include "mx/core/generated/StaffDetailsGroup.h"
@@ -14,7 +13,6 @@
 #include "mx/core/generated/StaffType.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -27,8 +25,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class StaffDetailsAttr : std::uint32_t;
-bool attributeOpsStaffDetails(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kStaffDetailsLayout;
 
 /// The staff-details element is used to indicate different types of staves. The optional number
 /// attribute specifies the staff number from top to bottom on the system, as with clef. The
@@ -38,9 +35,11 @@ bool attributeOpsStaffDetails(AttributeSlotOp op, std::uint32_t bit, AttributeSl
 /// empty part.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class StaffDetails final
+class StaffDetails final : public Packed<kStaffDetailsLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
     OptRef<ShowFrets> showFrets() const noexcept MX_LIFETIMEBOUND;
@@ -60,23 +59,11 @@ class StaffDetails final
     void setCapo(std::optional<NonNegativeInteger> value);
     OptRef<StaffSize> staffSize() const noexcept MX_LIFETIMEBOUND;
     void setStaffSize(std::optional<StaffSize> value);
-    bool operator==(const StaffDetails &other) const = default;
-
-  private:
-    AttributeSet<StaffDetailsAttr, &attributeOpsStaffDetails> m_attributes;
-    std::optional<StaffType> m_staffType;
-    BoxedOptional<StaffDetailsGroup> m_group;
-    std::vector<StaffTuning> m_staffTuning;
-    std::optional<NonNegativeInteger> m_capo;
-    BoxedOptional<StaffSize> m_staffSize;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 StaffDetails parseStaffDetails(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseStaffDetailsContent(StaffDetails &out, Cursor &in, const ParseContext &context);
 
 void serializeStaffDetails(const StaffDetails &v, Emitter &out, const char *tag);
 

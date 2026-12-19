@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,19 +14,35 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TimpaniBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+    };
+};
+
+constexpr auto kTimpaniFields = packFields({
+    packValue<SmuflPictogramGlyphName>(),
+});
+constinit const PackLayout kTimpaniLayout = packLayout(kTimpaniFields);
+
 OptRef<SmuflPictogramGlyphName> Timpani::smufl() const noexcept
 {
-    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
+    return packOptional<SmuflPictogramGlyphName>(handle(), kTimpaniLayout, TimpaniBit::smufl);
 }
 
 void Timpani::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kTimpaniLayout, TimpaniBit::smufl, std::move(value));
 }
 
 Timpani parseTimpani(Cursor &in, const ParseContext &context)
 {
-    Timpani out;
+    PackStage stage{in.scratch(), kTimpaniLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -34,35 +51,31 @@ Timpani parseTimpani(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflPictogramGlyphName>(TimpaniBit::smufl,
+                                               parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseTimpaniContent(out, in, context);
-    return out;
-}
-
-void parseTimpaniContent(Timpani &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Timpani out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeTimpani(const Timpani &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeTimpaniContent(v, out);
     out.end();

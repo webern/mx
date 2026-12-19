@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/EditorialGroup.h"
 #include "mx/core/generated/PositiveDivisions.h"
 
@@ -19,6 +19,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kBackupLayout;
+
 /// The backup and forward elements are required to coordinate multiple voices in one part, including
 /// music on multiple staves. The backup type is generally used to move between voices and staves.
 /// Thus the backup element does not include voice or staff elements. Duration values should always
@@ -26,26 +28,20 @@ class ParseContext;
 /// value.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Backup final
+class Backup final : public Packed<kBackupLayout>
 {
   public:
+    using Packed::Packed;
+
     const PositiveDivisions &duration() const noexcept;
     void setDuration(PositiveDivisions value);
     const EditorialGroup &editorial() const noexcept;
     void setEditorial(EditorialGroup value);
-    bool operator==(const Backup &other) const = default;
-
-  private:
-    PositiveDivisions m_duration{};
-    EditorialGroup m_editorial{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Backup parseBackup(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseBackupContent(Backup &out, Cursor &in, const ParseContext &context);
 
 void serializeBackup(const Backup &v, Emitter &out, const char *tag);
 

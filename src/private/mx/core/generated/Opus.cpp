@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,97 +14,95 @@
 namespace mx::core
 {
 
-// The optional attributes of Opus, numbered in schema order.
-enum class OpusAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OpusBit
 {
-    xlinkType,
-    xlinkRole,
-    xlinkTitle,
-    xlinkShow,
-    xlinkActuate,
+    enum : unsigned
+    {
+        packTagBit,
+        xlinkHref,
+        xlinkType,
+        xlinkRole,
+        xlinkTitle,
+        xlinkShow,
+        xlinkActuate,
+    };
 };
 
-bool attributeOpsOpus(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<OpusAttr>(bit))
-    {
-    case OpusAttr::xlinkType:
-        return attributeSlotOp<TypeType>(op, to, from);
-    case OpusAttr::xlinkRole:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case OpusAttr::xlinkTitle:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case OpusAttr::xlinkShow:
-        return attributeSlotOp<ShowType>(op, to, from);
-    case OpusAttr::xlinkActuate:
-        return attributeSlotOp<ActuateType>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kOpusFields = packFields({
+    packRequiredValue<CompactString>(),
+    packValue<TypeType>(),
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+    packValue<ShowType>(),
+    packValue<ActuateType>(),
+});
+constinit const PackLayout kOpusLayout = packLayout(kOpusFields);
 
 std::string_view Opus::xlinkHref() const noexcept
 {
-    return m_xlinkHref;
+    return packRequired<CompactString>(handle(), kOpusLayout, OpusBit::xlinkHref);
 }
 
 void Opus::setXlinkHref(CompactString value)
 {
-    m_xlinkHref = std::move(value);
+    packSetRequired<CompactString>(handle(), kOpusLayout, OpusBit::xlinkHref, std::move(value));
 }
 
 OptRef<TypeType> Opus::xlinkType() const noexcept
 {
-    return m_attributes.get<TypeType>(OpusAttr::xlinkType);
+    return packOptional<TypeType>(handle(), kOpusLayout, OpusBit::xlinkType);
 }
 
 void Opus::setXlinkType(std::optional<TypeType> value)
 {
-    m_attributes.set(OpusAttr::xlinkType, std::move(value));
+    packSetOptional(handle(), kOpusLayout, OpusBit::xlinkType, std::move(value));
 }
 
 OptRef<CompactString> Opus::xlinkRole() const noexcept
 {
-    return m_attributes.get<CompactString>(OpusAttr::xlinkRole);
+    return packOptional<CompactString>(handle(), kOpusLayout, OpusBit::xlinkRole);
 }
 
 void Opus::setXlinkRole(std::optional<CompactString> value)
 {
-    m_attributes.set(OpusAttr::xlinkRole, std::move(value));
+    packSetOptional(handle(), kOpusLayout, OpusBit::xlinkRole, std::move(value));
 }
 
 OptRef<CompactString> Opus::xlinkTitle() const noexcept
 {
-    return m_attributes.get<CompactString>(OpusAttr::xlinkTitle);
+    return packOptional<CompactString>(handle(), kOpusLayout, OpusBit::xlinkTitle);
 }
 
 void Opus::setXlinkTitle(std::optional<CompactString> value)
 {
-    m_attributes.set(OpusAttr::xlinkTitle, std::move(value));
+    packSetOptional(handle(), kOpusLayout, OpusBit::xlinkTitle, std::move(value));
 }
 
 OptRef<ShowType> Opus::xlinkShow() const noexcept
 {
-    return m_attributes.get<ShowType>(OpusAttr::xlinkShow);
+    return packOptional<ShowType>(handle(), kOpusLayout, OpusBit::xlinkShow);
 }
 
 void Opus::setXlinkShow(std::optional<ShowType> value)
 {
-    m_attributes.set(OpusAttr::xlinkShow, std::move(value));
+    packSetOptional(handle(), kOpusLayout, OpusBit::xlinkShow, std::move(value));
 }
 
 OptRef<ActuateType> Opus::xlinkActuate() const noexcept
 {
-    return m_attributes.get<ActuateType>(OpusAttr::xlinkActuate);
+    return packOptional<ActuateType>(handle(), kOpusLayout, OpusBit::xlinkActuate);
 }
 
 void Opus::setXlinkActuate(std::optional<ActuateType> value)
 {
-    m_attributes.set(OpusAttr::xlinkActuate, std::move(value));
+    packSetOptional(handle(), kOpusLayout, OpusBit::xlinkActuate, std::move(value));
 }
 
 Opus parseOpus(Cursor &in, const ParseContext &context)
 {
-    Opus out;
+    PackStage stage{in.scratch(), kOpusLayout};
     bool seen_xlinkHref = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -114,27 +113,28 @@ Opus parseOpus(Cursor &in, const ParseContext &context)
         if (a.name == "xlink:href")
         {
             seen_xlinkHref = true;
-            out.setXlinkHref(a.value);
+            stage.setRequired<CompactString>(OpusBit::xlinkHref, a.value);
         }
         else if (a.name == "xlink:type")
         {
-            out.setXlinkType(parseValue<TypeType>(a.value, context, in, "xlink:type"));
+            stage.set<TypeType>(OpusBit::xlinkType, parseValue<TypeType>(a.value, context, in, "xlink:type"));
         }
         else if (a.name == "xlink:role")
         {
-            out.setXlinkRole(a.value);
+            stage.set<CompactString>(OpusBit::xlinkRole, a.value);
         }
         else if (a.name == "xlink:title")
         {
-            out.setXlinkTitle(a.value);
+            stage.set<CompactString>(OpusBit::xlinkTitle, a.value);
         }
         else if (a.name == "xlink:show")
         {
-            out.setXlinkShow(parseValue<ShowType>(a.value, context, in, "xlink:show"));
+            stage.set<ShowType>(OpusBit::xlinkShow, parseValue<ShowType>(a.value, context, in, "xlink:show"));
         }
         else if (a.name == "xlink:actuate")
         {
-            out.setXlinkActuate(parseValue<ActuateType>(a.value, context, in, "xlink:actuate"));
+            stage.set<ActuateType>(OpusBit::xlinkActuate,
+                                   parseValue<ActuateType>(a.value, context, in, "xlink:actuate"));
         }
         else
         {
@@ -145,45 +145,40 @@ Opus parseOpus(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "xlink:href");
     }
-    parseOpusContent(out, in, context);
-    return out;
-}
-
-void parseOpusContent(Opus &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Opus out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeOpus(const Opus &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "xlink:href", v.xlinkHref());
-    if (v.xlinkType())
+    if (const auto present = v.xlinkType())
     {
-        setAttribute(out, "xlink:type", v.xlinkType()->toString());
+        setAttribute(out, "xlink:type", present->toString());
     }
-    if (v.xlinkRole())
+    if (const auto present = v.xlinkRole())
     {
-        setAttribute(out, "xlink:role", *v.xlinkRole());
+        setAttribute(out, "xlink:role", *present);
     }
-    if (v.xlinkTitle())
+    if (const auto present = v.xlinkTitle())
     {
-        setAttribute(out, "xlink:title", *v.xlinkTitle());
+        setAttribute(out, "xlink:title", *present);
     }
-    if (v.xlinkShow())
+    if (const auto present = v.xlinkShow())
     {
-        setAttribute(out, "xlink:show", v.xlinkShow()->toString());
+        setAttribute(out, "xlink:show", present->toString());
     }
-    if (v.xlinkActuate())
+    if (const auto present = v.xlinkActuate())
     {
-        setAttribute(out, "xlink:actuate", v.xlinkActuate()->toString());
+        setAttribute(out, "xlink:actuate", present->toString());
     }
     serializeOpusContent(v, out);
     out.end();

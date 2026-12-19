@@ -13,19 +13,23 @@
 namespace mx::core
 {
 
-NoteheadTextChoice::NoteheadTextChoice()
-{
-    *this = NoteheadTextChoice::displayText(FormattedText{});
-}
+// In the order of NoteheadTextChoice::Kind.
+constexpr PackAlternative kNoteheadTextChoiceAlternatives[] = {
+    packAlternative<FormattedText>(),
+    packAlternative<AccidentalText>(),
+};
+constinit const PackChoiceLayout kNoteheadTextChoiceLayout = packChoiceLayout(kNoteheadTextChoiceAlternatives, 0);
+
+NoteheadTextChoice::NoteheadTextChoice() = default;
 
 NoteheadTextChoice NoteheadTextChoice::displayText(FormattedText value)
 {
-    return NoteheadTextChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return NoteheadTextChoice{Kind::displayText, std::move(value)};
 }
 
 NoteheadTextChoice NoteheadTextChoice::accidentalText(AccidentalText value)
 {
-    return NoteheadTextChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return NoteheadTextChoice{Kind::accidentalText, std::move(value)};
 }
 
 NoteheadTextChoice parseNoteheadTextChoice(Cursor &in, const ParseContext &context)

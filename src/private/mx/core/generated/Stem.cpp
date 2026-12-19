@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,97 +14,95 @@
 namespace mx::core
 {
 
-// The optional attributes of Stem, numbered in schema order.
-enum class StemAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StemBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsStem(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<StemAttr>(bit))
-    {
-    case StemAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StemAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StemAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StemAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StemAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kStemFields = packFields({
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Color>(),
+    packRequiredValue<StemValue>(),
+});
+constinit const PackLayout kStemLayout = packLayout(kStemFields);
 
 OptRef<Tenths> Stem::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(StemAttr::defaultX);
+    return packOptional<Tenths>(handle(), kStemLayout, StemBit::defaultX);
 }
 
 void Stem::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(StemAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kStemLayout, StemBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Stem::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(StemAttr::defaultY);
+    return packOptional<Tenths>(handle(), kStemLayout, StemBit::defaultY);
 }
 
 void Stem::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(StemAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kStemLayout, StemBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Stem::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(StemAttr::relativeX);
+    return packOptional<Tenths>(handle(), kStemLayout, StemBit::relativeX);
 }
 
 void Stem::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(StemAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kStemLayout, StemBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Stem::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(StemAttr::relativeY);
+    return packOptional<Tenths>(handle(), kStemLayout, StemBit::relativeY);
 }
 
 void Stem::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(StemAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kStemLayout, StemBit::relativeY, std::move(value));
 }
 
 OptRef<Color> Stem::color() const noexcept
 {
-    return m_attributes.get<Color>(StemAttr::color);
+    return packOptional<Color>(handle(), kStemLayout, StemBit::color);
 }
 
 void Stem::setColor(std::optional<Color> value)
 {
-    m_attributes.set(StemAttr::color, std::move(value));
+    packSetOptional(handle(), kStemLayout, StemBit::color, std::move(value));
 }
 
 const StemValue &Stem::value() const noexcept
 {
-    return m_value;
+    return packRequired<StemValue>(handle(), kStemLayout, StemBit::value);
 }
 
 void Stem::setValue(StemValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<StemValue>(handle(), kStemLayout, StemBit::value, std::move(value));
 }
 
 Stem parseStem(Cursor &in, const ParseContext &context)
 {
-    Stem out;
+    PackStage stage{in.scratch(), kStemLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -112,66 +111,63 @@ Stem parseStem(Cursor &in, const ParseContext &context)
         }
         if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(StemBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(StemBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(StemBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(StemBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(StemBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseStemContent(out, in, context);
-    return out;
-}
-
-void parseStemContent(Stem &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<StemValue>(in.text(), context, in, nullptr));
+    stage.setRequired<StemValue>(StemBit::value, parseValue<StemValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Stem out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeStem(const Stem &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeStemContent(v, out);
     out.end();

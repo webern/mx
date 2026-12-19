@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,71 +14,71 @@
 namespace mx::core
 {
 
-// The optional attributes of Bookmark, numbered in schema order.
-enum class BookmarkAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BookmarkBit
 {
-    name,
-    element,
-    position,
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        name,
+        element,
+        position,
+    };
 };
 
-bool attributeOpsBookmark(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<BookmarkAttr>(bit))
-    {
-    case BookmarkAttr::name:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case BookmarkAttr::element:
-        return attributeSlotOp<NameToken>(op, to, from);
-    case BookmarkAttr::position:
-        return attributeSlotOp<PositiveInteger>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kBookmarkFields = packFields({
+    packRequiredValue<Token>(),
+    packValue<CompactString>(),
+    packValue<NameToken>(),
+    packValue<PositiveInteger>(),
+});
+constinit const PackLayout kBookmarkLayout = packLayout(kBookmarkFields);
 
 const Token &Bookmark::id() const noexcept
 {
-    return m_id;
+    return packRequired<Token>(handle(), kBookmarkLayout, BookmarkBit::id);
 }
 
 void Bookmark::setID(Token value)
 {
-    m_id = std::move(value);
+    packSetRequired<Token>(handle(), kBookmarkLayout, BookmarkBit::id, std::move(value));
 }
 
 OptRef<CompactString> Bookmark::name() const noexcept
 {
-    return m_attributes.get<CompactString>(BookmarkAttr::name);
+    return packOptional<CompactString>(handle(), kBookmarkLayout, BookmarkBit::name);
 }
 
 void Bookmark::setName(std::optional<CompactString> value)
 {
-    m_attributes.set(BookmarkAttr::name, std::move(value));
+    packSetOptional(handle(), kBookmarkLayout, BookmarkBit::name, std::move(value));
 }
 
 OptRef<NameToken> Bookmark::element() const noexcept
 {
-    return m_attributes.get<NameToken>(BookmarkAttr::element);
+    return packOptional<NameToken>(handle(), kBookmarkLayout, BookmarkBit::element);
 }
 
 void Bookmark::setElement(std::optional<NameToken> value)
 {
-    m_attributes.set(BookmarkAttr::element, std::move(value));
+    packSetOptional(handle(), kBookmarkLayout, BookmarkBit::element, std::move(value));
 }
 
 OptRef<PositiveInteger> Bookmark::position() const noexcept
 {
-    return m_attributes.get<PositiveInteger>(BookmarkAttr::position);
+    return packOptional<PositiveInteger>(handle(), kBookmarkLayout, BookmarkBit::position);
 }
 
 void Bookmark::setPosition(std::optional<PositiveInteger> value)
 {
-    m_attributes.set(BookmarkAttr::position, std::move(value));
+    packSetOptional(handle(), kBookmarkLayout, BookmarkBit::position, std::move(value));
 }
 
 Bookmark parseBookmark(Cursor &in, const ParseContext &context)
 {
-    Bookmark out;
+    PackStage stage{in.scratch(), kBookmarkLayout};
     bool seen_id = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -88,19 +89,20 @@ Bookmark parseBookmark(Cursor &in, const ParseContext &context)
         if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.setRequired<Token>(BookmarkBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else if (a.name == "name")
         {
-            out.setName(a.value);
+            stage.set<CompactString>(BookmarkBit::name, a.value);
         }
         else if (a.name == "element")
         {
-            out.setElement(parseValue<NameToken>(a.value, context, in, "element"));
+            stage.set<NameToken>(BookmarkBit::element, parseValue<NameToken>(a.value, context, in, "element"));
         }
         else if (a.name == "position")
         {
-            out.setPosition(parseValue<PositiveInteger>(a.value, context, in, "position"));
+            stage.set<PositiveInteger>(BookmarkBit::position,
+                                       parseValue<PositiveInteger>(a.value, context, in, "position"));
         }
         else
         {
@@ -111,37 +113,32 @@ Bookmark parseBookmark(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "id");
     }
-    parseBookmarkContent(out, in, context);
-    return out;
-}
-
-void parseBookmarkContent(Bookmark &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Bookmark out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeBookmark(const Bookmark &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "id", v.id().toString());
-    if (v.name())
+    if (const auto present = v.name())
     {
-        setAttribute(out, "name", *v.name());
+        setAttribute(out, "name", *present);
     }
-    if (v.element())
+    if (const auto present = v.element())
     {
-        setAttribute(out, "element", v.element()->toString());
+        setAttribute(out, "element", present->toString());
     }
-    if (v.position())
+    if (const auto present = v.position())
     {
-        setAttribute(out, "position", v.position()->toString());
+        setAttribute(out, "position", present->toString());
     }
     serializeBookmarkContent(v, out);
     out.end();

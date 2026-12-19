@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/EmptyPlacement.h"
 #include "mx/core/generated/YesNo.h"
 
@@ -16,6 +17,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+/// The layout of the attributes that HeelToe adds to its base class.
+extern const PackLayout kHeelToeLayout;
+
 /// The heel and toe elements are used with organ pedals. The substitution value is "no" if the
 /// attribute is not present.
 /// The schema's complexContent extension: non-polymorphic public
@@ -23,16 +27,60 @@ class ParseContext;
 class HeelToe : public EmptyPlacement
 {
   public:
+    HeelToe() = default;
+
+    /// See Packed.
+    explicit HeelToe(PackContext &context) : EmptyPlacement{packMakeWith<EmptyPlacement>(context)}, m_added{context}
+    {
+    }
+
+    /// See Packed.
+    HeelToe(PackPackedCopy, const HeelToe &other)
+        : EmptyPlacement{packPackedCopyOf<EmptyPlacement>(other)}, m_added{kPackPackedCopy, other.m_added}
+    {
+    }
+
     OptRef<YesNo> substitution() const noexcept MX_LIFETIMEBOUND;
     void setSubstitution(std::optional<YesNo> value);
     bool operator==(const HeelToe &other) const = default;
 
+    /// See Packed. A class that has two handles has to do this for both.
+    void packSettle(PackArena *arena);
+
   private:
-    std::optional<YesNo> m_substitution;
+    friend struct PackParsing;
+
+    /// See PackParsing::seal.
+    void packSeal(PackArena *arena);
+
+    // The handle in the base class only has the members of the base class. The
+    // attributes that are added here have a handle of their own.
+    class Added final : public Packed<kHeelToeLayout>
+    {
+      public:
+        using Packed::handle;
+        using Packed::Packed;
+    };
+
+    // These hide the functions of the base class, which return the first handle.
+    const PackHandle &handle() const noexcept
+    {
+        return m_added.handle();
+    }
+
+    PackHandle &handle() noexcept
+    {
+        return m_added.handle();
+    }
+
+    Added m_added;
 };
 
+/// Both handles can be moved by copying their bytes. See PackHandle.
+template <> inline constexpr bool kRelocatable<HeelToe> = true;
+
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 HeelToe parseHeelToe(Cursor &in, const ParseContext &context);
 
 void serializeHeelToe(const HeelToe &v, Emitter &out, const char *tag);

@@ -2,11 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Divisions.h"
 #include "mx/core/generated/NonNegativeDecimal.h"
@@ -18,7 +17,6 @@
 #include "mx/core/generated/YesNo.h"
 #include "mx/core/generated/YesNoNumber.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -31,8 +29,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class SoundAttr : std::uint32_t;
-bool attributeOpsSound(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kSoundLayout;
 
 /// The sound element contains general playback parameters. They can stand alone within a
 /// part/measure, or be a component element within a direction. Tempo is expressed in quarter notes
@@ -74,9 +71,11 @@ bool attributeOpsSound(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 /// in particular hardware configurations.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Sound final
+class Sound final : public Packed<kSoundLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<NonNegativeDecimal> tempo() const noexcept MX_LIFETIMEBOUND;
     void setTempo(std::optional<NonNegativeDecimal> value);
     OptRef<NonNegativeDecimal> dynamics() const noexcept MX_LIFETIMEBOUND;
@@ -120,21 +119,11 @@ class Sound final
     void setSwing(std::optional<Swing> value);
     OptRef<Offset> offset() const noexcept MX_LIFETIMEBOUND;
     void setOffset(std::optional<Offset> value);
-    bool operator==(const Sound &other) const = default;
-
-  private:
-    AttributeSet<SoundAttr, &attributeOpsSound> m_attributes;
-    std::vector<SoundGroup> m_group;
-    BoxedOptional<Swing> m_swing;
-    std::optional<Offset> m_offset;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Sound parseSound(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseSoundContent(Sound &out, Cursor &in, const ParseContext &context);
 
 void serializeSound(const Sound &v, Emitter &out, const char *tag);
 

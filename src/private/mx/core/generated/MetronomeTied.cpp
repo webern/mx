@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,19 +14,35 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MetronomeTiedBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+    };
+};
+
+constexpr auto kMetronomeTiedFields = packFields({
+    packRequiredValue<StartStop>(),
+});
+constinit const PackLayout kMetronomeTiedLayout = packLayout(kMetronomeTiedFields);
+
 const StartStop &MetronomeTied::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kMetronomeTiedLayout, MetronomeTiedBit::type);
 }
 
 void MetronomeTied::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kMetronomeTiedLayout, MetronomeTiedBit::type, std::move(value));
 }
 
 MetronomeTied parseMetronomeTied(Cursor &in, const ParseContext &context)
 {
-    MetronomeTied out;
+    PackStage stage{in.scratch(), kMetronomeTiedLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -36,7 +53,7 @@ MetronomeTied parseMetronomeTied(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(MetronomeTiedBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else
         {
@@ -47,20 +64,15 @@ MetronomeTied parseMetronomeTied(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseMetronomeTiedContent(out, in, context);
-    return out;
-}
-
-void parseMetronomeTiedContent(MetronomeTied &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    MetronomeTied out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeMetronomeTied(const MetronomeTied &v, Emitter &out, const char *tag)

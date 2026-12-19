@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,175 +14,167 @@
 namespace mx::core
 {
 
-// The optional attributes of Fermata, numbered in schema order.
-enum class FermataAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FermataBit
 {
-    type,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        id,
+        value,
+    };
 };
 
-bool attributeOpsFermata(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<FermataAttr>(bit))
-    {
-    case FermataAttr::type:
-        return attributeSlotOp<UprightInverted>(op, to, from);
-    case FermataAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FermataAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FermataAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FermataAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FermataAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case FermataAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case FermataAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case FermataAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case FermataAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case FermataAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kFermataFields = packFields({
+    packValue<UprightInverted>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<Token>(),
+    packRequiredValue<FermataShape>(),
+});
+constinit const PackLayout kFermataLayout = packLayout(kFermataFields);
 
 OptRef<UprightInverted> Fermata::type() const noexcept
 {
-    return m_attributes.get<UprightInverted>(FermataAttr::type);
+    return packOptional<UprightInverted>(handle(), kFermataLayout, FermataBit::type);
 }
 
 void Fermata::setType(std::optional<UprightInverted> value)
 {
-    m_attributes.set(FermataAttr::type, std::move(value));
+    packSetOptional(handle(), kFermataLayout, FermataBit::type, std::move(value));
 }
 
 OptRef<Tenths> Fermata::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(FermataAttr::defaultX);
+    return packOptional<Tenths>(handle(), kFermataLayout, FermataBit::defaultX);
 }
 
 void Fermata::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(FermataAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kFermataLayout, FermataBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Fermata::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(FermataAttr::defaultY);
+    return packOptional<Tenths>(handle(), kFermataLayout, FermataBit::defaultY);
 }
 
 void Fermata::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(FermataAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kFermataLayout, FermataBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Fermata::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(FermataAttr::relativeX);
+    return packOptional<Tenths>(handle(), kFermataLayout, FermataBit::relativeX);
 }
 
 void Fermata::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(FermataAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kFermataLayout, FermataBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Fermata::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(FermataAttr::relativeY);
+    return packOptional<Tenths>(handle(), kFermataLayout, FermataBit::relativeY);
 }
 
 void Fermata::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(FermataAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kFermataLayout, FermataBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Fermata::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(FermataAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kFermataLayout, FermataBit::fontFamily);
 }
 
 void Fermata::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(FermataAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kFermataLayout, FermataBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Fermata::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(FermataAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kFermataLayout, FermataBit::fontStyle);
 }
 
 void Fermata::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(FermataAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kFermataLayout, FermataBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Fermata::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(FermataAttr::fontSize);
+    return packOptional<FontSize>(handle(), kFermataLayout, FermataBit::fontSize);
 }
 
 void Fermata::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(FermataAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kFermataLayout, FermataBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Fermata::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(FermataAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kFermataLayout, FermataBit::fontWeight);
 }
 
 void Fermata::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(FermataAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kFermataLayout, FermataBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Fermata::color() const noexcept
 {
-    return m_attributes.get<Color>(FermataAttr::color);
+    return packOptional<Color>(handle(), kFermataLayout, FermataBit::color);
 }
 
 void Fermata::setColor(std::optional<Color> value)
 {
-    m_attributes.set(FermataAttr::color, std::move(value));
+    packSetOptional(handle(), kFermataLayout, FermataBit::color, std::move(value));
 }
 
 OptRef<Token> Fermata::id() const noexcept
 {
-    return m_attributes.get<Token>(FermataAttr::id);
+    return packOptional<Token>(handle(), kFermataLayout, FermataBit::id);
 }
 
 void Fermata::setID(std::optional<Token> value)
 {
-    m_attributes.set(FermataAttr::id, std::move(value));
+    packSetOptional(handle(), kFermataLayout, FermataBit::id, std::move(value));
 }
 
 const FermataShape &Fermata::value() const noexcept
 {
-    return m_value;
+    return packRequired<FermataShape>(handle(), kFermataLayout, FermataBit::value);
 }
 
 void Fermata::setValue(FermataShape value)
 {
-    m_value = std::move(value);
+    packSetRequired<FermataShape>(handle(), kFermataLayout, FermataBit::value, std::move(value));
 }
 
 Fermata parseFermata(Cursor &in, const ParseContext &context)
 {
-    Fermata out;
+    PackStage stage{in.scratch(), kFermataLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -190,114 +183,111 @@ Fermata parseFermata(Cursor &in, const ParseContext &context)
         }
         if (a.name == "type")
         {
-            out.setType(parseValue<UprightInverted>(a.value, context, in, "type"));
+            stage.set<UprightInverted>(FermataBit::type, parseValue<UprightInverted>(a.value, context, in, "type"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(FermataBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(FermataBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(FermataBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(FermataBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(FermataBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(FermataBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(FermataBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(FermataBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(FermataBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(FermataBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseFermataContent(out, in, context);
-    return out;
-}
-
-void parseFermataContent(Fermata &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<FermataShape>(in.text(), context, in, nullptr));
+    stage.setRequired<FermataShape>(FermataBit::value, parseValue<FermataShape>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Fermata out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeFermata(const Fermata &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.type())
+    if (const auto present = v.type())
     {
-        setAttribute(out, "type", v.type()->toString());
+        setAttribute(out, "type", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeFermataContent(v, out);
     out.end();

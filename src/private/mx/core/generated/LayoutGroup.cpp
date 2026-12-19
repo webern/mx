@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,71 +14,93 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LayoutGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        pageLayout,
+        systemLayout,
+        staffLayout,
+    };
+};
+
+constexpr auto kLayoutGroupFields = packFields({
+    packValue<PageLayout>(),
+    packValue<SystemLayout>(),
+    packList<StaffLayout>(),
+});
+constinit const PackLayout kLayoutGroupLayout = packLayout(kLayoutGroupFields);
+
 OptRef<PageLayout> LayoutGroup::pageLayout() const noexcept
 {
-    return OptRef<PageLayout>::of(m_pageLayout);
+    return packOptional<PageLayout>(handle(), kLayoutGroupLayout, LayoutGroupBit::pageLayout);
 }
 
 void LayoutGroup::setPageLayout(std::optional<PageLayout> value)
 {
-    m_pageLayout = std::move(value);
+    packSetOptional(handle(), kLayoutGroupLayout, LayoutGroupBit::pageLayout, std::move(value));
 }
 
 OptRef<SystemLayout> LayoutGroup::systemLayout() const noexcept
 {
-    return OptRef<SystemLayout>::of(m_systemLayout);
+    return packOptional<SystemLayout>(handle(), kLayoutGroupLayout, LayoutGroupBit::systemLayout);
 }
 
 void LayoutGroup::setSystemLayout(std::optional<SystemLayout> value)
 {
-    m_systemLayout = std::move(value);
+    packSetOptional(handle(), kLayoutGroupLayout, LayoutGroupBit::systemLayout, std::move(value));
 }
 
 std::span<const StaffLayout> LayoutGroup::staffLayout() const noexcept
 {
-    return m_staffLayout;
+    return packSpan<StaffLayout>(handle(), kLayoutGroupLayout, LayoutGroupBit::staffLayout);
 }
 
 void LayoutGroup::addStaffLayout(StaffLayout value)
 {
-    m_staffLayout.push_back(std::move(value));
+    packAdd<StaffLayout>(handle(), kLayoutGroupLayout, LayoutGroupBit::staffLayout, std::move(value));
 }
 
 void LayoutGroup::setStaffLayout(std::vector<StaffLayout> value)
 {
-    m_staffLayout = std::move(value);
+    packSetList(handle(), kLayoutGroupLayout, LayoutGroupBit::staffLayout, std::move(value));
 }
 
 LayoutGroup parseLayoutGroup(Cursor &in, const ParseContext &context)
 {
-    LayoutGroup out;
+    PackStage stage{in.scratch(), kLayoutGroupLayout};
     if (in.is("page-layout"))
     {
-        out.setPageLayout(parsePageLayout(in, context));
+        stage.set<PageLayout>(LayoutGroupBit::pageLayout, parsePageLayout(in, context));
         in.next();
     }
     if (in.is("system-layout"))
     {
-        out.setSystemLayout(parseSystemLayout(in, context));
+        stage.set<SystemLayout>(LayoutGroupBit::systemLayout, parseSystemLayout(in, context));
         in.next();
     }
     while (in.is("staff-layout"))
     {
-        out.addStaffLayout(parseStaffLayout(in, context));
+        stage.add<StaffLayout>(LayoutGroupBit::staffLayout, parseStaffLayout(in, context));
         in.next();
     }
+    LayoutGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
 void serializeLayoutGroup(const LayoutGroup &v, Emitter &out)
 {
-    if (v.pageLayout())
+    if (const auto present = v.pageLayout())
     {
-        serializePageLayout(*v.pageLayout(), out, "page-layout");
+        serializePageLayout(*present, out, "page-layout");
     }
-    if (v.systemLayout())
+    if (const auto present = v.systemLayout())
     {
-        serializeSystemLayout(*v.systemLayout(), out, "system-layout");
+        serializeSystemLayout(*present, out, "system-layout");
     }
     for (const auto &item : v.staffLayout())
     {

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BackupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        duration,
+        editorial,
+    };
+};
+
+constexpr auto kBackupFields = packFields({
+    packRequiredValue<PositiveDivisions>(),
+    packRequiredValue<EditorialGroup>(),
+});
+constinit const PackLayout kBackupLayout = packLayout(kBackupFields);
+
 const PositiveDivisions &Backup::duration() const noexcept
 {
-    return m_duration;
+    return packRequired<PositiveDivisions>(handle(), kBackupLayout, BackupBit::duration);
 }
 
 void Backup::setDuration(PositiveDivisions value)
 {
-    m_duration = std::move(value);
+    packSetRequired<PositiveDivisions>(handle(), kBackupLayout, BackupBit::duration, std::move(value));
 }
 
 const EditorialGroup &Backup::editorial() const noexcept
 {
-    return m_editorial;
+    return packRequired<EditorialGroup>(handle(), kBackupLayout, BackupBit::editorial);
 }
 
 void Backup::setEditorial(EditorialGroup value)
 {
-    m_editorial = std::move(value);
+    packSetRequired<EditorialGroup>(handle(), kBackupLayout, BackupBit::editorial, std::move(value));
 }
 
 Backup parseBackup(Cursor &in, const ParseContext &context)
 {
-    Backup out;
+    PackStage stage{in.scratch(), kBackupLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,16 +63,11 @@ Backup parseBackup(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseBackupContent(out, in, context);
-    return out;
-}
-
-void parseBackupContent(Backup &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("duration"))
     {
-        out.setDuration(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        stage.setRequired<PositiveDivisions>(BackupBit::duration,
+                                             parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -62,7 +76,7 @@ void parseBackupContent(Backup &out, Cursor &in, const ParseContext &context)
     }
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(BackupBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.atElement())
     {
@@ -73,6 +87,9 @@ void parseBackupContent(Backup &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Backup out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeBackup(const Backup &v, Emitter &out, const char *tag)

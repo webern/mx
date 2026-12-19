@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Result.h"
 #include "mx/core/generated/FullNoteGroup.h"
 #include "mx/core/generated/PositiveDivisions.h"
@@ -21,12 +21,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kNormalNoteGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class NormalNoteGroup final
+class NormalNoteGroup final : public Packed<kNormalNoteGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const FullNoteGroup &fullNote() const noexcept;
     void setFullNote(FullNoteGroup value);
     const PositiveDivisions &duration() const noexcept;
@@ -35,17 +39,12 @@ class NormalNoteGroup final
     /// Bounded by the schema: at most 2 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addTie(Tie value);
-    void clearTie() noexcept;
-    bool operator==(const NormalNoteGroup &other) const = default;
-
-  private:
-    FullNoteGroup m_fullNote{};
-    PositiveDivisions m_duration{};
-    std::vector<Tie> m_tie;
+    void clearTie();
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context);
 
 void serializeNormalNoteGroup(const NormalNoteGroup &v, Emitter &out);

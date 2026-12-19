@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,150 +14,155 @@
 namespace mx::core
 {
 
-// The optional attributes of Print, numbered in schema order.
-enum class PrintAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PrintBit
 {
-    staffSpacing,
-    newSystem,
-    newPage,
-    blankPage,
-    pageNumber,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        staffSpacing,
+        newSystem,
+        newPage,
+        blankPage,
+        pageNumber,
+        id,
+        layout,
+        measureLayout,
+        measureNumbering,
+        partNameDisplay,
+        partAbbreviationDisplay,
+    };
 };
 
-bool attributeOpsPrint(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<PrintAttr>(bit))
-    {
-    case PrintAttr::staffSpacing:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PrintAttr::newSystem:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case PrintAttr::newPage:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case PrintAttr::blankPage:
-        return attributeSlotOp<PositiveInteger>(op, to, from);
-    case PrintAttr::pageNumber:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case PrintAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kPrintFields = packFields({
+    packValue<Tenths>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<PositiveInteger>(),
+    packValue<CompactString>(),
+    packValue<Token>(),
+    packRequiredValue<LayoutGroup>(),
+    packValue<MeasureLayout>(),
+    packValue<MeasureNumbering>(),
+    packValue<NameDisplay>(),
+    packValue<NameDisplay>(),
+});
+constinit const PackLayout kPrintLayout = packLayout(kPrintFields);
 
 OptRef<Tenths> Print::staffSpacing() const noexcept
 {
-    return m_attributes.get<Tenths>(PrintAttr::staffSpacing);
+    return packOptional<Tenths>(handle(), kPrintLayout, PrintBit::staffSpacing);
 }
 
 void Print::setStaffSpacing(std::optional<Tenths> value)
 {
-    m_attributes.set(PrintAttr::staffSpacing, std::move(value));
+    packSetOptional(handle(), kPrintLayout, PrintBit::staffSpacing, std::move(value));
 }
 
 OptRef<YesNo> Print::newSystem() const noexcept
 {
-    return m_attributes.get<YesNo>(PrintAttr::newSystem);
+    return packOptional<YesNo>(handle(), kPrintLayout, PrintBit::newSystem);
 }
 
 void Print::setNewSystem(std::optional<YesNo> value)
 {
-    m_attributes.set(PrintAttr::newSystem, std::move(value));
+    packSetOptional(handle(), kPrintLayout, PrintBit::newSystem, std::move(value));
 }
 
 OptRef<YesNo> Print::newPage() const noexcept
 {
-    return m_attributes.get<YesNo>(PrintAttr::newPage);
+    return packOptional<YesNo>(handle(), kPrintLayout, PrintBit::newPage);
 }
 
 void Print::setNewPage(std::optional<YesNo> value)
 {
-    m_attributes.set(PrintAttr::newPage, std::move(value));
+    packSetOptional(handle(), kPrintLayout, PrintBit::newPage, std::move(value));
 }
 
 OptRef<PositiveInteger> Print::blankPage() const noexcept
 {
-    return m_attributes.get<PositiveInteger>(PrintAttr::blankPage);
+    return packOptional<PositiveInteger>(handle(), kPrintLayout, PrintBit::blankPage);
 }
 
 void Print::setBlankPage(std::optional<PositiveInteger> value)
 {
-    m_attributes.set(PrintAttr::blankPage, std::move(value));
+    packSetOptional(handle(), kPrintLayout, PrintBit::blankPage, std::move(value));
 }
 
 OptRef<CompactString> Print::pageNumber() const noexcept
 {
-    return m_attributes.get<CompactString>(PrintAttr::pageNumber);
+    return packOptional<CompactString>(handle(), kPrintLayout, PrintBit::pageNumber);
 }
 
 void Print::setPageNumber(std::optional<CompactString> value)
 {
-    m_attributes.set(PrintAttr::pageNumber, std::move(value));
+    packSetOptional(handle(), kPrintLayout, PrintBit::pageNumber, std::move(value));
 }
 
 OptRef<Token> Print::id() const noexcept
 {
-    return m_attributes.get<Token>(PrintAttr::id);
+    return packOptional<Token>(handle(), kPrintLayout, PrintBit::id);
 }
 
 void Print::setID(std::optional<Token> value)
 {
-    m_attributes.set(PrintAttr::id, std::move(value));
+    packSetOptional(handle(), kPrintLayout, PrintBit::id, std::move(value));
 }
 
 const LayoutGroup &Print::layout() const noexcept
 {
-    return m_layout;
+    return packRequired<LayoutGroup>(handle(), kPrintLayout, PrintBit::layout);
 }
 
 void Print::setLayout(LayoutGroup value)
 {
-    m_layout = std::move(value);
+    packSetRequired<LayoutGroup>(handle(), kPrintLayout, PrintBit::layout, std::move(value));
 }
 
 OptRef<MeasureLayout> Print::measureLayout() const noexcept
 {
-    return OptRef<MeasureLayout>::of(m_measureLayout);
+    return packOptional<MeasureLayout>(handle(), kPrintLayout, PrintBit::measureLayout);
 }
 
 void Print::setMeasureLayout(std::optional<MeasureLayout> value)
 {
-    m_measureLayout = std::move(value);
+    packSetOptional(handle(), kPrintLayout, PrintBit::measureLayout, std::move(value));
 }
 
 OptRef<MeasureNumbering> Print::measureNumbering() const noexcept
 {
-    return OptRef<MeasureNumbering>::of(m_measureNumbering);
+    return packOptional<MeasureNumbering>(handle(), kPrintLayout, PrintBit::measureNumbering);
 }
 
 void Print::setMeasureNumbering(std::optional<MeasureNumbering> value)
 {
-    m_measureNumbering = std::move(value);
+    packSetOptional(handle(), kPrintLayout, PrintBit::measureNumbering, std::move(value));
 }
 
 OptRef<NameDisplay> Print::partNameDisplay() const noexcept
 {
-    return OptRef<NameDisplay>::of(m_partNameDisplay);
+    return packOptional<NameDisplay>(handle(), kPrintLayout, PrintBit::partNameDisplay);
 }
 
 void Print::setPartNameDisplay(std::optional<NameDisplay> value)
 {
-    m_partNameDisplay = std::move(value);
+    packSetOptional(handle(), kPrintLayout, PrintBit::partNameDisplay, std::move(value));
 }
 
 OptRef<NameDisplay> Print::partAbbreviationDisplay() const noexcept
 {
-    return OptRef<NameDisplay>::of(m_partAbbreviationDisplay);
+    return packOptional<NameDisplay>(handle(), kPrintLayout, PrintBit::partAbbreviationDisplay);
 }
 
 void Print::setPartAbbreviationDisplay(std::optional<NameDisplay> value)
 {
-    m_partAbbreviationDisplay = std::move(value);
+    packSetOptional(handle(), kPrintLayout, PrintBit::partAbbreviationDisplay, std::move(value));
 }
 
 Print parsePrint(Cursor &in, const ParseContext &context)
 {
-    Print out;
+    PackStage stage{in.scratch(), kPrintLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -165,62 +171,57 @@ Print parsePrint(Cursor &in, const ParseContext &context)
         }
         if (a.name == "staff-spacing")
         {
-            out.setStaffSpacing(parseValue<Tenths>(a.value, context, in, "staff-spacing"));
+            stage.set<Tenths>(PrintBit::staffSpacing, parseValue<Tenths>(a.value, context, in, "staff-spacing"));
         }
         else if (a.name == "new-system")
         {
-            out.setNewSystem(parseValue<YesNo>(a.value, context, in, "new-system"));
+            stage.set<YesNo>(PrintBit::newSystem, parseValue<YesNo>(a.value, context, in, "new-system"));
         }
         else if (a.name == "new-page")
         {
-            out.setNewPage(parseValue<YesNo>(a.value, context, in, "new-page"));
+            stage.set<YesNo>(PrintBit::newPage, parseValue<YesNo>(a.value, context, in, "new-page"));
         }
         else if (a.name == "blank-page")
         {
-            out.setBlankPage(parseValue<PositiveInteger>(a.value, context, in, "blank-page"));
+            stage.set<PositiveInteger>(PrintBit::blankPage,
+                                       parseValue<PositiveInteger>(a.value, context, in, "blank-page"));
         }
         else if (a.name == "page-number")
         {
-            out.setPageNumber(a.value);
+            stage.set<CompactString>(PrintBit::pageNumber, a.value);
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(PrintBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parsePrintContent(out, in, context);
-    return out;
-}
-
-void parsePrintContent(Print &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("page-layout") || in.is("system-layout") || in.is("staff-layout")))
     {
-        out.setLayout(parseLayoutGroup(in, context));
+        stage.setRequired<LayoutGroup>(PrintBit::layout, parseLayoutGroup(in, context));
     }
     if (in.is("measure-layout"))
     {
-        out.setMeasureLayout(parseMeasureLayout(in, context));
+        stage.set<MeasureLayout>(PrintBit::measureLayout, parseMeasureLayout(in, context));
         in.next();
     }
     if (in.is("measure-numbering"))
     {
-        out.setMeasureNumbering(parseMeasureNumbering(in, context));
+        stage.set<MeasureNumbering>(PrintBit::measureNumbering, parseMeasureNumbering(in, context));
         in.next();
     }
     if (in.is("part-name-display"))
     {
-        out.setPartNameDisplay(parseNameDisplay(in, context));
+        stage.set<NameDisplay>(PrintBit::partNameDisplay, parseNameDisplay(in, context));
         in.next();
     }
     if (in.is("part-abbreviation-display"))
     {
-        out.setPartAbbreviationDisplay(parseNameDisplay(in, context));
+        stage.set<NameDisplay>(PrintBit::partAbbreviationDisplay, parseNameDisplay(in, context));
         in.next();
     }
     if (in.atElement())
@@ -233,34 +234,37 @@ void parsePrintContent(Print &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Print out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePrint(const Print &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.staffSpacing())
+    if (const auto present = v.staffSpacing())
     {
-        setAttribute(out, "staff-spacing", v.staffSpacing()->toString());
+        setAttribute(out, "staff-spacing", present->toString());
     }
-    if (v.newSystem())
+    if (const auto present = v.newSystem())
     {
-        setAttribute(out, "new-system", v.newSystem()->toString());
+        setAttribute(out, "new-system", present->toString());
     }
-    if (v.newPage())
+    if (const auto present = v.newPage())
     {
-        setAttribute(out, "new-page", v.newPage()->toString());
+        setAttribute(out, "new-page", present->toString());
     }
-    if (v.blankPage())
+    if (const auto present = v.blankPage())
     {
-        setAttribute(out, "blank-page", v.blankPage()->toString());
+        setAttribute(out, "blank-page", present->toString());
     }
-    if (v.pageNumber())
+    if (const auto present = v.pageNumber())
     {
-        setAttribute(out, "page-number", *v.pageNumber());
+        setAttribute(out, "page-number", *present);
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializePrintContent(v, out);
     out.end();
@@ -269,21 +273,21 @@ void serializePrint(const Print &v, Emitter &out, const char *tag)
 void serializePrintContent(const Print &v, Emitter &out)
 {
     serializeLayoutGroup(v.layout(), out);
-    if (v.measureLayout())
+    if (const auto present = v.measureLayout())
     {
-        serializeMeasureLayout(*v.measureLayout(), out, "measure-layout");
+        serializeMeasureLayout(*present, out, "measure-layout");
     }
-    if (v.measureNumbering())
+    if (const auto present = v.measureNumbering())
     {
-        serializeMeasureNumbering(*v.measureNumbering(), out, "measure-numbering");
+        serializeMeasureNumbering(*present, out, "measure-numbering");
     }
-    if (v.partNameDisplay())
+    if (const auto present = v.partNameDisplay())
     {
-        serializeNameDisplay(*v.partNameDisplay(), out, "part-name-display");
+        serializeNameDisplay(*present, out, "part-name-display");
     }
-    if (v.partAbbreviationDisplay())
+    if (const auto present = v.partAbbreviationDisplay())
     {
-        serializeNameDisplay(*v.partAbbreviationDisplay(), out, "part-abbreviation-display");
+        serializeNameDisplay(*present, out, "part-abbreviation-display");
     }
 }
 

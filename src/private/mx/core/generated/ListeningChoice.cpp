@@ -13,19 +13,23 @@
 namespace mx::core
 {
 
-ListeningChoice::ListeningChoice()
-{
-    *this = ListeningChoice::sync(Sync{});
-}
+// In the order of ListeningChoice::Kind.
+constexpr PackAlternative kListeningChoiceAlternatives[] = {
+    packAlternative<Sync>(),
+    packAlternative<OtherListening>(),
+};
+constinit const PackChoiceLayout kListeningChoiceLayout = packChoiceLayout(kListeningChoiceAlternatives, 0);
+
+ListeningChoice::ListeningChoice() = default;
 
 ListeningChoice ListeningChoice::sync(Sync value)
 {
-    return ListeningChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return ListeningChoice{Kind::sync, std::move(value)};
 }
 
 ListeningChoice ListeningChoice::otherListening(OtherListening value)
 {
-    return ListeningChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return ListeningChoice{Kind::otherListening, std::move(value)};
 }
 
 ListeningChoice parseListeningChoice(Cursor &in, const ParseContext &context)

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,147 +14,177 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ScoreHeaderGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        work,
+        movementNumber,
+        movementTitle,
+        identification,
+        defaults,
+        partList,
+        credit,
+    };
+};
+
+constexpr auto kScoreHeaderGroupFields = packFields({
+    packValue<Work>(),
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+    packValue<Identification>(),
+    packValue<Defaults>(),
+    packRequiredValue<PartList>(),
+    packList<Credit>(),
+});
+constinit const PackLayout kScoreHeaderGroupLayout = packLayout(kScoreHeaderGroupFields);
+
 OptRef<Work> ScoreHeaderGroup::work() const noexcept
 {
-    return OptRef<Work>::of(m_work);
+    return packOptional<Work>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::work);
 }
 
 void ScoreHeaderGroup::setWork(std::optional<Work> value)
 {
-    m_work = std::move(value);
+    packSetOptional(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::work, std::move(value));
 }
 
 OptRef<CompactString> ScoreHeaderGroup::movementNumber() const noexcept
 {
-    return OptRef<CompactString>::of(m_movementNumber);
+    return packOptional<CompactString>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::movementNumber);
 }
 
 void ScoreHeaderGroup::setMovementNumber(std::optional<CompactString> value)
 {
-    m_movementNumber = std::move(value);
+    packSetOptional(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::movementNumber, std::move(value));
 }
 
 OptRef<CompactString> ScoreHeaderGroup::movementTitle() const noexcept
 {
-    return OptRef<CompactString>::of(m_movementTitle);
+    return packOptional<CompactString>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::movementTitle);
 }
 
 void ScoreHeaderGroup::setMovementTitle(std::optional<CompactString> value)
 {
-    m_movementTitle = std::move(value);
+    packSetOptional(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::movementTitle, std::move(value));
 }
 
 OptRef<Identification> ScoreHeaderGroup::identification() const noexcept
 {
-    return OptRef<Identification>::of(m_identification);
+    return packOptional<Identification>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::identification);
 }
 
 void ScoreHeaderGroup::setIdentification(std::optional<Identification> value)
 {
-    m_identification = std::move(value);
+    packSetOptional(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::identification, std::move(value));
 }
 
 OptRef<Defaults> ScoreHeaderGroup::defaults() const noexcept
 {
-    return OptRef<Defaults>::of(m_defaults);
+    return packOptional<Defaults>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::defaults);
 }
 
 void ScoreHeaderGroup::setDefaults(std::optional<Defaults> value)
 {
-    m_defaults = std::move(value);
+    packSetOptional(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::defaults, std::move(value));
 }
 
 std::span<const Credit> ScoreHeaderGroup::credit() const noexcept
 {
-    return m_credit;
+    return packSpan<Credit>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::credit);
 }
 
 void ScoreHeaderGroup::addCredit(Credit value)
 {
-    m_credit.push_back(std::move(value));
+    packAdd<Credit>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::credit, std::move(value));
 }
 
 void ScoreHeaderGroup::setCredit(std::vector<Credit> value)
 {
-    m_credit = std::move(value);
+    packSetList(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::credit, std::move(value));
 }
 
 const PartList &ScoreHeaderGroup::partList() const noexcept
 {
-    return m_partList;
+    return packRequired<PartList>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::partList);
 }
 
 void ScoreHeaderGroup::setPartList(PartList value)
 {
-    m_partList = std::move(value);
+    packSetRequired<PartList>(handle(), kScoreHeaderGroupLayout, ScoreHeaderGroupBit::partList, std::move(value));
 }
 
 ScoreHeaderGroup parseScoreHeaderGroup(Cursor &in, const ParseContext &context)
 {
-    ScoreHeaderGroup out;
+    PackStage stage{in.scratch(), kScoreHeaderGroupLayout};
     if (in.is("work"))
     {
-        out.setWork(parseWork(in, context));
+        stage.set<Work>(ScoreHeaderGroupBit::work, parseWork(in, context));
         in.next();
     }
     if (in.is("movement-number"))
     {
-        out.setMovementNumber(in.text());
+        stage.set<CompactString>(ScoreHeaderGroupBit::movementNumber, in.text());
         in.next();
     }
     if (in.is("movement-title"))
     {
-        out.setMovementTitle(in.text());
+        stage.set<CompactString>(ScoreHeaderGroupBit::movementTitle, in.text());
         in.next();
     }
     if (in.is("identification"))
     {
-        out.setIdentification(parseIdentification(in, context));
+        stage.set<Identification>(ScoreHeaderGroupBit::identification, parseIdentification(in, context));
         in.next();
     }
     if (in.is("defaults"))
     {
-        out.setDefaults(parseDefaults(in, context));
+        stage.set<Defaults>(ScoreHeaderGroupBit::defaults, parseDefaults(in, context));
         in.next();
     }
     while (in.is("credit"))
     {
-        out.addCredit(parseCredit(in, context));
+        stage.add<Credit>(ScoreHeaderGroupBit::credit, parseCredit(in, context));
         in.next();
     }
     if (in.is("part-list"))
     {
-        out.setPartList(parsePartList(in, context));
+        stage.setRequired<PartList>(ScoreHeaderGroupBit::partList, parsePartList(in, context));
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "part-list");
     }
+    ScoreHeaderGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
 void serializeScoreHeaderGroup(const ScoreHeaderGroup &v, Emitter &out)
 {
-    if (v.work())
+    if (const auto present = v.work())
     {
-        serializeWork(*v.work(), out, "work");
+        serializeWork(*present, out, "work");
     }
-    if (v.movementNumber())
+    if (const auto present = v.movementNumber())
     {
-        writeTextElement(out, "movement-number", *v.movementNumber());
+        writeTextElement(out, "movement-number", *present);
     }
-    if (v.movementTitle())
+    if (const auto present = v.movementTitle())
     {
-        writeTextElement(out, "movement-title", *v.movementTitle());
+        writeTextElement(out, "movement-title", *present);
     }
-    if (v.identification())
+    if (const auto present = v.identification())
     {
-        serializeIdentification(*v.identification(), out, "identification");
+        serializeIdentification(*present, out, "identification");
     }
-    if (v.defaults())
+    if (const auto present = v.defaults())
     {
-        serializeDefaults(*v.defaults(), out, "defaults");
+        serializeDefaults(*present, out, "defaults");
     }
     for (const auto &item : v.credit())
     {

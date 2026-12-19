@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,51 +14,71 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ScorePartMIDIGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        midiDevice,
+        midiInstrument,
+    };
+};
+
+constexpr auto kScorePartMIDIGroupFields = packFields({
+    packValue<MIDIDevice>(),
+    packValue<MIDIInstrument>(),
+});
+constinit const PackLayout kScorePartMIDIGroupLayout = packLayout(kScorePartMIDIGroupFields);
+
 OptRef<MIDIDevice> ScorePartMIDIGroup::midiDevice() const noexcept
 {
-    return OptRef<MIDIDevice>::of(m_midiDevice);
+    return packOptional<MIDIDevice>(handle(), kScorePartMIDIGroupLayout, ScorePartMIDIGroupBit::midiDevice);
 }
 
 void ScorePartMIDIGroup::setMIDIDevice(std::optional<MIDIDevice> value)
 {
-    m_midiDevice = std::move(value);
+    packSetOptional(handle(), kScorePartMIDIGroupLayout, ScorePartMIDIGroupBit::midiDevice, std::move(value));
 }
 
 OptRef<MIDIInstrument> ScorePartMIDIGroup::midiInstrument() const noexcept
 {
-    return OptRef<MIDIInstrument>::of(m_midiInstrument);
+    return packOptional<MIDIInstrument>(handle(), kScorePartMIDIGroupLayout, ScorePartMIDIGroupBit::midiInstrument);
 }
 
 void ScorePartMIDIGroup::setMIDIInstrument(std::optional<MIDIInstrument> value)
 {
-    m_midiInstrument = std::move(value);
+    packSetOptional(handle(), kScorePartMIDIGroupLayout, ScorePartMIDIGroupBit::midiInstrument, std::move(value));
 }
 
 ScorePartMIDIGroup parseScorePartMIDIGroup(Cursor &in, const ParseContext &context)
 {
-    ScorePartMIDIGroup out;
+    PackStage stage{in.scratch(), kScorePartMIDIGroupLayout};
     if (in.is("midi-device"))
     {
-        out.setMIDIDevice(parseMIDIDevice(in, context));
+        stage.set<MIDIDevice>(ScorePartMIDIGroupBit::midiDevice, parseMIDIDevice(in, context));
         in.next();
     }
     if (in.is("midi-instrument"))
     {
-        out.setMIDIInstrument(parseMIDIInstrument(in, context));
+        stage.set<MIDIInstrument>(ScorePartMIDIGroupBit::midiInstrument, parseMIDIInstrument(in, context));
         in.next();
     }
+    ScorePartMIDIGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
 void serializeScorePartMIDIGroup(const ScorePartMIDIGroup &v, Emitter &out)
 {
-    if (v.midiDevice())
+    if (const auto present = v.midiDevice())
     {
-        serializeMIDIDevice(*v.midiDevice(), out, "midi-device");
+        serializeMIDIDevice(*present, out, "midi-device");
     }
-    if (v.midiInstrument())
+    if (const auto present = v.midiInstrument())
     {
-        serializeMIDIInstrument(*v.midiInstrument(), out, "midi-instrument");
+        serializeMIDIInstrument(*present, out, "midi-instrument");
     }
 }
 

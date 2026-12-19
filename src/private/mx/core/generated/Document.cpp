@@ -74,11 +74,17 @@ Result<Document> parse(Cursor &in)
         Document d;
         if (in.is("score-partwise"))
         {
-            d = Document{parseScorePartwise(in, in.context())};
+            // The root is finished, and its blocks are in the arena of the cursor,
+            // which the document takes over. So there is nothing to settle.
+            d.m_root.emplace<0>(parseScorePartwise(in, in.context()));
+            d.m_context = std::move(in.pack());
         }
         else if (in.is("score-timewise"))
         {
-            d = Document{parseScoreTimewise(in, in.context())};
+            // The root is finished, and its blocks are in the arena of the cursor,
+            // which the document takes over. So there is nothing to settle.
+            d.m_root.emplace<1>(parseScoreTimewise(in, in.context()));
+            d.m_context = std::move(in.pack());
         }
         else
         {

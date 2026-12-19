@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,285 +14,280 @@
 namespace mx::core
 {
 
-// The optional attributes of Harmony, numbered in schema order.
-enum class HarmonyAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HarmonyBit
 {
-    type,
-    printFrame,
-    arrangement,
-    printObject,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
-    system,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        printFrame,
+        arrangement,
+        printObject,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+        system,
+        id,
+        frame,
+        offset,
+        editorial,
+        staff,
+        harmonyChord,
+    };
 };
 
-bool attributeOpsHarmony(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<HarmonyAttr>(bit))
-    {
-    case HarmonyAttr::type:
-        return attributeSlotOp<HarmonyType>(op, to, from);
-    case HarmonyAttr::printFrame:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case HarmonyAttr::arrangement:
-        return attributeSlotOp<HarmonyArrangement>(op, to, from);
-    case HarmonyAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case HarmonyAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarmonyAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarmonyAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarmonyAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case HarmonyAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case HarmonyAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case HarmonyAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case HarmonyAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case HarmonyAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case HarmonyAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case HarmonyAttr::system:
-        return attributeSlotOp<SystemRelation>(op, to, from);
-    case HarmonyAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kHarmonyFields = packFields({
+    packValue<HarmonyType>(),
+    packValue<YesNo>(),
+    packValue<HarmonyArrangement>(),
+    packValue<YesNo>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+    packValue<SystemRelation>(),
+    packValue<Token>(),
+    packValue<Frame>(),
+    packValue<Offset>(),
+    packRequiredValue<EditorialGroup>(),
+    packValue<PositiveInteger>(),
+    packRequiredList<HarmonyChordGroup>(),
+});
+constinit const PackLayout kHarmonyLayout = packLayout(kHarmonyFields);
 
 OptRef<HarmonyType> Harmony::type() const noexcept
 {
-    return m_attributes.get<HarmonyType>(HarmonyAttr::type);
+    return packOptional<HarmonyType>(handle(), kHarmonyLayout, HarmonyBit::type);
 }
 
 void Harmony::setType(std::optional<HarmonyType> value)
 {
-    m_attributes.set(HarmonyAttr::type, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::type, std::move(value));
 }
 
 OptRef<YesNo> Harmony::printFrame() const noexcept
 {
-    return m_attributes.get<YesNo>(HarmonyAttr::printFrame);
+    return packOptional<YesNo>(handle(), kHarmonyLayout, HarmonyBit::printFrame);
 }
 
 void Harmony::setPrintFrame(std::optional<YesNo> value)
 {
-    m_attributes.set(HarmonyAttr::printFrame, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::printFrame, std::move(value));
 }
 
 OptRef<HarmonyArrangement> Harmony::arrangement() const noexcept
 {
-    return m_attributes.get<HarmonyArrangement>(HarmonyAttr::arrangement);
+    return packOptional<HarmonyArrangement>(handle(), kHarmonyLayout, HarmonyBit::arrangement);
 }
 
 void Harmony::setArrangement(std::optional<HarmonyArrangement> value)
 {
-    m_attributes.set(HarmonyAttr::arrangement, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::arrangement, std::move(value));
 }
 
 OptRef<YesNo> Harmony::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(HarmonyAttr::printObject);
+    return packOptional<YesNo>(handle(), kHarmonyLayout, HarmonyBit::printObject);
 }
 
 void Harmony::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(HarmonyAttr::printObject, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::printObject, std::move(value));
 }
 
 OptRef<Tenths> Harmony::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(HarmonyAttr::defaultX);
+    return packOptional<Tenths>(handle(), kHarmonyLayout, HarmonyBit::defaultX);
 }
 
 void Harmony::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(HarmonyAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Harmony::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(HarmonyAttr::defaultY);
+    return packOptional<Tenths>(handle(), kHarmonyLayout, HarmonyBit::defaultY);
 }
 
 void Harmony::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(HarmonyAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Harmony::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(HarmonyAttr::relativeX);
+    return packOptional<Tenths>(handle(), kHarmonyLayout, HarmonyBit::relativeX);
 }
 
 void Harmony::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(HarmonyAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Harmony::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(HarmonyAttr::relativeY);
+    return packOptional<Tenths>(handle(), kHarmonyLayout, HarmonyBit::relativeY);
 }
 
 void Harmony::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(HarmonyAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Harmony::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(HarmonyAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kHarmonyLayout, HarmonyBit::fontFamily);
 }
 
 void Harmony::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(HarmonyAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Harmony::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(HarmonyAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kHarmonyLayout, HarmonyBit::fontStyle);
 }
 
 void Harmony::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(HarmonyAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Harmony::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(HarmonyAttr::fontSize);
+    return packOptional<FontSize>(handle(), kHarmonyLayout, HarmonyBit::fontSize);
 }
 
 void Harmony::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(HarmonyAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Harmony::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(HarmonyAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kHarmonyLayout, HarmonyBit::fontWeight);
 }
 
 void Harmony::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(HarmonyAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Harmony::color() const noexcept
 {
-    return m_attributes.get<Color>(HarmonyAttr::color);
+    return packOptional<Color>(handle(), kHarmonyLayout, HarmonyBit::color);
 }
 
 void Harmony::setColor(std::optional<Color> value)
 {
-    m_attributes.set(HarmonyAttr::color, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> Harmony::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(HarmonyAttr::placement);
+    return packOptional<AboveBelow>(handle(), kHarmonyLayout, HarmonyBit::placement);
 }
 
 void Harmony::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(HarmonyAttr::placement, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::placement, std::move(value));
 }
 
 OptRef<SystemRelation> Harmony::system() const noexcept
 {
-    return m_attributes.get<SystemRelation>(HarmonyAttr::system);
+    return packOptional<SystemRelation>(handle(), kHarmonyLayout, HarmonyBit::system);
 }
 
 void Harmony::setSystem(std::optional<SystemRelation> value)
 {
-    m_attributes.set(HarmonyAttr::system, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::system, std::move(value));
 }
 
 OptRef<Token> Harmony::id() const noexcept
 {
-    return m_attributes.get<Token>(HarmonyAttr::id);
+    return packOptional<Token>(handle(), kHarmonyLayout, HarmonyBit::id);
 }
 
 void Harmony::setID(std::optional<Token> value)
 {
-    m_attributes.set(HarmonyAttr::id, std::move(value));
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::id, std::move(value));
 }
 
 std::span<const HarmonyChordGroup> Harmony::harmonyChord() const noexcept
 {
-    return m_harmonyChord.items();
+    return packRequiredSpan<HarmonyChordGroup>(handle(), kHarmonyLayout, HarmonyBit::harmonyChord);
 }
 
 void Harmony::addHarmonyChord(HarmonyChordGroup value)
 {
-    m_harmonyChord.add(std::move(value));
+    packAdd<HarmonyChordGroup>(handle(), kHarmonyLayout, HarmonyBit::harmonyChord, std::move(value));
 }
 
 void Harmony::setHarmonyChord(OneOrMore<HarmonyChordGroup> value)
 {
-    m_harmonyChord = std::move(value);
+    packSetRequiredList(handle(), kHarmonyLayout, HarmonyBit::harmonyChord, std::move(value));
 }
 
 OptRef<Frame> Harmony::frame() const noexcept
 {
-    return OptRef<Frame>::of(m_frame);
+    return packOptional<Frame>(handle(), kHarmonyLayout, HarmonyBit::frame);
 }
 
 void Harmony::setFrame(std::optional<Frame> value)
 {
-    m_frame = std::move(value);
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::frame, std::move(value));
 }
 
 OptRef<Offset> Harmony::offset() const noexcept
 {
-    return OptRef<Offset>::of(m_offset);
+    return packOptional<Offset>(handle(), kHarmonyLayout, HarmonyBit::offset);
 }
 
 void Harmony::setOffset(std::optional<Offset> value)
 {
-    m_offset = std::move(value);
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::offset, std::move(value));
 }
 
 const EditorialGroup &Harmony::editorial() const noexcept
 {
-    return m_editorial;
+    return packRequired<EditorialGroup>(handle(), kHarmonyLayout, HarmonyBit::editorial);
 }
 
 void Harmony::setEditorial(EditorialGroup value)
 {
-    m_editorial = std::move(value);
+    packSetRequired<EditorialGroup>(handle(), kHarmonyLayout, HarmonyBit::editorial, std::move(value));
 }
 
 OptRef<PositiveInteger> Harmony::staff() const noexcept
 {
-    return OptRef<PositiveInteger>::of(m_staff);
+    return packOptional<PositiveInteger>(handle(), kHarmonyLayout, HarmonyBit::staff);
 }
 
 void Harmony::setStaff(std::optional<PositiveInteger> value)
 {
-    m_staff = std::move(value);
+    packSetOptional(handle(), kHarmonyLayout, HarmonyBit::staff, std::move(value));
 }
 
 Harmony parseHarmony(Cursor &in, const ParseContext &context)
 {
-    Harmony out;
+    PackStage stage{in.scratch(), kHarmonyLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -300,106 +296,100 @@ Harmony parseHarmony(Cursor &in, const ParseContext &context)
         }
         if (a.name == "type")
         {
-            out.setType(parseValue<HarmonyType>(a.value, context, in, "type"));
+            stage.set<HarmonyType>(HarmonyBit::type, parseValue<HarmonyType>(a.value, context, in, "type"));
         }
         else if (a.name == "print-frame")
         {
-            out.setPrintFrame(parseValue<YesNo>(a.value, context, in, "print-frame"));
+            stage.set<YesNo>(HarmonyBit::printFrame, parseValue<YesNo>(a.value, context, in, "print-frame"));
         }
         else if (a.name == "arrangement")
         {
-            out.setArrangement(parseValue<HarmonyArrangement>(a.value, context, in, "arrangement"));
+            stage.set<HarmonyArrangement>(HarmonyBit::arrangement,
+                                          parseValue<HarmonyArrangement>(a.value, context, in, "arrangement"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(HarmonyBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(HarmonyBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(HarmonyBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(HarmonyBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(HarmonyBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(HarmonyBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(HarmonyBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(HarmonyBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(HarmonyBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(HarmonyBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(HarmonyBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "system")
         {
-            out.setSystem(parseValue<SystemRelation>(a.value, context, in, "system"));
+            stage.set<SystemRelation>(HarmonyBit::system, parseValue<SystemRelation>(a.value, context, in, "system"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(HarmonyBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseHarmonyContent(out, in, context);
-    return out;
-}
-
-void parseHarmonyContent(Harmony &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!((in.is("root") || in.is("numeral") || in.is("function"))))
     {
         throwMissingElement(in, "root");
     }
-    out.setHarmonyChord(OneOrMore<HarmonyChordGroup>{parseHarmonyChordGroup(in, context)});
-    while ((in.is("root") || in.is("numeral") || in.is("function")))
+    do
     {
-        out.addHarmonyChord(parseHarmonyChordGroup(in, context));
-    }
+        stage.add<HarmonyChordGroup>(HarmonyBit::harmonyChord, parseHarmonyChordGroup(in, context));
+    } while ((in.is("root") || in.is("numeral") || in.is("function")));
     if (in.is("frame"))
     {
-        out.setFrame(parseFrame(in, context));
+        stage.set<Frame>(HarmonyBit::frame, parseFrame(in, context));
         in.next();
     }
     if (in.is("offset"))
     {
-        out.setOffset(parseOffset(in, context));
+        stage.set<Offset>(HarmonyBit::offset, parseOffset(in, context));
         in.next();
     }
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(HarmonyBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.is("staff"))
     {
-        out.setStaff(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.set<PositiveInteger>(HarmonyBit::staff, parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.atElement())
@@ -413,74 +403,77 @@ void parseHarmonyContent(Harmony &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Harmony out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeHarmony(const Harmony &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.type())
+    if (const auto present = v.type())
     {
-        setAttribute(out, "type", v.type()->toString());
+        setAttribute(out, "type", present->toString());
     }
-    if (v.printFrame())
+    if (const auto present = v.printFrame())
     {
-        setAttribute(out, "print-frame", v.printFrame()->toString());
+        setAttribute(out, "print-frame", present->toString());
     }
-    if (v.arrangement())
+    if (const auto present = v.arrangement())
     {
-        setAttribute(out, "arrangement", v.arrangement()->toString());
+        setAttribute(out, "arrangement", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.system())
+    if (const auto present = v.system())
     {
-        setAttribute(out, "system", v.system()->toString());
+        setAttribute(out, "system", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeHarmonyContent(v, out);
     out.end();
@@ -492,18 +485,18 @@ void serializeHarmonyContent(const Harmony &v, Emitter &out)
     {
         serializeHarmonyChordGroup(item, out);
     }
-    if (v.frame())
+    if (const auto present = v.frame())
     {
-        serializeFrame(*v.frame(), out, "frame");
+        serializeFrame(*present, out, "frame");
     }
-    if (v.offset())
+    if (const auto present = v.offset())
     {
-        serializeOffset(*v.offset(), out, "offset");
+        serializeOffset(*present, out, "offset");
     }
     serializeEditorialGroup(v.editorial(), out);
-    if (v.staff())
+    if (const auto present = v.staff())
     {
-        writeTextElement(out, "staff", v.staff()->toString());
+        writeTextElement(out, "staff", present->toString());
     }
 }
 

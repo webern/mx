@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,34 +14,52 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PartwisePartBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        measure,
+    };
+};
+
+constexpr auto kPartwisePartFields = packFields({
+    packRequiredValue<Token>(),
+    packRequiredList<PartwiseMeasure>(),
+});
+constinit const PackLayout kPartwisePartLayout = packLayout(kPartwisePartFields);
+
 const Token &PartwisePart::id() const noexcept
 {
-    return m_id;
+    return packRequired<Token>(handle(), kPartwisePartLayout, PartwisePartBit::id);
 }
 
 void PartwisePart::setID(Token value)
 {
-    m_id = std::move(value);
+    packSetRequired<Token>(handle(), kPartwisePartLayout, PartwisePartBit::id, std::move(value));
 }
 
 std::span<const PartwiseMeasure> PartwisePart::measure() const noexcept
 {
-    return m_measure.items();
+    return packRequiredSpan<PartwiseMeasure>(handle(), kPartwisePartLayout, PartwisePartBit::measure);
 }
 
 void PartwisePart::addMeasure(PartwiseMeasure value)
 {
-    m_measure.add(std::move(value));
+    packAdd<PartwiseMeasure>(handle(), kPartwisePartLayout, PartwisePartBit::measure, std::move(value));
 }
 
 void PartwisePart::setMeasure(OneOrMore<PartwiseMeasure> value)
 {
-    m_measure = std::move(value);
+    packSetRequiredList(handle(), kPartwisePartLayout, PartwisePartBit::measure, std::move(value));
 }
 
 PartwisePart parsePartwisePart(Cursor &in, const ParseContext &context)
 {
-    PartwisePart out;
+    PackStage stage{in.scratch(), kPartwisePartLayout};
     bool seen_id = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -51,7 +70,7 @@ PartwisePart parsePartwisePart(Cursor &in, const ParseContext &context)
         if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseValue<Token>(a.value, context, in, "id"));
+            stage.setRequired<Token>(PartwisePartBit::id, parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -62,24 +81,16 @@ PartwisePart parsePartwisePart(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "id");
     }
-    parsePartwisePartContent(out, in, context);
-    return out;
-}
-
-void parsePartwisePartContent(PartwisePart &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!in.is("measure"))
     {
         throwMissingOrMisplaced(in, "measure");
     }
-    out.setMeasure(OneOrMore<PartwiseMeasure>{parsePartwiseMeasure(in, context)});
-    in.next();
-    while (in.is("measure"))
+    do
     {
-        out.addMeasure(parsePartwiseMeasure(in, context));
+        stage.add<PartwiseMeasure>(PartwisePartBit::measure, parsePartwiseMeasure(in, context));
         in.next();
-    }
+    } while (in.is("measure"));
     if (in.atElement())
     {
         if (in.is("measure"))
@@ -89,6 +100,9 @@ void parsePartwisePartContent(PartwisePart &out, Cursor &in, const ParseContext 
         throwUnknownElement(in);
     }
     in.ascend();
+    PartwisePart out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePartwisePart(const PartwisePart &v, Emitter &out, const char *tag)

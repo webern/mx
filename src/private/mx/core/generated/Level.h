@@ -2,14 +2,13 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/StartStopSingle.h"
 #include "mx/core/generated/SymbolSize.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -20,8 +19,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class LevelAttr : std::uint32_t;
-bool attributeOpsLevel(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kLevelLayout;
 
 /// The level type is used to specify editorial information for different MusicXML elements. The
 /// content contains identifying and/or descriptive text about the editorial status of the parent
@@ -31,9 +29,11 @@ bool attributeOpsLevel(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 /// signature. It is no if not specified. The type attribute indicates whether the editorial
 /// information applies to the start of a series of symbols, the end of a series of symbols, or a
 /// single symbol. It is single if not specified for compatibility with earlier MusicXML versions.
-class Level final
+class Level final : public Packed<kLevelLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> reference() const noexcept MX_LIFETIMEBOUND;
     void setReference(std::optional<YesNo> value);
     OptRef<StartStopSingle> type() const noexcept MX_LIFETIMEBOUND;
@@ -47,19 +47,11 @@ class Level final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const Level &other) const = default;
-
-  private:
-    AttributeSet<LevelAttr, &attributeOpsLevel> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Level parseLevel(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseLevelContent(Level &out, Cursor &in, const ParseContext &context);
 
 void serializeLevel(const Level &v, Emitter &out, const char *tag);
 

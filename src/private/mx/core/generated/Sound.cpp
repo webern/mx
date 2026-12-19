@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,291 +14,280 @@
 namespace mx::core
 {
 
-// The optional attributes of Sound, numbered in schema order.
-enum class SoundAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SoundBit
 {
-    tempo,
-    dynamics,
-    dacapo,
-    segno,
-    dalsegno,
-    coda,
-    tocoda,
-    divisions,
-    forwardRepeat,
-    fine,
-    timeOnly,
-    pizzicato,
-    pan,
-    elevation,
-    damperPedal,
-    softPedal,
-    sostenutoPedal,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        tempo,
+        dynamics,
+        dacapo,
+        segno,
+        dalsegno,
+        coda,
+        tocoda,
+        divisions,
+        forwardRepeat,
+        fine,
+        timeOnly,
+        pizzicato,
+        pan,
+        elevation,
+        damperPedal,
+        softPedal,
+        sostenutoPedal,
+        id,
+        swing,
+        offset,
+        group,
+    };
 };
 
-bool attributeOpsSound(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<SoundAttr>(bit))
-    {
-    case SoundAttr::tempo:
-        return attributeSlotOp<NonNegativeDecimal>(op, to, from);
-    case SoundAttr::dynamics:
-        return attributeSlotOp<NonNegativeDecimal>(op, to, from);
-    case SoundAttr::dacapo:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case SoundAttr::segno:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case SoundAttr::dalsegno:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case SoundAttr::coda:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case SoundAttr::tocoda:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case SoundAttr::divisions:
-        return attributeSlotOp<Divisions>(op, to, from);
-    case SoundAttr::forwardRepeat:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case SoundAttr::fine:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case SoundAttr::timeOnly:
-        return attributeSlotOp<TimeOnly>(op, to, from);
-    case SoundAttr::pizzicato:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case SoundAttr::pan:
-        return attributeSlotOp<RotationDegrees>(op, to, from);
-    case SoundAttr::elevation:
-        return attributeSlotOp<RotationDegrees>(op, to, from);
-    case SoundAttr::damperPedal:
-        return attributeSlotOp<YesNoNumber>(op, to, from);
-    case SoundAttr::softPedal:
-        return attributeSlotOp<YesNoNumber>(op, to, from);
-    case SoundAttr::sostenutoPedal:
-        return attributeSlotOp<YesNoNumber>(op, to, from);
-    case SoundAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kSoundFields = packFields({
+    packValue<NonNegativeDecimal>(),
+    packValue<NonNegativeDecimal>(),
+    packValue<YesNo>(),
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+    packValue<Divisions>(),
+    packValue<YesNo>(),
+    packValue<CompactString>(),
+    packValue<TimeOnly>(),
+    packValue<YesNo>(),
+    packValue<RotationDegrees>(),
+    packValue<RotationDegrees>(),
+    packValue<YesNoNumber>(),
+    packValue<YesNoNumber>(),
+    packValue<YesNoNumber>(),
+    packValue<Token>(),
+    packValue<Swing>(),
+    packValue<Offset>(),
+    packList<SoundGroup>(),
+});
+constinit const PackLayout kSoundLayout = packLayout(kSoundFields);
 
 OptRef<NonNegativeDecimal> Sound::tempo() const noexcept
 {
-    return m_attributes.get<NonNegativeDecimal>(SoundAttr::tempo);
+    return packOptional<NonNegativeDecimal>(handle(), kSoundLayout, SoundBit::tempo);
 }
 
 void Sound::setTempo(std::optional<NonNegativeDecimal> value)
 {
-    m_attributes.set(SoundAttr::tempo, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::tempo, std::move(value));
 }
 
 OptRef<NonNegativeDecimal> Sound::dynamics() const noexcept
 {
-    return m_attributes.get<NonNegativeDecimal>(SoundAttr::dynamics);
+    return packOptional<NonNegativeDecimal>(handle(), kSoundLayout, SoundBit::dynamics);
 }
 
 void Sound::setDynamics(std::optional<NonNegativeDecimal> value)
 {
-    m_attributes.set(SoundAttr::dynamics, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::dynamics, std::move(value));
 }
 
 OptRef<YesNo> Sound::dacapo() const noexcept
 {
-    return m_attributes.get<YesNo>(SoundAttr::dacapo);
+    return packOptional<YesNo>(handle(), kSoundLayout, SoundBit::dacapo);
 }
 
 void Sound::setDacapo(std::optional<YesNo> value)
 {
-    m_attributes.set(SoundAttr::dacapo, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::dacapo, std::move(value));
 }
 
 OptRef<CompactString> Sound::segno() const noexcept
 {
-    return m_attributes.get<CompactString>(SoundAttr::segno);
+    return packOptional<CompactString>(handle(), kSoundLayout, SoundBit::segno);
 }
 
 void Sound::setSegno(std::optional<CompactString> value)
 {
-    m_attributes.set(SoundAttr::segno, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::segno, std::move(value));
 }
 
 OptRef<CompactString> Sound::dalsegno() const noexcept
 {
-    return m_attributes.get<CompactString>(SoundAttr::dalsegno);
+    return packOptional<CompactString>(handle(), kSoundLayout, SoundBit::dalsegno);
 }
 
 void Sound::setDalsegno(std::optional<CompactString> value)
 {
-    m_attributes.set(SoundAttr::dalsegno, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::dalsegno, std::move(value));
 }
 
 OptRef<CompactString> Sound::coda() const noexcept
 {
-    return m_attributes.get<CompactString>(SoundAttr::coda);
+    return packOptional<CompactString>(handle(), kSoundLayout, SoundBit::coda);
 }
 
 void Sound::setCoda(std::optional<CompactString> value)
 {
-    m_attributes.set(SoundAttr::coda, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::coda, std::move(value));
 }
 
 OptRef<CompactString> Sound::tocoda() const noexcept
 {
-    return m_attributes.get<CompactString>(SoundAttr::tocoda);
+    return packOptional<CompactString>(handle(), kSoundLayout, SoundBit::tocoda);
 }
 
 void Sound::setTocoda(std::optional<CompactString> value)
 {
-    m_attributes.set(SoundAttr::tocoda, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::tocoda, std::move(value));
 }
 
 OptRef<Divisions> Sound::divisions() const noexcept
 {
-    return m_attributes.get<Divisions>(SoundAttr::divisions);
+    return packOptional<Divisions>(handle(), kSoundLayout, SoundBit::divisions);
 }
 
 void Sound::setDivisions(std::optional<Divisions> value)
 {
-    m_attributes.set(SoundAttr::divisions, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::divisions, std::move(value));
 }
 
 OptRef<YesNo> Sound::forwardRepeat() const noexcept
 {
-    return m_attributes.get<YesNo>(SoundAttr::forwardRepeat);
+    return packOptional<YesNo>(handle(), kSoundLayout, SoundBit::forwardRepeat);
 }
 
 void Sound::setForwardRepeat(std::optional<YesNo> value)
 {
-    m_attributes.set(SoundAttr::forwardRepeat, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::forwardRepeat, std::move(value));
 }
 
 OptRef<CompactString> Sound::fine() const noexcept
 {
-    return m_attributes.get<CompactString>(SoundAttr::fine);
+    return packOptional<CompactString>(handle(), kSoundLayout, SoundBit::fine);
 }
 
 void Sound::setFine(std::optional<CompactString> value)
 {
-    m_attributes.set(SoundAttr::fine, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::fine, std::move(value));
 }
 
 OptRef<TimeOnly> Sound::timeOnly() const noexcept
 {
-    return m_attributes.get<TimeOnly>(SoundAttr::timeOnly);
+    return packOptional<TimeOnly>(handle(), kSoundLayout, SoundBit::timeOnly);
 }
 
 void Sound::setTimeOnly(std::optional<TimeOnly> value)
 {
-    m_attributes.set(SoundAttr::timeOnly, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::timeOnly, std::move(value));
 }
 
 OptRef<YesNo> Sound::pizzicato() const noexcept
 {
-    return m_attributes.get<YesNo>(SoundAttr::pizzicato);
+    return packOptional<YesNo>(handle(), kSoundLayout, SoundBit::pizzicato);
 }
 
 void Sound::setPizzicato(std::optional<YesNo> value)
 {
-    m_attributes.set(SoundAttr::pizzicato, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::pizzicato, std::move(value));
 }
 
 OptRef<RotationDegrees> Sound::pan() const noexcept
 {
-    return m_attributes.get<RotationDegrees>(SoundAttr::pan);
+    return packOptional<RotationDegrees>(handle(), kSoundLayout, SoundBit::pan);
 }
 
 void Sound::setPan(std::optional<RotationDegrees> value)
 {
-    m_attributes.set(SoundAttr::pan, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::pan, std::move(value));
 }
 
 OptRef<RotationDegrees> Sound::elevation() const noexcept
 {
-    return m_attributes.get<RotationDegrees>(SoundAttr::elevation);
+    return packOptional<RotationDegrees>(handle(), kSoundLayout, SoundBit::elevation);
 }
 
 void Sound::setElevation(std::optional<RotationDegrees> value)
 {
-    m_attributes.set(SoundAttr::elevation, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::elevation, std::move(value));
 }
 
 OptRef<YesNoNumber> Sound::damperPedal() const noexcept
 {
-    return m_attributes.get<YesNoNumber>(SoundAttr::damperPedal);
+    return packOptional<YesNoNumber>(handle(), kSoundLayout, SoundBit::damperPedal);
 }
 
 void Sound::setDamperPedal(std::optional<YesNoNumber> value)
 {
-    m_attributes.set(SoundAttr::damperPedal, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::damperPedal, std::move(value));
 }
 
 OptRef<YesNoNumber> Sound::softPedal() const noexcept
 {
-    return m_attributes.get<YesNoNumber>(SoundAttr::softPedal);
+    return packOptional<YesNoNumber>(handle(), kSoundLayout, SoundBit::softPedal);
 }
 
 void Sound::setSoftPedal(std::optional<YesNoNumber> value)
 {
-    m_attributes.set(SoundAttr::softPedal, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::softPedal, std::move(value));
 }
 
 OptRef<YesNoNumber> Sound::sostenutoPedal() const noexcept
 {
-    return m_attributes.get<YesNoNumber>(SoundAttr::sostenutoPedal);
+    return packOptional<YesNoNumber>(handle(), kSoundLayout, SoundBit::sostenutoPedal);
 }
 
 void Sound::setSostenutoPedal(std::optional<YesNoNumber> value)
 {
-    m_attributes.set(SoundAttr::sostenutoPedal, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::sostenutoPedal, std::move(value));
 }
 
 OptRef<Token> Sound::id() const noexcept
 {
-    return m_attributes.get<Token>(SoundAttr::id);
+    return packOptional<Token>(handle(), kSoundLayout, SoundBit::id);
 }
 
 void Sound::setID(std::optional<Token> value)
 {
-    m_attributes.set(SoundAttr::id, std::move(value));
+    packSetOptional(handle(), kSoundLayout, SoundBit::id, std::move(value));
 }
 
 std::span<const SoundGroup> Sound::group() const noexcept
 {
-    return m_group;
+    return packSpan<SoundGroup>(handle(), kSoundLayout, SoundBit::group);
 }
 
 void Sound::addGroup(SoundGroup value)
 {
-    m_group.push_back(std::move(value));
+    packAdd<SoundGroup>(handle(), kSoundLayout, SoundBit::group, std::move(value));
 }
 
 void Sound::setGroup(std::vector<SoundGroup> value)
 {
-    m_group = std::move(value);
+    packSetList(handle(), kSoundLayout, SoundBit::group, std::move(value));
 }
 
 OptRef<Swing> Sound::swing() const noexcept
 {
-    return OptRef<Swing>::of(m_swing);
+    return packOptional<Swing>(handle(), kSoundLayout, SoundBit::swing);
 }
 
 void Sound::setSwing(std::optional<Swing> value)
 {
-    m_swing = std::move(value);
+    packSetOptional(handle(), kSoundLayout, SoundBit::swing, std::move(value));
 }
 
 OptRef<Offset> Sound::offset() const noexcept
 {
-    return OptRef<Offset>::of(m_offset);
+    return packOptional<Offset>(handle(), kSoundLayout, SoundBit::offset);
 }
 
 void Sound::setOffset(std::optional<Offset> value)
 {
-    m_offset = std::move(value);
+    packSetOptional(handle(), kSoundLayout, SoundBit::offset, std::move(value));
 }
 
 Sound parseSound(Cursor &in, const ParseContext &context)
 {
-    Sound out;
+    PackStage stage{in.scratch(), kSoundLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -306,100 +296,99 @@ Sound parseSound(Cursor &in, const ParseContext &context)
         }
         if (a.name == "tempo")
         {
-            out.setTempo(parseValue<NonNegativeDecimal>(a.value, context, in, "tempo"));
+            stage.set<NonNegativeDecimal>(SoundBit::tempo,
+                                          parseValue<NonNegativeDecimal>(a.value, context, in, "tempo"));
         }
         else if (a.name == "dynamics")
         {
-            out.setDynamics(parseValue<NonNegativeDecimal>(a.value, context, in, "dynamics"));
+            stage.set<NonNegativeDecimal>(SoundBit::dynamics,
+                                          parseValue<NonNegativeDecimal>(a.value, context, in, "dynamics"));
         }
         else if (a.name == "dacapo")
         {
-            out.setDacapo(parseValue<YesNo>(a.value, context, in, "dacapo"));
+            stage.set<YesNo>(SoundBit::dacapo, parseValue<YesNo>(a.value, context, in, "dacapo"));
         }
         else if (a.name == "segno")
         {
-            out.setSegno(a.value);
+            stage.set<CompactString>(SoundBit::segno, a.value);
         }
         else if (a.name == "dalsegno")
         {
-            out.setDalsegno(a.value);
+            stage.set<CompactString>(SoundBit::dalsegno, a.value);
         }
         else if (a.name == "coda")
         {
-            out.setCoda(a.value);
+            stage.set<CompactString>(SoundBit::coda, a.value);
         }
         else if (a.name == "tocoda")
         {
-            out.setTocoda(a.value);
+            stage.set<CompactString>(SoundBit::tocoda, a.value);
         }
         else if (a.name == "divisions")
         {
-            out.setDivisions(parseValue<Divisions>(a.value, context, in, "divisions"));
+            stage.set<Divisions>(SoundBit::divisions, parseValue<Divisions>(a.value, context, in, "divisions"));
         }
         else if (a.name == "forward-repeat")
         {
-            out.setForwardRepeat(parseValue<YesNo>(a.value, context, in, "forward-repeat"));
+            stage.set<YesNo>(SoundBit::forwardRepeat, parseValue<YesNo>(a.value, context, in, "forward-repeat"));
         }
         else if (a.name == "fine")
         {
-            out.setFine(a.value);
+            stage.set<CompactString>(SoundBit::fine, a.value);
         }
         else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
+            stage.set<TimeOnly>(SoundBit::timeOnly, parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else if (a.name == "pizzicato")
         {
-            out.setPizzicato(parseValue<YesNo>(a.value, context, in, "pizzicato"));
+            stage.set<YesNo>(SoundBit::pizzicato, parseValue<YesNo>(a.value, context, in, "pizzicato"));
         }
         else if (a.name == "pan")
         {
-            out.setPan(parseValue<RotationDegrees>(a.value, context, in, "pan"));
+            stage.set<RotationDegrees>(SoundBit::pan, parseValue<RotationDegrees>(a.value, context, in, "pan"));
         }
         else if (a.name == "elevation")
         {
-            out.setElevation(parseValue<RotationDegrees>(a.value, context, in, "elevation"));
+            stage.set<RotationDegrees>(SoundBit::elevation,
+                                       parseValue<RotationDegrees>(a.value, context, in, "elevation"));
         }
         else if (a.name == "damper-pedal")
         {
-            out.setDamperPedal(parseValue<YesNoNumber>(a.value, context, in, "damper-pedal"));
+            stage.set<YesNoNumber>(SoundBit::damperPedal,
+                                   parseValue<YesNoNumber>(a.value, context, in, "damper-pedal"));
         }
         else if (a.name == "soft-pedal")
         {
-            out.setSoftPedal(parseValue<YesNoNumber>(a.value, context, in, "soft-pedal"));
+            stage.set<YesNoNumber>(SoundBit::softPedal, parseValue<YesNoNumber>(a.value, context, in, "soft-pedal"));
         }
         else if (a.name == "sostenuto-pedal")
         {
-            out.setSostenutoPedal(parseValue<YesNoNumber>(a.value, context, in, "sostenuto-pedal"));
+            stage.set<YesNoNumber>(SoundBit::sostenutoPedal,
+                                   parseValue<YesNoNumber>(a.value, context, in, "sostenuto-pedal"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(SoundBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseSoundContent(out, in, context);
-    return out;
-}
-
-void parseSoundContent(Sound &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("instrument-change") || in.is("midi-device") || in.is("midi-instrument") || in.is("play")))
     {
-        out.addGroup(parseSoundGroup(in, context));
+        stage.add<SoundGroup>(SoundBit::group, parseSoundGroup(in, context));
     }
     if (in.is("swing"))
     {
-        out.setSwing(parseSwing(in, context));
+        stage.set<Swing>(SoundBit::swing, parseSwing(in, context));
         in.next();
     }
     if (in.is("offset"))
     {
-        out.setOffset(parseOffset(in, context));
+        stage.set<Offset>(SoundBit::offset, parseOffset(in, context));
         in.next();
     }
     if (in.atElement())
@@ -412,82 +401,85 @@ void parseSoundContent(Sound &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Sound out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeSound(const Sound &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.tempo())
+    if (const auto present = v.tempo())
     {
-        setAttribute(out, "tempo", v.tempo()->toString());
+        setAttribute(out, "tempo", present->toString());
     }
-    if (v.dynamics())
+    if (const auto present = v.dynamics())
     {
-        setAttribute(out, "dynamics", v.dynamics()->toString());
+        setAttribute(out, "dynamics", present->toString());
     }
-    if (v.dacapo())
+    if (const auto present = v.dacapo())
     {
-        setAttribute(out, "dacapo", v.dacapo()->toString());
+        setAttribute(out, "dacapo", present->toString());
     }
-    if (v.segno())
+    if (const auto present = v.segno())
     {
-        setAttribute(out, "segno", *v.segno());
+        setAttribute(out, "segno", *present);
     }
-    if (v.dalsegno())
+    if (const auto present = v.dalsegno())
     {
-        setAttribute(out, "dalsegno", *v.dalsegno());
+        setAttribute(out, "dalsegno", *present);
     }
-    if (v.coda())
+    if (const auto present = v.coda())
     {
-        setAttribute(out, "coda", *v.coda());
+        setAttribute(out, "coda", *present);
     }
-    if (v.tocoda())
+    if (const auto present = v.tocoda())
     {
-        setAttribute(out, "tocoda", *v.tocoda());
+        setAttribute(out, "tocoda", *present);
     }
-    if (v.divisions())
+    if (const auto present = v.divisions())
     {
-        setAttribute(out, "divisions", v.divisions()->toString());
+        setAttribute(out, "divisions", present->toString());
     }
-    if (v.forwardRepeat())
+    if (const auto present = v.forwardRepeat())
     {
-        setAttribute(out, "forward-repeat", v.forwardRepeat()->toString());
+        setAttribute(out, "forward-repeat", present->toString());
     }
-    if (v.fine())
+    if (const auto present = v.fine())
     {
-        setAttribute(out, "fine", *v.fine());
+        setAttribute(out, "fine", *present);
     }
-    if (v.timeOnly())
+    if (const auto present = v.timeOnly())
     {
-        setAttribute(out, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", present->toString());
     }
-    if (v.pizzicato())
+    if (const auto present = v.pizzicato())
     {
-        setAttribute(out, "pizzicato", v.pizzicato()->toString());
+        setAttribute(out, "pizzicato", present->toString());
     }
-    if (v.pan())
+    if (const auto present = v.pan())
     {
-        setAttribute(out, "pan", v.pan()->toString());
+        setAttribute(out, "pan", present->toString());
     }
-    if (v.elevation())
+    if (const auto present = v.elevation())
     {
-        setAttribute(out, "elevation", v.elevation()->toString());
+        setAttribute(out, "elevation", present->toString());
     }
-    if (v.damperPedal())
+    if (const auto present = v.damperPedal())
     {
-        setAttribute(out, "damper-pedal", v.damperPedal()->toString());
+        setAttribute(out, "damper-pedal", present->toString());
     }
-    if (v.softPedal())
+    if (const auto present = v.softPedal())
     {
-        setAttribute(out, "soft-pedal", v.softPedal()->toString());
+        setAttribute(out, "soft-pedal", present->toString());
     }
-    if (v.sostenutoPedal())
+    if (const auto present = v.sostenutoPedal())
     {
-        setAttribute(out, "sostenuto-pedal", v.sostenutoPedal()->toString());
+        setAttribute(out, "sostenuto-pedal", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeSoundContent(v, out);
     out.end();
@@ -499,13 +491,13 @@ void serializeSoundContent(const Sound &v, Emitter &out)
     {
         serializeSoundGroup(item, out);
     }
-    if (v.swing())
+    if (const auto present = v.swing())
     {
-        serializeSwing(*v.swing(), out, "swing");
+        serializeSwing(*present, out, "swing");
     }
-    if (v.offset())
+    if (const auto present = v.offset())
     {
-        serializeOffset(*v.offset(), out, "offset");
+        serializeOffset(*present, out, "offset");
     }
 }
 

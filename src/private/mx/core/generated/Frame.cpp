@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,210 +14,208 @@
 namespace mx::core
 {
 
-// The optional attributes of Frame, numbered in schema order.
-enum class FrameAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FrameBit
 {
-    height,
-    width,
-    unplayed,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    color,
-    halign,
-    valign,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        height,
+        width,
+        unplayed,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        color,
+        halign,
+        valign,
+        id,
+        frameStrings,
+        frameFrets,
+        firstFret,
+        frameNote,
+    };
 };
 
-bool attributeOpsFrame(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<FrameAttr>(bit))
-    {
-    case FrameAttr::height:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FrameAttr::width:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FrameAttr::unplayed:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case FrameAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FrameAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FrameAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FrameAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case FrameAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case FrameAttr::halign:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    case FrameAttr::valign:
-        return attributeSlotOp<ValignImage>(op, to, from);
-    case FrameAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kFrameFields = packFields({
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<CompactString>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Color>(),
+    packValue<LeftCenterRight>(),
+    packValue<ValignImage>(),
+    packValue<Token>(),
+    packRequiredValue<PositiveInteger>(),
+    packRequiredValue<PositiveInteger>(),
+    packValue<FirstFret>(),
+    packRequiredList<FrameNote>(),
+});
+constinit const PackLayout kFrameLayout = packLayout(kFrameFields);
 
 OptRef<Tenths> Frame::height() const noexcept
 {
-    return m_attributes.get<Tenths>(FrameAttr::height);
+    return packOptional<Tenths>(handle(), kFrameLayout, FrameBit::height);
 }
 
 void Frame::setHeight(std::optional<Tenths> value)
 {
-    m_attributes.set(FrameAttr::height, std::move(value));
+    packSetOptional(handle(), kFrameLayout, FrameBit::height, std::move(value));
 }
 
 OptRef<Tenths> Frame::width() const noexcept
 {
-    return m_attributes.get<Tenths>(FrameAttr::width);
+    return packOptional<Tenths>(handle(), kFrameLayout, FrameBit::width);
 }
 
 void Frame::setWidth(std::optional<Tenths> value)
 {
-    m_attributes.set(FrameAttr::width, std::move(value));
+    packSetOptional(handle(), kFrameLayout, FrameBit::width, std::move(value));
 }
 
 OptRef<CompactString> Frame::unplayed() const noexcept
 {
-    return m_attributes.get<CompactString>(FrameAttr::unplayed);
+    return packOptional<CompactString>(handle(), kFrameLayout, FrameBit::unplayed);
 }
 
 void Frame::setUnplayed(std::optional<CompactString> value)
 {
-    m_attributes.set(FrameAttr::unplayed, std::move(value));
+    packSetOptional(handle(), kFrameLayout, FrameBit::unplayed, std::move(value));
 }
 
 OptRef<Tenths> Frame::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(FrameAttr::defaultX);
+    return packOptional<Tenths>(handle(), kFrameLayout, FrameBit::defaultX);
 }
 
 void Frame::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(FrameAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kFrameLayout, FrameBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Frame::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(FrameAttr::defaultY);
+    return packOptional<Tenths>(handle(), kFrameLayout, FrameBit::defaultY);
 }
 
 void Frame::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(FrameAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kFrameLayout, FrameBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Frame::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(FrameAttr::relativeX);
+    return packOptional<Tenths>(handle(), kFrameLayout, FrameBit::relativeX);
 }
 
 void Frame::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(FrameAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kFrameLayout, FrameBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Frame::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(FrameAttr::relativeY);
+    return packOptional<Tenths>(handle(), kFrameLayout, FrameBit::relativeY);
 }
 
 void Frame::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(FrameAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kFrameLayout, FrameBit::relativeY, std::move(value));
 }
 
 OptRef<Color> Frame::color() const noexcept
 {
-    return m_attributes.get<Color>(FrameAttr::color);
+    return packOptional<Color>(handle(), kFrameLayout, FrameBit::color);
 }
 
 void Frame::setColor(std::optional<Color> value)
 {
-    m_attributes.set(FrameAttr::color, std::move(value));
+    packSetOptional(handle(), kFrameLayout, FrameBit::color, std::move(value));
 }
 
 OptRef<LeftCenterRight> Frame::halign() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(FrameAttr::halign);
+    return packOptional<LeftCenterRight>(handle(), kFrameLayout, FrameBit::halign);
 }
 
 void Frame::setHalign(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(FrameAttr::halign, std::move(value));
+    packSetOptional(handle(), kFrameLayout, FrameBit::halign, std::move(value));
 }
 
 OptRef<ValignImage> Frame::valign() const noexcept
 {
-    return m_attributes.get<ValignImage>(FrameAttr::valign);
+    return packOptional<ValignImage>(handle(), kFrameLayout, FrameBit::valign);
 }
 
 void Frame::setValign(std::optional<ValignImage> value)
 {
-    m_attributes.set(FrameAttr::valign, std::move(value));
+    packSetOptional(handle(), kFrameLayout, FrameBit::valign, std::move(value));
 }
 
 OptRef<Token> Frame::id() const noexcept
 {
-    return m_attributes.get<Token>(FrameAttr::id);
+    return packOptional<Token>(handle(), kFrameLayout, FrameBit::id);
 }
 
 void Frame::setID(std::optional<Token> value)
 {
-    m_attributes.set(FrameAttr::id, std::move(value));
+    packSetOptional(handle(), kFrameLayout, FrameBit::id, std::move(value));
 }
 
 const PositiveInteger &Frame::frameStrings() const noexcept
 {
-    return m_frameStrings;
+    return packRequired<PositiveInteger>(handle(), kFrameLayout, FrameBit::frameStrings);
 }
 
 void Frame::setFrameStrings(PositiveInteger value)
 {
-    m_frameStrings = std::move(value);
+    packSetRequired<PositiveInteger>(handle(), kFrameLayout, FrameBit::frameStrings, std::move(value));
 }
 
 const PositiveInteger &Frame::frameFrets() const noexcept
 {
-    return m_frameFrets;
+    return packRequired<PositiveInteger>(handle(), kFrameLayout, FrameBit::frameFrets);
 }
 
 void Frame::setFrameFrets(PositiveInteger value)
 {
-    m_frameFrets = std::move(value);
+    packSetRequired<PositiveInteger>(handle(), kFrameLayout, FrameBit::frameFrets, std::move(value));
 }
 
 OptRef<FirstFret> Frame::firstFret() const noexcept
 {
-    return OptRef<FirstFret>::of(m_firstFret);
+    return packOptional<FirstFret>(handle(), kFrameLayout, FrameBit::firstFret);
 }
 
 void Frame::setFirstFret(std::optional<FirstFret> value)
 {
-    m_firstFret = std::move(value);
+    packSetOptional(handle(), kFrameLayout, FrameBit::firstFret, std::move(value));
 }
 
 std::span<const FrameNote> Frame::frameNote() const noexcept
 {
-    return m_frameNote.items();
+    return packRequiredSpan<FrameNote>(handle(), kFrameLayout, FrameBit::frameNote);
 }
 
 void Frame::addFrameNote(FrameNote value)
 {
-    m_frameNote.add(std::move(value));
+    packAdd<FrameNote>(handle(), kFrameLayout, FrameBit::frameNote, std::move(value));
 }
 
 void Frame::setFrameNote(OneOrMore<FrameNote> value)
 {
-    m_frameNote = std::move(value);
+    packSetRequiredList(handle(), kFrameLayout, FrameBit::frameNote, std::move(value));
 }
 
 Frame parseFrame(Cursor &in, const ParseContext &context)
 {
-    Frame out;
+    PackStage stage{in.scratch(), kFrameLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -225,63 +224,58 @@ Frame parseFrame(Cursor &in, const ParseContext &context)
         }
         if (a.name == "height")
         {
-            out.setHeight(parseValue<Tenths>(a.value, context, in, "height"));
+            stage.set<Tenths>(FrameBit::height, parseValue<Tenths>(a.value, context, in, "height"));
         }
         else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
+            stage.set<Tenths>(FrameBit::width, parseValue<Tenths>(a.value, context, in, "width"));
         }
         else if (a.name == "unplayed")
         {
-            out.setUnplayed(a.value);
+            stage.set<CompactString>(FrameBit::unplayed, a.value);
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(FrameBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(FrameBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(FrameBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(FrameBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(FrameBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "halign")
         {
-            out.setHalign(parseValue<LeftCenterRight>(a.value, context, in, "halign"));
+            stage.set<LeftCenterRight>(FrameBit::halign, parseValue<LeftCenterRight>(a.value, context, in, "halign"));
         }
         else if (a.name == "valign")
         {
-            out.setValign(parseValue<ValignImage>(a.value, context, in, "valign"));
+            stage.set<ValignImage>(FrameBit::valign, parseValue<ValignImage>(a.value, context, in, "valign"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(FrameBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseFrameContent(out, in, context);
-    return out;
-}
-
-void parseFrameContent(Frame &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("frame-strings"))
     {
-        out.setFrameStrings(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.setRequired<PositiveInteger>(FrameBit::frameStrings,
+                                           parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -290,7 +284,8 @@ void parseFrameContent(Frame &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("frame-frets"))
     {
-        out.setFrameFrets(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.setRequired<PositiveInteger>(FrameBit::frameFrets,
+                                           parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -299,20 +294,18 @@ void parseFrameContent(Frame &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("first-fret"))
     {
-        out.setFirstFret(parseFirstFret(in, context));
+        stage.set<FirstFret>(FrameBit::firstFret, parseFirstFret(in, context));
         in.next();
     }
     if (!in.is("frame-note"))
     {
         throwMissingOrMisplaced(in, "frame-note");
     }
-    out.setFrameNote(OneOrMore<FrameNote>{parseFrameNote(in, context)});
-    in.next();
-    while (in.is("frame-note"))
+    do
     {
-        out.addFrameNote(parseFrameNote(in, context));
+        stage.add<FrameNote>(FrameBit::frameNote, parseFrameNote(in, context));
         in.next();
-    }
+    } while (in.is("frame-note"));
     if (in.atElement())
     {
         if (in.is("frame-strings") || in.is("frame-frets") || in.is("first-fret") || in.is("frame-note"))
@@ -322,54 +315,57 @@ void parseFrameContent(Frame &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Frame out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeFrame(const Frame &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.height())
+    if (const auto present = v.height())
     {
-        setAttribute(out, "height", v.height()->toString());
+        setAttribute(out, "height", present->toString());
     }
-    if (v.width())
+    if (const auto present = v.width())
     {
-        setAttribute(out, "width", v.width()->toString());
+        setAttribute(out, "width", present->toString());
     }
-    if (v.unplayed())
+    if (const auto present = v.unplayed())
     {
-        setAttribute(out, "unplayed", *v.unplayed());
+        setAttribute(out, "unplayed", *present);
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.halign())
+    if (const auto present = v.halign())
     {
-        setAttribute(out, "halign", v.halign()->toString());
+        setAttribute(out, "halign", present->toString());
     }
-    if (v.valign())
+    if (const auto present = v.valign())
     {
-        setAttribute(out, "valign", v.valign()->toString());
+        setAttribute(out, "valign", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeFrameContent(v, out);
     out.end();
@@ -379,9 +375,9 @@ void serializeFrameContent(const Frame &v, Emitter &out)
 {
     writeTextElement(out, "frame-strings", v.frameStrings().toString());
     writeTextElement(out, "frame-frets", v.frameFrets().toString());
-    if (v.firstFret())
+    if (const auto present = v.firstFret())
     {
-        serializeFirstFret(*v.firstFret(), out, "first-fret");
+        serializeFirstFret(*present, out, "first-fret");
     }
     for (const auto &item : v.frameNote())
     {

@@ -2,15 +2,13 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/StickMaterial.h"
 #include "mx/core/generated/StickType.h"
 #include "mx/core/generated/TipDirection.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -23,17 +21,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class StickAttr : std::uint32_t;
-bool attributeOpsStick(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kStickLayout;
 
 /// The stick type represents pictograms where the material of the stick, mallet, or beater is
 /// included.The parentheses and dashed-circle attributes indicate the presence of these marks around
 /// the round beater part of a pictogram. Values for these attributes are "no" if not present.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Stick final
+class Stick final : public Packed<kStickLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<TipDirection> tip() const noexcept MX_LIFETIMEBOUND;
     void setTip(std::optional<TipDirection> value);
     OptRef<YesNo> parentheses() const noexcept MX_LIFETIMEBOUND;
@@ -44,20 +43,11 @@ class Stick final
     void setStickType(StickType value);
     const StickMaterial &stickMaterial() const noexcept;
     void setStickMaterial(StickMaterial value);
-    bool operator==(const Stick &other) const = default;
-
-  private:
-    AttributeSet<StickAttr, &attributeOpsStick> m_attributes;
-    StickType m_stickType{};
-    StickMaterial m_stickMaterial{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Stick parseStick(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseStickContent(Stick &out, Cursor &in, const ParseContext &context);
 
 void serializeStick(const Stick &v, Emitter &out, const char *tag);
 

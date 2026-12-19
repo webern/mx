@@ -8,6 +8,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/Relocatable.h"
 
 #include <string>
 #include <string_view>
@@ -57,7 +58,6 @@ class NameToken final
 };
 
 /// The only member is a CompactString, so this can be moved as one can.
-template <> inline constexpr bool kAttributeRelocatable<NameToken> = true;
-static_assert(kAttributeInPlace<NameToken>);
+template <> inline constexpr bool kRelocatable<NameToken> = true;
 
 } // namespace mx::core

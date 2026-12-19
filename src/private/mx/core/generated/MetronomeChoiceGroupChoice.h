@@ -2,13 +2,15 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/MetronomeChoiceGroupChoiceGroup.h"
 #include "mx/core/generated/PerMinute.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kMetronomeChoiceGroupChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class MetronomeChoiceGroupChoice final
+class MetronomeChoiceGroupChoice final : public PackedChoice<kMetronomeChoiceGroupChoiceLayout>
 {
   public:
     enum class Kind
@@ -39,47 +43,42 @@ class MetronomeChoiceGroupChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isPerMinute() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::perMinute;
     }
 
-    /// Precondition: isPerMinute().
+    /// The default value of its type when the choice has another alternative.
     const PerMinute &asPerMinute() const noexcept
     {
-        assert(isPerMinute());
-        return *std::get_if<0>(&m_value);
+        return packGet<PerMinute>(0);
     }
 
     bool isGroup() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::group;
     }
 
-    /// Precondition: isGroup().
+    /// The default value of its type when the choice has another alternative.
     const MetronomeChoiceGroupChoiceGroup &asGroup() const noexcept
     {
-        assert(isGroup());
-        return *std::get_if<1>(&m_value);
+        return packGet<MetronomeChoiceGroupChoiceGroup>(1);
     }
-
-    bool operator==(const MetronomeChoiceGroupChoice &other) const = default;
 
   private:
-    using Storage = std::variant<PerMinute, MetronomeChoiceGroupChoiceGroup>;
-
-    explicit MetronomeChoiceGroupChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    MetronomeChoiceGroupChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 MetronomeChoiceGroupChoice parseMetronomeChoiceGroupChoice(Cursor &in, const ParseContext &context);
 
 void serializeMetronomeChoiceGroupChoice(const MetronomeChoiceGroupChoice &v, Emitter &out);

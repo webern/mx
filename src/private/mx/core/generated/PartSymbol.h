@@ -2,14 +2,13 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/GroupSymbolValue.h"
 #include "mx/core/generated/StaffNumber.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -20,8 +19,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class PartSymbolAttr : std::uint32_t;
-bool attributeOpsPartSymbol(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kPartSymbolLayout;
 
 /// The part-symbol type indicates how a symbol for a multi-staff part is indicated in the score;
 /// brace is the default value. The top-staff and bottom-staff attributes are used when the brace
@@ -30,9 +28,11 @@ bool attributeOpsPartSymbol(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
 /// Staff 3 for the pedals is usually outside the brace. By default, the presence of a part-symbol
 /// element that does not extend across the entire part also indicates a corresponding change in the
 /// common barlines within a part.
-class PartSymbol final
+class PartSymbol final : public Packed<kPartSymbolLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> topStaff() const noexcept MX_LIFETIMEBOUND;
     void setTopStaff(std::optional<StaffNumber> value);
     OptRef<StaffNumber> bottomStaff() const noexcept MX_LIFETIMEBOUND;
@@ -49,19 +49,11 @@ class PartSymbol final
     void setColor(std::optional<Color> value);
     const GroupSymbolValue &value() const noexcept;
     void setValue(GroupSymbolValue value);
-    bool operator==(const PartSymbol &other) const = default;
-
-  private:
-    AttributeSet<PartSymbolAttr, &attributeOpsPartSymbol> m_attributes;
-    GroupSymbolValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PartSymbol parsePartSymbol(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parsePartSymbolContent(PartSymbol &out, Cursor &in, const ParseContext &context);
 
 void serializePartSymbol(const PartSymbol &v, Emitter &out, const char *tag);
 

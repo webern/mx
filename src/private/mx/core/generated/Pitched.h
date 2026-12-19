@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/PitchedValue.h"
 #include "mx/core/generated/SmuflPictogramGlyphName.h"
 
@@ -16,29 +17,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPitchedLayout;
+
 /// The pitched-value type represents pictograms for pitched percussion instruments. The smufl
 /// attribute is used to distinguish different SMuFL glyphs for a particular pictogram within the
 /// Tuned mallet percussion pictograms range.
-class Pitched final
+class Pitched final : public Packed<kPitchedLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const PitchedValue &value() const noexcept;
     void setValue(PitchedValue value);
-    bool operator==(const Pitched &other) const = default;
-
-  private:
-    std::optional<SmuflPictogramGlyphName> m_smufl;
-    PitchedValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Pitched parsePitched(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parsePitchedContent(Pitched &out, Cursor &in, const ParseContext &context);
 
 void serializePitched(const Pitched &v, Emitter &out, const char *tag);
 

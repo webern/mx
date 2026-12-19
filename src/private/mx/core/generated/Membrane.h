@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/MembraneValue.h"
 #include "mx/core/generated/SmuflPictogramGlyphName.h"
 
@@ -16,28 +17,24 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMembraneLayout;
+
 /// The membrane type represents pictograms for membrane percussion instruments. The smufl attribute
 /// is used to distinguish different SMuFL stylistic alternates.
-class Membrane final
+class Membrane final : public Packed<kMembraneLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const MembraneValue &value() const noexcept;
     void setValue(MembraneValue value);
-    bool operator==(const Membrane &other) const = default;
-
-  private:
-    std::optional<SmuflPictogramGlyphName> m_smufl;
-    MembraneValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Membrane parseMembrane(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseMembraneContent(Membrane &out, Cursor &in, const ParseContext &context);
 
 void serializeMembrane(const Membrane &v, Emitter &out, const char *tag);
 

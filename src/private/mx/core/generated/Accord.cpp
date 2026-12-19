@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct AccordBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        string,
+        tuning,
+    };
+};
+
+constexpr auto kAccordFields = packFields({
+    packValue<StringNumber>(),
+    packRequiredValue<TuningGroup>(),
+});
+constinit const PackLayout kAccordLayout = packLayout(kAccordFields);
+
 OptRef<StringNumber> Accord::string() const noexcept
 {
-    return OptRef<StringNumber>::of(m_string);
+    return packOptional<StringNumber>(handle(), kAccordLayout, AccordBit::string);
 }
 
 void Accord::setString(std::optional<StringNumber> value)
 {
-    m_string = std::move(value);
+    packSetOptional(handle(), kAccordLayout, AccordBit::string, std::move(value));
 }
 
 const TuningGroup &Accord::tuning() const noexcept
 {
-    return m_tuning;
+    return packRequired<TuningGroup>(handle(), kAccordLayout, AccordBit::tuning);
 }
 
 void Accord::setTuning(TuningGroup value)
 {
-    m_tuning = std::move(value);
+    packSetRequired<TuningGroup>(handle(), kAccordLayout, AccordBit::tuning, std::move(value));
 }
 
 Accord parseAccord(Cursor &in, const ParseContext &context)
 {
-    Accord out;
+    PackStage stage{in.scratch(), kAccordLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,23 +63,17 @@ Accord parseAccord(Cursor &in, const ParseContext &context)
         }
         if (a.name == "string")
         {
-            out.setString(parseValue<StringNumber>(a.value, context, in, "string"));
+            stage.set<StringNumber>(AccordBit::string, parseValue<StringNumber>(a.value, context, in, "string"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseAccordContent(out, in, context);
-    return out;
-}
-
-void parseAccordContent(Accord &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("tuning-step")))
     {
-        out.setTuning(parseTuningGroup(in, context));
+        stage.setRequired<TuningGroup>(AccordBit::tuning, parseTuningGroup(in, context));
     }
     else
     {
@@ -75,14 +88,17 @@ void parseAccordContent(Accord &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Accord out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeAccord(const Accord &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.string())
+    if (const auto present = v.string())
     {
-        setAttribute(out, "string", v.string()->toString());
+        setAttribute(out, "string", present->toString());
     }
     serializeAccordContent(v, out);
     out.end();

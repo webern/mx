@@ -2,15 +2,17 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/BeatRepeat.h"
 #include "mx/core/generated/MeasureRepeat.h"
 #include "mx/core/generated/MultipleRest.h"
 #include "mx/core/generated/Slash.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -20,11 +22,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kMeasureStyleChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class MeasureStyleChoice final
+class MeasureStyleChoice final : public PackedChoice<kMeasureStyleChoiceLayout>
 {
   public:
     enum class Kind
@@ -45,71 +49,64 @@ class MeasureStyleChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isMultipleRest() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::multipleRest;
     }
 
-    /// Precondition: isMultipleRest().
+    /// The default value of its type when the choice has another alternative.
     const MultipleRest &asMultipleRest() const noexcept
     {
-        assert(isMultipleRest());
-        return *std::get_if<0>(&m_value);
+        return packGet<MultipleRest>(0);
     }
 
     bool isMeasureRepeat() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::measureRepeat;
     }
 
-    /// Precondition: isMeasureRepeat().
+    /// The default value of its type when the choice has another alternative.
     const MeasureRepeat &asMeasureRepeat() const noexcept
     {
-        assert(isMeasureRepeat());
-        return *std::get_if<1>(&m_value);
+        return packGet<MeasureRepeat>(1);
     }
 
     bool isBeatRepeat() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::beatRepeat;
     }
 
-    /// Precondition: isBeatRepeat().
+    /// The default value of its type when the choice has another alternative.
     const BeatRepeat &asBeatRepeat() const noexcept
     {
-        assert(isBeatRepeat());
-        return *std::get_if<2>(&m_value);
+        return packGet<BeatRepeat>(2);
     }
 
     bool isSlash() const noexcept
     {
-        return m_value.index() == 3;
+        return kind() == Kind::slash;
     }
 
-    /// Precondition: isSlash().
+    /// The default value of its type when the choice has another alternative.
     const Slash &asSlash() const noexcept
     {
-        assert(isSlash());
-        return *std::get_if<3>(&m_value);
+        return packGet<Slash>(3);
     }
-
-    bool operator==(const MeasureStyleChoice &other) const = default;
 
   private:
-    using Storage = std::variant<MultipleRest, MeasureRepeat, BeatRepeat, Slash>;
-
-    explicit MeasureStyleChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    MeasureStyleChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 MeasureStyleChoice parseMeasureStyleChoice(Cursor &in, const ParseContext &context);
 
 void serializeMeasureStyleChoice(const MeasureStyleChoice &v, Emitter &out);

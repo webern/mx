@@ -128,6 +128,23 @@ cmake --build build/unity --target mx
 
 `BATCH_SIZE=0` puts all files in a target into one translation unit, which is the strictest test.
 
+## Building core elements in `mx::impl`
+
+A core element keeps its members in one block of memory (see the top of
+`src/private/mx/core/Pack.h`). The writers in `mx::impl` build a score in the arena of one
+`core::PackContext`, which `ScoreWriter::buildScore` returns with the score. When you write or
+change a writer:
+
+- Construct every core element with the context: `core::Note note{myPackContext};`. An element
+  built without it still works, but its blocks come from the allocator one by one, and they are
+  copied out of the arena again later. No test fails when you forget it. Only the allocation counts
+  of `make bench` show it.
+- An element that was moved from is empty and has lost its context. To use the variable again,
+  assign a new element built with the context to it.
+- A setter on a packed element opens it, which moves all of its members. A reference, an `OptRef`
+  or a span taken from it before the setter is not valid after it. A new element and a copy are not
+  packed, so this only happens to an element that was moved out of another one and then changed.
+
 ## mx::api conventions (presence/absence)
 
 `mx::api` is the public product surface: plain-old-data structs that make MusicXML easier to use

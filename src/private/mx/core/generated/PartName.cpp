@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,175 +14,167 @@
 namespace mx::core
 {
 
-// The optional attributes of PartName, numbered in schema order.
-enum class PartNameAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PartNameBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    printObject,
-    justify,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        printObject,
+        justify,
+        value,
+    };
 };
 
-bool attributeOpsPartName(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<PartNameAttr>(bit))
-    {
-    case PartNameAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PartNameAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PartNameAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PartNameAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PartNameAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case PartNameAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case PartNameAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case PartNameAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case PartNameAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case PartNameAttr::printObject:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case PartNameAttr::justify:
-        return attributeSlotOp<LeftCenterRight>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kPartNameFields = packFields({
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<YesNo>(),
+    packValue<LeftCenterRight>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kPartNameLayout = packLayout(kPartNameFields);
 
 OptRef<Tenths> PartName::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(PartNameAttr::defaultX);
+    return packOptional<Tenths>(handle(), kPartNameLayout, PartNameBit::defaultX);
 }
 
 void PartName::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(PartNameAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> PartName::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(PartNameAttr::defaultY);
+    return packOptional<Tenths>(handle(), kPartNameLayout, PartNameBit::defaultY);
 }
 
 void PartName::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(PartNameAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> PartName::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(PartNameAttr::relativeX);
+    return packOptional<Tenths>(handle(), kPartNameLayout, PartNameBit::relativeX);
 }
 
 void PartName::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(PartNameAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> PartName::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(PartNameAttr::relativeY);
+    return packOptional<Tenths>(handle(), kPartNameLayout, PartNameBit::relativeY);
 }
 
 void PartName::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(PartNameAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> PartName::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(PartNameAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kPartNameLayout, PartNameBit::fontFamily);
 }
 
 void PartName::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(PartNameAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> PartName::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(PartNameAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kPartNameLayout, PartNameBit::fontStyle);
 }
 
 void PartName::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(PartNameAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> PartName::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(PartNameAttr::fontSize);
+    return packOptional<FontSize>(handle(), kPartNameLayout, PartNameBit::fontSize);
 }
 
 void PartName::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(PartNameAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> PartName::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(PartNameAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kPartNameLayout, PartNameBit::fontWeight);
 }
 
 void PartName::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(PartNameAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> PartName::color() const noexcept
 {
-    return m_attributes.get<Color>(PartNameAttr::color);
+    return packOptional<Color>(handle(), kPartNameLayout, PartNameBit::color);
 }
 
 void PartName::setColor(std::optional<Color> value)
 {
-    m_attributes.set(PartNameAttr::color, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::color, std::move(value));
 }
 
 OptRef<YesNo> PartName::printObject() const noexcept
 {
-    return m_attributes.get<YesNo>(PartNameAttr::printObject);
+    return packOptional<YesNo>(handle(), kPartNameLayout, PartNameBit::printObject);
 }
 
 void PartName::setPrintObject(std::optional<YesNo> value)
 {
-    m_attributes.set(PartNameAttr::printObject, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::printObject, std::move(value));
 }
 
 OptRef<LeftCenterRight> PartName::justify() const noexcept
 {
-    return m_attributes.get<LeftCenterRight>(PartNameAttr::justify);
+    return packOptional<LeftCenterRight>(handle(), kPartNameLayout, PartNameBit::justify);
 }
 
 void PartName::setJustify(std::optional<LeftCenterRight> value)
 {
-    m_attributes.set(PartNameAttr::justify, std::move(value));
+    packSetOptional(handle(), kPartNameLayout, PartNameBit::justify, std::move(value));
 }
 
 std::string_view PartName::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kPartNameLayout, PartNameBit::value);
 }
 
 void PartName::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kPartNameLayout, PartNameBit::value, std::move(value));
 }
 
 PartName parsePartName(Cursor &in, const ParseContext &context)
 {
-    PartName out;
+    PackStage stage{in.scratch(), kPartNameLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -190,114 +183,112 @@ PartName parsePartName(Cursor &in, const ParseContext &context)
         }
         if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(PartNameBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(PartNameBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(PartNameBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(PartNameBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(PartNameBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(PartNameBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(PartNameBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(PartNameBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(PartNameBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(PartNameBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else if (a.name == "justify")
         {
-            out.setJustify(parseValue<LeftCenterRight>(a.value, context, in, "justify"));
+            stage.set<LeftCenterRight>(PartNameBit::justify,
+                                       parseValue<LeftCenterRight>(a.value, context, in, "justify"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parsePartNameContent(out, in, context);
-    return out;
-}
-
-void parsePartNameContent(PartName &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(PartNameBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    PartName out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePartName(const PartName &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
-    if (v.justify())
+    if (const auto present = v.justify())
     {
-        setAttribute(out, "justify", v.justify()->toString());
+        setAttribute(out, "justify", present->toString());
     }
     serializePartNameContent(v, out);
     out.end();

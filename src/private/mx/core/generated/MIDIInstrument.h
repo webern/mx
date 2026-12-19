@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/MIDI128.h"
 #include "mx/core/generated/MIDI16.h"
@@ -25,14 +25,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMIDIInstrumentLayout;
+
 /// The midi-instrument type defines MIDI 1.0 instrument playback. The midi-instrument element can be
 /// a part of either the score-instrument element at the start of a part, or the sound element within
 /// a part. The id attribute refers to the score-instrument affected by the change.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class MIDIInstrument final
+class MIDIInstrument final : public Packed<kMIDIInstrumentLayout>
 {
   public:
+    using Packed::Packed;
+
     const Token &id() const noexcept;
     void setID(Token value);
     OptRef<MIDI16> midiChannel() const noexcept MX_LIFETIMEBOUND;
@@ -51,26 +55,11 @@ class MIDIInstrument final
     void setPan(std::optional<RotationDegrees> value);
     OptRef<RotationDegrees> elevation() const noexcept MX_LIFETIMEBOUND;
     void setElevation(std::optional<RotationDegrees> value);
-    bool operator==(const MIDIInstrument &other) const = default;
-
-  private:
-    Token m_id{};
-    std::optional<MIDI16> m_midiChannel;
-    std::optional<CompactString> m_midiName;
-    std::optional<MIDI16384> m_midiBank;
-    std::optional<MIDI128> m_midiProgram;
-    std::optional<MIDI128> m_midiUnpitched;
-    std::optional<Percent> m_volume;
-    std::optional<RotationDegrees> m_pan;
-    std::optional<RotationDegrees> m_elevation;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 MIDIInstrument parseMIDIInstrument(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseMIDIInstrumentContent(MIDIInstrument &out, Cursor &in, const ParseContext &context);
 
 void serializeMIDIInstrument(const MIDIInstrument &v, Emitter &out, const char *tag);
 

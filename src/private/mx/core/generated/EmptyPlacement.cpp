@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,152 +14,143 @@
 namespace mx::core
 {
 
-// The optional attributes of EmptyPlacement, numbered in schema order.
-enum class EmptyPlacementAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EmptyPlacementBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    placement,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        placement,
+    };
 };
 
-bool attributeOpsEmptyPlacement(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<EmptyPlacementAttr>(bit))
-    {
-    case EmptyPlacementAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyPlacementAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyPlacementAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyPlacementAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case EmptyPlacementAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case EmptyPlacementAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case EmptyPlacementAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case EmptyPlacementAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case EmptyPlacementAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case EmptyPlacementAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kEmptyPlacementFields = packFields({
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<AboveBelow>(),
+});
+constinit const PackLayout kEmptyPlacementLayout = packLayout(kEmptyPlacementFields);
 
 OptRef<Tenths> EmptyPlacement::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyPlacementAttr::defaultX);
+    return packOptional<Tenths>(handle(), kEmptyPlacementLayout, EmptyPlacementBit::defaultX);
 }
 
 void EmptyPlacement::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyPlacementAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementLayout, EmptyPlacementBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> EmptyPlacement::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyPlacementAttr::defaultY);
+    return packOptional<Tenths>(handle(), kEmptyPlacementLayout, EmptyPlacementBit::defaultY);
 }
 
 void EmptyPlacement::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyPlacementAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementLayout, EmptyPlacementBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> EmptyPlacement::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyPlacementAttr::relativeX);
+    return packOptional<Tenths>(handle(), kEmptyPlacementLayout, EmptyPlacementBit::relativeX);
 }
 
 void EmptyPlacement::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyPlacementAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementLayout, EmptyPlacementBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> EmptyPlacement::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(EmptyPlacementAttr::relativeY);
+    return packOptional<Tenths>(handle(), kEmptyPlacementLayout, EmptyPlacementBit::relativeY);
 }
 
 void EmptyPlacement::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(EmptyPlacementAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementLayout, EmptyPlacementBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> EmptyPlacement::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(EmptyPlacementAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kEmptyPlacementLayout, EmptyPlacementBit::fontFamily);
 }
 
 void EmptyPlacement::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(EmptyPlacementAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementLayout, EmptyPlacementBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> EmptyPlacement::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(EmptyPlacementAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kEmptyPlacementLayout, EmptyPlacementBit::fontStyle);
 }
 
 void EmptyPlacement::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(EmptyPlacementAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementLayout, EmptyPlacementBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> EmptyPlacement::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(EmptyPlacementAttr::fontSize);
+    return packOptional<FontSize>(handle(), kEmptyPlacementLayout, EmptyPlacementBit::fontSize);
 }
 
 void EmptyPlacement::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(EmptyPlacementAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementLayout, EmptyPlacementBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> EmptyPlacement::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(EmptyPlacementAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kEmptyPlacementLayout, EmptyPlacementBit::fontWeight);
 }
 
 void EmptyPlacement::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(EmptyPlacementAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementLayout, EmptyPlacementBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> EmptyPlacement::color() const noexcept
 {
-    return m_attributes.get<Color>(EmptyPlacementAttr::color);
+    return packOptional<Color>(handle(), kEmptyPlacementLayout, EmptyPlacementBit::color);
 }
 
 void EmptyPlacement::setColor(std::optional<Color> value)
 {
-    m_attributes.set(EmptyPlacementAttr::color, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementLayout, EmptyPlacementBit::color, std::move(value));
 }
 
 OptRef<AboveBelow> EmptyPlacement::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(EmptyPlacementAttr::placement);
+    return packOptional<AboveBelow>(handle(), kEmptyPlacementLayout, EmptyPlacementBit::placement);
 }
 
 void EmptyPlacement::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(EmptyPlacementAttr::placement, std::move(value));
+    packSetOptional(handle(), kEmptyPlacementLayout, EmptyPlacementBit::placement, std::move(value));
 }
 
 EmptyPlacement parseEmptyPlacement(Cursor &in, const ParseContext &context)
 {
-    EmptyPlacement out;
+    PackStage stage{in.scratch(), kEmptyPlacementLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -167,49 +159,55 @@ EmptyPlacement parseEmptyPlacement(Cursor &in, const ParseContext &context)
         }
         if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(EmptyPlacementBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(EmptyPlacementBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(EmptyPlacementBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(EmptyPlacementBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(EmptyPlacementBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(EmptyPlacementBit::fontStyle,
+                                 parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(EmptyPlacementBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(EmptyPlacementBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(EmptyPlacementBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(EmptyPlacementBit::placement,
+                                  parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
+    EmptyPlacement out;
+    PackParsing::build(out, stage);
     parseEmptyPlacementContent(out, in, context);
     return out;
 }
@@ -229,45 +227,45 @@ void parseEmptyPlacementContent(EmptyPlacement &out, Cursor &in, const ParseCont
 void serializeEmptyPlacement(const EmptyPlacement &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
     serializeEmptyPlacementContent(v, out);
     out.end();

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AccidentalValue.h"
 #include "mx/core/generated/SmuflAccidentalGlyphName.h"
 
@@ -16,29 +17,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kKeyAccidentalLayout;
+
 /// The key-accidental type indicates the accidental to be displayed in a non-traditional key
 /// signature, represented in the same manner as the accidental type without the formatting
 /// attributes.
-class KeyAccidental final
+class KeyAccidental final : public Packed<kKeyAccidentalLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflAccidentalGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflAccidentalGlyphName> value);
     const AccidentalValue &value() const noexcept;
     void setValue(AccidentalValue value);
-    bool operator==(const KeyAccidental &other) const = default;
-
-  private:
-    std::optional<SmuflAccidentalGlyphName> m_smufl;
-    AccidentalValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 KeyAccidental parseKeyAccidental(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseKeyAccidentalContent(KeyAccidental &out, Cursor &in, const ParseContext &context);
 
 void serializeKeyAccidental(const KeyAccidental &v, Emitter &out, const char *tag);
 

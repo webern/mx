@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,34 +14,52 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PlayBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        choice,
+    };
+};
+
+constexpr auto kPlayFields = packFields({
+    packValue<Token>(),
+    packList<PlayChoice>(),
+});
+constinit const PackLayout kPlayLayout = packLayout(kPlayFields);
+
 OptRef<Token> Play::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kPlayLayout, PlayBit::id);
 }
 
 void Play::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kPlayLayout, PlayBit::id, std::move(value));
 }
 
 std::span<const PlayChoice> Play::choice() const noexcept
 {
-    return m_choice;
+    return packSpan<PlayChoice>(handle(), kPlayLayout, PlayBit::choice);
 }
 
 void Play::addChoice(PlayChoice value)
 {
-    m_choice.push_back(std::move(value));
+    packAdd<PlayChoice>(handle(), kPlayLayout, PlayBit::choice, std::move(value));
 }
 
 void Play::setChoice(std::vector<PlayChoice> value)
 {
-    m_choice = std::move(value);
+    packSetList(handle(), kPlayLayout, PlayBit::choice, std::move(value));
 }
 
 Play parsePlay(Cursor &in, const ParseContext &context)
 {
-    Play out;
+    PackStage stage{in.scratch(), kPlayLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -49,23 +68,17 @@ Play parsePlay(Cursor &in, const ParseContext &context)
         }
         if (a.name == "id")
         {
-            out.setID(parseValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(PlayBit::id, parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parsePlayContent(out, in, context);
-    return out;
-}
-
-void parsePlayContent(Play &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("ipa") || in.is("mute") || in.is("semi-pitched") || in.is("other-play")))
     {
-        out.addChoice(parsePlayChoice(in, context));
+        stage.add<PlayChoice>(PlayBit::choice, parsePlayChoice(in, context));
     }
     if (in.atElement())
     {
@@ -76,14 +89,17 @@ void parsePlayContent(Play &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Play out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePlay(const Play &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializePlayContent(v, out);
     out.end();

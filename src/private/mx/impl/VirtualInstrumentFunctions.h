@@ -11,8 +11,9 @@ namespace mx
 {
 namespace core
 {
+class PackContext;
 class VirtualInstrumentDataGroup;
-}
+} // namespace core
 
 namespace impl
 {
@@ -25,6 +26,7 @@ api::InstrumentChangeData readVirtualInstrumentData(const core::VirtualInstrumen
 
 // api -> core: the inverse of readVirtualInstrumentData. A field left unspecified or empty does not
 // write an element.
-core::VirtualInstrumentDataGroup writeVirtualInstrumentData(const api::InstrumentChangeData &inData);
+core::VirtualInstrumentDataGroup writeVirtualInstrumentData(const api::InstrumentChangeData &inData,
+                                                            core::PackContext &packContext);
 } // namespace impl
 } // namespace mx

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,276 +14,263 @@
 namespace mx::core
 {
 
-// The optional attributes of Slide, numbered in schema order.
-enum class SlideAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SlideBit
 {
-    number,
-    lineType,
-    dashLength,
-    spaceLength,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    accelerate,
-    beats,
-    firstBeat,
-    lastBeat,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        lineType,
+        dashLength,
+        spaceLength,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        accelerate,
+        beats,
+        firstBeat,
+        lastBeat,
+        id,
+        value,
+    };
 };
 
-bool attributeOpsSlide(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<SlideAttr>(bit))
-    {
-    case SlideAttr::number:
-        return attributeSlotOp<NumberLevel>(op, to, from);
-    case SlideAttr::lineType:
-        return attributeSlotOp<LineType>(op, to, from);
-    case SlideAttr::dashLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SlideAttr::spaceLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SlideAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SlideAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SlideAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SlideAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case SlideAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case SlideAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case SlideAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case SlideAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case SlideAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case SlideAttr::accelerate:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case SlideAttr::beats:
-        return attributeSlotOp<TrillBeats>(op, to, from);
-    case SlideAttr::firstBeat:
-        return attributeSlotOp<Percent>(op, to, from);
-    case SlideAttr::lastBeat:
-        return attributeSlotOp<Percent>(op, to, from);
-    case SlideAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kSlideFields = packFields({
+    packRequiredValue<StartStop>(),
+    packValue<NumberLevel>(),
+    packValue<LineType>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<YesNo>(),
+    packValue<TrillBeats>(),
+    packValue<Percent>(),
+    packValue<Percent>(),
+    packValue<Token>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kSlideLayout = packLayout(kSlideFields);
 
 const StartStop &Slide::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kSlideLayout, SlideBit::type);
 }
 
 void Slide::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kSlideLayout, SlideBit::type, std::move(value));
 }
 
 OptRef<NumberLevel> Slide::number() const noexcept
 {
-    return m_attributes.get<NumberLevel>(SlideAttr::number);
+    return packOptional<NumberLevel>(handle(), kSlideLayout, SlideBit::number);
 }
 
 void Slide::setNumber(std::optional<NumberLevel> value)
 {
-    m_attributes.set(SlideAttr::number, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::number, std::move(value));
 }
 
 OptRef<LineType> Slide::lineType() const noexcept
 {
-    return m_attributes.get<LineType>(SlideAttr::lineType);
+    return packOptional<LineType>(handle(), kSlideLayout, SlideBit::lineType);
 }
 
 void Slide::setLineType(std::optional<LineType> value)
 {
-    m_attributes.set(SlideAttr::lineType, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::lineType, std::move(value));
 }
 
 OptRef<Tenths> Slide::dashLength() const noexcept
 {
-    return m_attributes.get<Tenths>(SlideAttr::dashLength);
+    return packOptional<Tenths>(handle(), kSlideLayout, SlideBit::dashLength);
 }
 
 void Slide::setDashLength(std::optional<Tenths> value)
 {
-    m_attributes.set(SlideAttr::dashLength, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::dashLength, std::move(value));
 }
 
 OptRef<Tenths> Slide::spaceLength() const noexcept
 {
-    return m_attributes.get<Tenths>(SlideAttr::spaceLength);
+    return packOptional<Tenths>(handle(), kSlideLayout, SlideBit::spaceLength);
 }
 
 void Slide::setSpaceLength(std::optional<Tenths> value)
 {
-    m_attributes.set(SlideAttr::spaceLength, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::spaceLength, std::move(value));
 }
 
 OptRef<Tenths> Slide::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(SlideAttr::defaultX);
+    return packOptional<Tenths>(handle(), kSlideLayout, SlideBit::defaultX);
 }
 
 void Slide::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(SlideAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Slide::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(SlideAttr::defaultY);
+    return packOptional<Tenths>(handle(), kSlideLayout, SlideBit::defaultY);
 }
 
 void Slide::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(SlideAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Slide::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(SlideAttr::relativeX);
+    return packOptional<Tenths>(handle(), kSlideLayout, SlideBit::relativeX);
 }
 
 void Slide::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(SlideAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Slide::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(SlideAttr::relativeY);
+    return packOptional<Tenths>(handle(), kSlideLayout, SlideBit::relativeY);
 }
 
 void Slide::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(SlideAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> Slide::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(SlideAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kSlideLayout, SlideBit::fontFamily);
 }
 
 void Slide::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(SlideAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> Slide::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(SlideAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kSlideLayout, SlideBit::fontStyle);
 }
 
 void Slide::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(SlideAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> Slide::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(SlideAttr::fontSize);
+    return packOptional<FontSize>(handle(), kSlideLayout, SlideBit::fontSize);
 }
 
 void Slide::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(SlideAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> Slide::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(SlideAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kSlideLayout, SlideBit::fontWeight);
 }
 
 void Slide::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(SlideAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> Slide::color() const noexcept
 {
-    return m_attributes.get<Color>(SlideAttr::color);
+    return packOptional<Color>(handle(), kSlideLayout, SlideBit::color);
 }
 
 void Slide::setColor(std::optional<Color> value)
 {
-    m_attributes.set(SlideAttr::color, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::color, std::move(value));
 }
 
 OptRef<YesNo> Slide::accelerate() const noexcept
 {
-    return m_attributes.get<YesNo>(SlideAttr::accelerate);
+    return packOptional<YesNo>(handle(), kSlideLayout, SlideBit::accelerate);
 }
 
 void Slide::setAccelerate(std::optional<YesNo> value)
 {
-    m_attributes.set(SlideAttr::accelerate, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::accelerate, std::move(value));
 }
 
 OptRef<TrillBeats> Slide::beats() const noexcept
 {
-    return m_attributes.get<TrillBeats>(SlideAttr::beats);
+    return packOptional<TrillBeats>(handle(), kSlideLayout, SlideBit::beats);
 }
 
 void Slide::setBeats(std::optional<TrillBeats> value)
 {
-    m_attributes.set(SlideAttr::beats, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::beats, std::move(value));
 }
 
 OptRef<Percent> Slide::firstBeat() const noexcept
 {
-    return m_attributes.get<Percent>(SlideAttr::firstBeat);
+    return packOptional<Percent>(handle(), kSlideLayout, SlideBit::firstBeat);
 }
 
 void Slide::setFirstBeat(std::optional<Percent> value)
 {
-    m_attributes.set(SlideAttr::firstBeat, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::firstBeat, std::move(value));
 }
 
 OptRef<Percent> Slide::lastBeat() const noexcept
 {
-    return m_attributes.get<Percent>(SlideAttr::lastBeat);
+    return packOptional<Percent>(handle(), kSlideLayout, SlideBit::lastBeat);
 }
 
 void Slide::setLastBeat(std::optional<Percent> value)
 {
-    m_attributes.set(SlideAttr::lastBeat, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::lastBeat, std::move(value));
 }
 
 OptRef<Token> Slide::id() const noexcept
 {
-    return m_attributes.get<Token>(SlideAttr::id);
+    return packOptional<Token>(handle(), kSlideLayout, SlideBit::id);
 }
 
 void Slide::setID(std::optional<Token> value)
 {
-    m_attributes.set(SlideAttr::id, std::move(value));
+    packSetOptional(handle(), kSlideLayout, SlideBit::id, std::move(value));
 }
 
 std::string_view Slide::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kSlideLayout, SlideBit::value);
 }
 
 void Slide::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kSlideLayout, SlideBit::value, std::move(value));
 }
 
 Slide parseSlide(Cursor &in, const ParseContext &context)
 {
-    Slide out;
+    PackStage stage{in.scratch(), kSlideLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -293,79 +281,79 @@ Slide parseSlide(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(SlideBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
+            stage.set<NumberLevel>(SlideBit::number, parseValue<NumberLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "line-type")
         {
-            out.setLineType(parseValue<LineType>(a.value, context, in, "line-type"));
+            stage.set<LineType>(SlideBit::lineType, parseValue<LineType>(a.value, context, in, "line-type"));
         }
         else if (a.name == "dash-length")
         {
-            out.setDashLength(parseValue<Tenths>(a.value, context, in, "dash-length"));
+            stage.set<Tenths>(SlideBit::dashLength, parseValue<Tenths>(a.value, context, in, "dash-length"));
         }
         else if (a.name == "space-length")
         {
-            out.setSpaceLength(parseValue<Tenths>(a.value, context, in, "space-length"));
+            stage.set<Tenths>(SlideBit::spaceLength, parseValue<Tenths>(a.value, context, in, "space-length"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(SlideBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(SlideBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(SlideBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(SlideBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(SlideBit::fontFamily, parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(SlideBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(SlideBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(SlideBit::fontWeight, parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(SlideBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "accelerate")
         {
-            out.setAccelerate(parseValue<YesNo>(a.value, context, in, "accelerate"));
+            stage.set<YesNo>(SlideBit::accelerate, parseValue<YesNo>(a.value, context, in, "accelerate"));
         }
         else if (a.name == "beats")
         {
-            out.setBeats(parseValue<TrillBeats>(a.value, context, in, "beats"));
+            stage.set<TrillBeats>(SlideBit::beats, parseValue<TrillBeats>(a.value, context, in, "beats"));
         }
         else if (a.name == "first-beat")
         {
-            out.setFirstBeat(parseValue<Percent>(a.value, context, in, "first-beat"));
+            stage.set<Percent>(SlideBit::firstBeat, parseValue<Percent>(a.value, context, in, "first-beat"));
         }
         else if (a.name == "last-beat")
         {
-            out.setLastBeat(parseValue<Percent>(a.value, context, in, "last-beat"));
+            stage.set<Percent>(SlideBit::lastBeat, parseValue<Percent>(a.value, context, in, "last-beat"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(SlideBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -376,96 +364,93 @@ Slide parseSlide(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseSlideContent(out, in, context);
-    return out;
-}
-
-void parseSlideContent(Slide &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(SlideBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Slide out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeSlide(const Slide &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.lineType())
+    if (const auto present = v.lineType())
     {
-        setAttribute(out, "line-type", v.lineType()->toString());
+        setAttribute(out, "line-type", present->toString());
     }
-    if (v.dashLength())
+    if (const auto present = v.dashLength())
     {
-        setAttribute(out, "dash-length", v.dashLength()->toString());
+        setAttribute(out, "dash-length", present->toString());
     }
-    if (v.spaceLength())
+    if (const auto present = v.spaceLength())
     {
-        setAttribute(out, "space-length", v.spaceLength()->toString());
+        setAttribute(out, "space-length", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.accelerate())
+    if (const auto present = v.accelerate())
     {
-        setAttribute(out, "accelerate", v.accelerate()->toString());
+        setAttribute(out, "accelerate", present->toString());
     }
-    if (v.beats())
+    if (const auto present = v.beats())
     {
-        setAttribute(out, "beats", v.beats()->toString());
+        setAttribute(out, "beats", present->toString());
     }
-    if (v.firstBeat())
+    if (const auto present = v.firstBeat())
     {
-        setAttribute(out, "first-beat", v.firstBeat()->toString());
+        setAttribute(out, "first-beat", present->toString());
     }
-    if (v.lastBeat())
+    if (const auto present = v.lastBeat())
     {
-        setAttribute(out, "last-beat", v.lastBeat()->toString());
+        setAttribute(out, "last-beat", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeSlideContent(v, out);
     out.end();

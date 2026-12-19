@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -14,7 +14,6 @@
 #include "mx/core/generated/SmuflGlyphName.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -25,15 +24,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class OtherPlacementTextAttr : std::uint32_t;
-bool attributeOpsOtherPlacementText(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kOtherPlacementTextLayout;
 
 /// The other-placement-text type represents a text element with print-style, placement, and smufl
 /// attribute groups. This type is used by MusicXML notation extension elements to allow
 /// specification of specific SMuFL glyphs without needed to add every glyph as a MusicXML element.
-class OtherPlacementText final
+class OtherPlacementText final : public Packed<kOtherPlacementTextLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
@@ -59,19 +59,11 @@ class OtherPlacementText final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const OtherPlacementText &other) const = default;
-
-  private:
-    AttributeSet<OtherPlacementTextAttr, &attributeOpsOtherPlacementText> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 OtherPlacementText parseOtherPlacementText(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseOtherPlacementTextContent(OtherPlacementText &out, Cursor &in, const ParseContext &context);
 
 void serializeOtherPlacementText(const OtherPlacementText &v, Emitter &out, const char *tag);
 

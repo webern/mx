@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,39 +14,59 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct KeyOctaveBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        cancel,
+        value,
+    };
+};
+
+constexpr auto kKeyOctaveFields = packFields({
+    packRequiredValue<PositiveInteger>(),
+    packValue<YesNo>(),
+    packRequiredValue<Octave>(),
+});
+constinit const PackLayout kKeyOctaveLayout = packLayout(kKeyOctaveFields);
+
 const PositiveInteger &KeyOctave::number() const noexcept
 {
-    return m_number;
+    return packRequired<PositiveInteger>(handle(), kKeyOctaveLayout, KeyOctaveBit::number);
 }
 
 void KeyOctave::setNumber(PositiveInteger value)
 {
-    m_number = std::move(value);
+    packSetRequired<PositiveInteger>(handle(), kKeyOctaveLayout, KeyOctaveBit::number, std::move(value));
 }
 
 OptRef<YesNo> KeyOctave::cancel() const noexcept
 {
-    return OptRef<YesNo>::of(m_cancel);
+    return packOptional<YesNo>(handle(), kKeyOctaveLayout, KeyOctaveBit::cancel);
 }
 
 void KeyOctave::setCancel(std::optional<YesNo> value)
 {
-    m_cancel = std::move(value);
+    packSetOptional(handle(), kKeyOctaveLayout, KeyOctaveBit::cancel, std::move(value));
 }
 
 const Octave &KeyOctave::value() const noexcept
 {
-    return m_value;
+    return packRequired<Octave>(handle(), kKeyOctaveLayout, KeyOctaveBit::value);
 }
 
 void KeyOctave::setValue(Octave value)
 {
-    m_value = std::move(value);
+    packSetRequired<Octave>(handle(), kKeyOctaveLayout, KeyOctaveBit::value, std::move(value));
 }
 
 KeyOctave parseKeyOctave(Cursor &in, const ParseContext &context)
 {
-    KeyOctave out;
+    PackStage stage{in.scratch(), kKeyOctaveLayout};
     bool seen_number = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -56,11 +77,12 @@ KeyOctave parseKeyOctave(Cursor &in, const ParseContext &context)
         if (a.name == "number")
         {
             seen_number = true;
-            out.setNumber(parseValue<PositiveInteger>(a.value, context, in, "number"));
+            stage.setRequired<PositiveInteger>(KeyOctaveBit::number,
+                                               parseValue<PositiveInteger>(a.value, context, in, "number"));
         }
         else if (a.name == "cancel")
         {
-            out.setCancel(parseValue<YesNo>(a.value, context, in, "cancel"));
+            stage.set<YesNo>(KeyOctaveBit::cancel, parseValue<YesNo>(a.value, context, in, "cancel"));
         }
         else
         {
@@ -71,28 +93,25 @@ KeyOctave parseKeyOctave(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "number");
     }
-    parseKeyOctaveContent(out, in, context);
-    return out;
-}
-
-void parseKeyOctaveContent(KeyOctave &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<Octave>(in.text(), context, in, nullptr));
+    stage.setRequired<Octave>(KeyOctaveBit::value, parseValue<Octave>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    KeyOctave out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeKeyOctave(const KeyOctave &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "number", v.number().toString());
-    if (v.cancel())
+    if (const auto present = v.cancel())
     {
-        setAttribute(out, "cancel", v.cancel()->toString());
+        setAttribute(out, "cancel", present->toString());
     }
     serializeKeyOctaveContent(v, out);
     out.end();

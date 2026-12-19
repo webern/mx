@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/ArticulationsChoice.h"
 
@@ -20,30 +20,26 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kArticulationsLayout;
+
 /// Articulations and accents are grouped together here.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Articulations final
+class Articulations final : public Packed<kArticulationsLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
     std::span<const ArticulationsChoice> choice() const noexcept;
     void addChoice(ArticulationsChoice value);
     void setChoice(std::vector<ArticulationsChoice> value);
-    bool operator==(const Articulations &other) const = default;
-
-  private:
-    std::optional<Token> m_id;
-    std::vector<ArticulationsChoice> m_choice;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Articulations parseArticulations(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseArticulationsContent(Articulations &out, Cursor &in, const ParseContext &context);
 
 void serializeArticulations(const Articulations &v, Emitter &out, const char *tag);
 

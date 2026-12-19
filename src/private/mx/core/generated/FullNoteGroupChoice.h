@@ -2,14 +2,16 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/Pitch.h"
 #include "mx/core/generated/Rest.h"
 #include "mx/core/generated/Unpitched.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -19,11 +21,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kFullNoteGroupChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class FullNoteGroupChoice final
+class FullNoteGroupChoice final : public PackedChoice<kFullNoteGroupChoiceLayout>
 {
   public:
     enum class Kind
@@ -42,59 +46,53 @@ class FullNoteGroupChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isPitch() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::pitch;
     }
 
-    /// Precondition: isPitch().
+    /// The default value of its type when the choice has another alternative.
     const Pitch &asPitch() const noexcept
     {
-        assert(isPitch());
-        return *std::get_if<0>(&m_value);
+        return packGet<Pitch>(0);
     }
 
     bool isUnpitched() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::unpitched;
     }
 
-    /// Precondition: isUnpitched().
+    /// The default value of its type when the choice has another alternative.
     const Unpitched &asUnpitched() const noexcept
     {
-        assert(isUnpitched());
-        return *std::get_if<1>(&m_value);
+        return packGet<Unpitched>(1);
     }
 
     bool isRest() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::rest;
     }
 
-    /// Precondition: isRest().
+    /// The default value of its type when the choice has another alternative.
     const Rest &asRest() const noexcept
     {
-        assert(isRest());
-        return *std::get_if<2>(&m_value);
+        return packGet<Rest>(2);
     }
-
-    bool operator==(const FullNoteGroupChoice &other) const = default;
 
   private:
-    using Storage = std::variant<Pitch, Unpitched, Rest>;
-
-    explicit FullNoteGroupChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    FullNoteGroupChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 FullNoteGroupChoice parseFullNoteGroupChoice(Cursor &in, const ParseContext &context);
 
 void serializeFullNoteGroupChoice(const FullNoteGroupChoice &v, Emitter &out);

@@ -4,6 +4,7 @@
 
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 
 #include <optional>
@@ -16,28 +17,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kInstrumentLinkLayout;
+
 /// Multiple part-link elements can link a condensed part within a score file to multiple MusicXML
 /// parts files. For example, a "Clarinet 1 and 2" part in a score file could link to separate
 /// "Clarinet 1" and "Clarinet 2" part files. The instrument-link type distinguish which of the
 /// score-instruments within a score-part are in which part file. The instrument-link id attribute
 /// refers to a score-instrument id attribute.
-class InstrumentLink final
+class InstrumentLink final : public Packed<kInstrumentLinkLayout>
 {
   public:
+    using Packed::Packed;
+
     const Token &id() const noexcept;
     void setID(Token value);
-    bool operator==(const InstrumentLink &other) const = default;
-
-  private:
-    Token m_id{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 InstrumentLink parseInstrumentLink(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseInstrumentLinkContent(InstrumentLink &out, Cursor &in, const ParseContext &context);
 
 void serializeInstrumentLink(const InstrumentLink &v, Emitter &out, const char *tag);
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,48 +14,67 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TimeChoiceGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        interchangeable,
+        timeSignature,
+    };
+};
+
+constexpr auto kTimeChoiceGroupFields = packFields({
+    packValue<Interchangeable>(),
+    packRequiredList<TimeSignatureGroup>(),
+});
+constinit const PackLayout kTimeChoiceGroupLayout = packLayout(kTimeChoiceGroupFields);
+
 std::span<const TimeSignatureGroup> TimeChoiceGroup::timeSignature() const noexcept
 {
-    return m_timeSignature.items();
+    return packRequiredSpan<TimeSignatureGroup>(handle(), kTimeChoiceGroupLayout, TimeChoiceGroupBit::timeSignature);
 }
 
 void TimeChoiceGroup::addTimeSignature(TimeSignatureGroup value)
 {
-    m_timeSignature.add(std::move(value));
+    packAdd<TimeSignatureGroup>(handle(), kTimeChoiceGroupLayout, TimeChoiceGroupBit::timeSignature, std::move(value));
 }
 
 void TimeChoiceGroup::setTimeSignature(OneOrMore<TimeSignatureGroup> value)
 {
-    m_timeSignature = std::move(value);
+    packSetRequiredList(handle(), kTimeChoiceGroupLayout, TimeChoiceGroupBit::timeSignature, std::move(value));
 }
 
 OptRef<Interchangeable> TimeChoiceGroup::interchangeable() const noexcept
 {
-    return OptRef<Interchangeable>::of(m_interchangeable);
+    return packOptional<Interchangeable>(handle(), kTimeChoiceGroupLayout, TimeChoiceGroupBit::interchangeable);
 }
 
 void TimeChoiceGroup::setInterchangeable(std::optional<Interchangeable> value)
 {
-    m_interchangeable = std::move(value);
+    packSetOptional(handle(), kTimeChoiceGroupLayout, TimeChoiceGroupBit::interchangeable, std::move(value));
 }
 
 TimeChoiceGroup parseTimeChoiceGroup(Cursor &in, const ParseContext &context)
 {
-    TimeChoiceGroup out;
+    PackStage stage{in.scratch(), kTimeChoiceGroupLayout};
     if (!((in.is("beats"))))
     {
         throwMissingElement(in, "beats");
     }
-    out.setTimeSignature(OneOrMore<TimeSignatureGroup>{parseTimeSignatureGroup(in, context)});
-    while ((in.is("beats")))
+    do
     {
-        out.addTimeSignature(parseTimeSignatureGroup(in, context));
-    }
+        stage.add<TimeSignatureGroup>(TimeChoiceGroupBit::timeSignature, parseTimeSignatureGroup(in, context));
+    } while ((in.is("beats")));
     if (in.is("interchangeable"))
     {
-        out.setInterchangeable(parseInterchangeable(in, context));
+        stage.set<Interchangeable>(TimeChoiceGroupBit::interchangeable, parseInterchangeable(in, context));
         in.next();
     }
+    TimeChoiceGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
@@ -64,9 +84,9 @@ void serializeTimeChoiceGroup(const TimeChoiceGroup &v, Emitter &out)
     {
         serializeTimeSignatureGroup(item, out);
     }
-    if (v.interchangeable())
+    if (const auto present = v.interchangeable())
     {
-        serializeInterchangeable(*v.interchangeable(), out, "interchangeable");
+        serializeInterchangeable(*present, out, "interchangeable");
     }
 }
 

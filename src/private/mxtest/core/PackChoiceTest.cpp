@@ -89,14 +89,14 @@ class PackTestSelf
     const PackTestSelf *m_self;
 };
 
-// An element with a hint that is much more than it needs, so that there is
-// something to trim.
+// A small element, with a value that has to be destroyed.
 extern const PackLayout kPackTestNoteLayout;
 
 class PackTestNote final : public Packed<kPackTestNoteLayout>
 {
   public:
     using Packed::handle;
+    using Packed::Packed;
 
     enum : unsigned
     {
@@ -110,8 +110,8 @@ class PackTestNote final : public Packed<kPackTestNoteLayout>
     void setMargin(Decimal value);
 };
 
-constexpr PackField kPackTestNoteFields[] = {packValue<PackTestCounted>(), packRequiredValue<Decimal>()};
-constexpr PackLayout kPackTestNoteLayoutValue = packLayout(kPackTestNoteFields, 128);
+constexpr auto kPackTestNoteFields = packFields({packValue<PackTestCounted>(), packRequiredValue<Decimal>()});
+constexpr PackLayout kPackTestNoteLayoutValue = packLayout(kPackTestNoteFields);
 const PackLayout kPackTestNoteLayout = kPackTestNoteLayoutValue;
 
 OptRef<PackTestCounted> PackTestNote::text() const noexcept
@@ -146,6 +146,7 @@ class PackTestHolder final : public Packed<kPackTestHolderLayout>
 {
   public:
     using Packed::handle;
+    using Packed::Packed;
 
     enum : unsigned
     {
@@ -223,8 +224,8 @@ class PackTestChoice final : public PackedChoice<kPackTestChoiceLayout>
 
 using PackTestKind = PackTestChoice::Kind;
 
-constexpr PackField kPackTestHolderFields[] = {packValue<PackTestChoice>(), packRequiredValue<PackTestChoice>(),
-                                               packList<PackTestChoice>(), packList<PackTestCounted>()};
+constexpr auto kPackTestHolderFields = packFields({packValue<PackTestChoice>(), packRequiredValue<PackTestChoice>(),
+                                                   packList<PackTestChoice>(), packList<PackTestCounted>()});
 constexpr PackLayout kPackTestHolderLayoutValue = packLayout(kPackTestHolderFields);
 const PackLayout kPackTestHolderLayout = kPackTestHolderLayoutValue;
 
@@ -613,6 +614,71 @@ TEST(DefaultAlternativeOfAChoice, Pack)
     CHECK(allocations == 0);
 }
 
+// The getter of another alternative than the one a choice has is a mistake. It
+// returns a default value and does not read the slot as the wrong type.
+TEST(OtherAlternativesOfAChoiceHaveTheirDefault, Pack)
+{
+    PackTestNote loud;
+    loud.setText(PackTestCounted{3});
+    const PackTestChoice note = PackTestChoice::make(PackTestKind::note, std::move(loud));
+    CHECK(note.as<double>(PackTestKind::number) == 0.0);
+    CHECK(note.as<PackTestOwner>(PackTestKind::owner) == PackTestOwner{});
+    CHECK(note.as<PackTestDate>(PackTestKind::date) == PackTestDate{});
+    CHECK(note.as<PackTestCounted>(PackTestKind::counted) == PackTestCounted{});
+    CHECK(note.as<PackTestHolder>(PackTestKind::holder) == PackTestHolder{});
+    CHECK(note.listAs<PackTestNote>(PackTestKind::notes).empty());
+
+    const PackTestChoice number = PackTestChoice::make(PackTestKind::number, 1.5);
+    CHECK(number.as<PackTestNote>(PackTestKind::note) == PackTestNote{});
+}
+
+// A choice whose default alternative is a list that has at least one item.
+extern const PackChoiceLayout kPackTestAtLeastOneChoiceLayout;
+
+class PackTestAtLeastOneChoice final : public PackedChoice<kPackTestAtLeastOneChoiceLayout>
+{
+  public:
+    PackTestAtLeastOneChoice() = default;
+
+    template <typename T> PackTestAtLeastOneChoice(unsigned index, T &&value) : PackedChoice{index, std::move(value)}
+    {
+    }
+
+    std::span<const PackTestCounted> texts() const noexcept
+    {
+        return packGetRequiredList<PackTestCounted>(0);
+    }
+};
+
+constexpr PackAlternative kPackTestAtLeastOneAlternatives[] = {packAlternative<OneOrMore<PackTestCounted>>(),
+                                                               packAlternative<double>()};
+const PackChoiceLayout kPackTestAtLeastOneChoiceLayout = packChoiceLayout(kPackTestAtLeastOneAlternatives, 0);
+
+TEST(ChoiceWithARequiredList, Pack)
+{
+    using Texts = OneOrMore<PackTestCounted>;
+    const PackTestAtLeastOneChoice start;
+    CHECK(start.texts().size() == 1);
+    CHECK(start.texts()[0] == PackTestCounted{});
+    CHECK(start == PackTestAtLeastOneChoice{0, Texts{}});
+    CHECK(start == PackTestAtLeastOneChoice{0, Texts{PackTestCounted{}}});
+
+    Texts two{PackTestCounted{1}};
+    two.add(PackTestCounted{2});
+    const PackTestAtLeastOneChoice choice{0, Texts{two}};
+    CHECK(choice.texts().size() == 2);
+    CHECK(choice.texts()[1].value() == 2);
+    CHECK(choice != start);
+    const PackTestAtLeastOneChoice copy = choice;
+    CHECK(copy == choice);
+
+    // Another alternative is active.
+    const PackTestAtLeastOneChoice number{1, 1.5};
+    CHECK(number.texts().size() == 1);
+    CHECK(number.texts()[0] == PackTestCounted{});
+    CHECK(number != start);
+}
+
 // The same rule as for a required member: a zero is equal to the default, and is
 // still written as it was read.
 TEST(DefaultAlternativeKeepsTheSpellingOfZero, Pack)
@@ -640,9 +706,16 @@ TEST(OnlyLargeAlternativesAllocate, Pack)
     });
     CHECK(small == 0);
 
-    // A date needs one block, and a copy of it needs another one.
+    // A date needs one block. The box is built open, and packed before the
+    // choice has it, so the open block is only needed for a moment.
     const PackTestChoice date = PackTestChoice::make(PackTestKind::date, PackTestDate{2026, 12, 17});
-    CHECK(packTestAllocations([] { PackTestChoice::make(PackTestKind::date, PackTestDate{2026, 12, 17}); }) == 1);
+    const std::int64_t live = packTestLive();
+    {
+        const PackTestChoice made = PackTestChoice::make(PackTestKind::date, PackTestDate{2026, 12, 17});
+        CHECK(packTestLive() == live + 1);
+        CHECK(made == date);
+    }
+    // A copy of it needs another block, and moving does not need anything.
     CHECK(packTestAllocations([&date] { const PackTestChoice copy = date; }) == 1);
     CHECK(packTestAllocations([&date] {
               PackTestChoice copy = date;
@@ -651,39 +724,73 @@ TEST(OnlyLargeAlternativesAllocate, Pack)
           }) == 1);
 }
 
-TEST(AlternativeIsTrimmedOnItsWayIntoAChoice, Pack)
+// An element that is still open stays open in the choice, and is packed when the
+// choice becomes a member of an element. A copy of a choice is a member already,
+// so it is packed.
+TEST(AlternativeIsPackedWhenTheChoiceBecomesAMember, Pack)
 {
-    const auto isExact = [](const PackTestNote &note) {
-        return note.handle().isHeap() &&
-               (packLoadMask(note.handle().block(), kPackTestNoteLayoutValue) & kPackTag) != 0;
-    };
-
-    // The hint is 128 bytes, and the note needs less than half of that.
     PackTestNote note = packTestNote(2);
-    CHECK(!isExact(note));
-    const std::byte *const block = note.handle().block();
-    const PackTestChoice choice = PackTestChoice::make(PackTestKind::note, std::move(note));
-    CHECK(isExact(choice.as<PackTestNote>(PackTestKind::note)));
-    CHECK(choice.as<PackTestNote>(PackTestKind::note).handle().block() != block);
+    CHECK(note.handle().isOpen());
+    const std::byte *const block = note.handle().pointer();
+    PackTestChoice choice = PackTestChoice::make(PackTestKind::note, std::move(note));
+    CHECK(choice.as<PackTestNote>(PackTestKind::note).handle().isOpen());
+    CHECK(choice.as<PackTestNote>(PackTestKind::note).handle().pointer() == block);
     CHECK(packTestMatches(choice.as<PackTestNote>(PackTestKind::note), 2));
 
+    const PackTestChoice copy = choice;
+    CHECK(copy.as<PackTestNote>(PackTestKind::note).handle().isPacked());
+    CHECK(copy == choice);
+
+    PackTestHolder holder;
+    holder.addItem(std::move(choice));
+    holder.setNeeded(PackTestChoice::make(PackTestKind::note, packTestNote(3)));
+    CHECK(holder.items()[0].as<PackTestNote>(PackTestKind::note).handle().isPacked());
+    CHECK(packTestMatches(holder.items()[0].as<PackTestNote>(PackTestKind::note), 2));
+    CHECK(holder.needed().as<PackTestNote>(PackTestKind::note).handle().isPacked());
+    CHECK(packTestMatches(holder.needed().as<PackTestNote>(PackTestKind::note), 3));
+
+    // The items of a list are packed when the list is put in its box.
     std::vector<PackTestNote> notes;
     notes.push_back(packTestNote(3));
     notes.push_back(packTestNote(4));
     const PackTestChoice list = PackTestChoice::make(PackTestKind::notes, std::move(notes));
     for (const PackTestNote &item : list.listAs<PackTestNote>(PackTestKind::notes))
     {
-        CHECK(isExact(item));
+        CHECK(item.handle().isPacked());
     }
+    CHECK(packTestMatches(list.listAs<PackTestNote>(PackTestKind::notes)[1], 4));
 
-    // 17 empty notes and the header take 152 bytes, and the capacity for that is
-    // 224. So the list gets an exact block after the first one.
-    std::vector<PackTestNote> many(17);
-    PackTestChoice manyNotes;
-    const std::int64_t allocations = packTestAllocations(
-        [&many, &manyNotes] { manyNotes = PackTestChoice::make(PackTestKind::notes, std::move(many)); });
-    CHECK(allocations == 2);
-    CHECK(manyNotes.listAs<PackTestNote>(PackTestKind::notes).size() == 17);
+    // A choice that holds an element that holds choices: every level is packed.
+    PackTestHolder inner;
+    inner.addItem(PackTestChoice::make(PackTestKind::note, packTestNote(5)));
+    PackTestHolder outer;
+    outer.addItem(PackTestChoice::make(PackTestKind::holder, std::move(inner)));
+    const PackTestHolder &held = outer.items()[0].as<PackTestHolder>(PackTestKind::holder);
+    CHECK(held.handle().isPacked());
+    CHECK(held.items()[0].as<PackTestNote>(PackTestKind::note).handle().isPacked());
+    CHECK(packTestMatches(held.items()[0].as<PackTestNote>(PackTestKind::note), 5));
+}
+
+// A choice whose element uses an arena is moved out of it, as a member element
+// would be, when the choice goes to a parent without that arena.
+TEST(ChoiceWithAnElementFromAnArena, Pack)
+{
+    PackTestHolder holder;
+    {
+        PackContext context;
+        PackTestHolder inner{context};
+        inner.addItem(PackTestChoice::make(PackTestKind::note, packTestNote(6)));
+        inner.setNeeded(PackTestChoice::make(PackTestKind::date, PackTestDate{1, 2, 3}));
+        const PackTestNote &note = inner.items()[0].as<PackTestNote>(PackTestKind::note);
+        CHECK(note.handle().isPacked());
+        CHECK((packLoadMask(note.handle().pointer(), kPackTestNoteLayoutValue) & kPackTag) != 0);
+        holder.setMaybe(PackTestChoice::make(PackTestKind::holder, std::move(inner)));
+    }
+    const PackTestHolder &held = holder.maybe()->as<PackTestHolder>(PackTestKind::holder);
+    const PackTestNote &note = held.items()[0].as<PackTestNote>(PackTestKind::note);
+    CHECK((packLoadMask(note.handle().pointer(), kPackTestNoteLayoutValue) & kPackTag) == 0);
+    CHECK(packTestMatches(note, 6));
+    CHECK(held.needed().as<PackTestDate>(PackTestKind::date) == PackTestDate{1, 2, 3});
 }
 
 // --- Copies and moves -------------------------------------------------------
@@ -694,7 +801,7 @@ TEST(AssigningAChoiceOverAnother, Pack)
     const std::vector<PackTestChoiceShadow> shadows = packTestEveryKind();
     const std::vector<PackTestChoice> choices = packTestBuild(shadows);
     const std::int64_t alive = PackTestCounted::alive;
-    const std::int64_t live = gPackTestLive;
+    const std::int64_t live = packTestLive();
     bool good = true;
     for (std::size_t i = 0; i < choices.size(); ++i)
     {
@@ -716,7 +823,7 @@ TEST(AssigningAChoiceOverAnother, Pack)
         }
         good = good && packTestMatches(choices[i], shadows[i]);
     }
-    const std::int64_t leaked = gPackTestLive - live;
+    const std::int64_t leaked = packTestLive() - live;
     CHECK(good);
     CHECK(leaked == 0);
     CHECK(PackTestCounted::alive == alive);
@@ -863,13 +970,13 @@ class PackTestHolderMutator
             holder = same;
             break;
         case 1: {
-            // Goes on with a copy, whose block is exact.
             PackTestHolder other = holder;
             holder = std::move(other);
             break;
         }
         case 2:
-            holder.packTrimForParent();
+            // Goes on with a packed element, which the next setter opens.
+            holder.packSettle(nullptr);
             break;
         default:
             holder = PackTestHolder{};
@@ -890,7 +997,7 @@ TEST(RandomChangesToChoicesMatchOrdinaryMembers, Pack)
     // library even an empty string allocates.
     std::string failure;
     const std::int64_t alive = PackTestCounted::alive;
-    const std::int64_t live = gPackTestLive;
+    const std::int64_t live = packTestLive();
     for (unsigned seed = 0; seed < seeds && failure.empty(); ++seed)
     {
         PackTestHolderMutator mutator{seed};
@@ -902,14 +1009,15 @@ TEST(RandomChangesToChoicesMatchOrdinaryMembers, Pack)
             const PackTestHolder built = packTestBuild(mutator.shadow);
             const bool changed = !(mutator.shadow == shadowBefore);
             if (!packTestMatches(mutator.holder, mutator.shadow) || mutator.holder != built ||
-                !(PackTestHolder{mutator.holder} == built) || (mutator.holder != before) != changed ||
+                !(PackTestHolder{mutator.holder} == built) ||
+                !(PackTestHolder{kPackPackedCopy, mutator.holder} == built) || (mutator.holder != before) != changed ||
                 PackTestCounted::misplaced != 0 || PackTestSelf::misplaced != 0)
             {
                 failure = "seed " + std::to_string(seed) + ", step " + std::to_string(step);
             }
         }
     }
-    const std::int64_t leaked = gPackTestLive - live;
+    const std::int64_t leaked = packTestLive() - live;
     CHECK(failure == "");
     CHECK(leaked == 0);
     CHECK(PackTestCounted::alive == alive);
@@ -939,24 +1047,26 @@ TEST(FailedFactoryLeavesNothingBehind, Pack)
 {
     const PackTestChoice start = packTestBuild(packTestEveryKind()[2]);
 
+    // The open block of the box, and the packed one.
     const PackTestChoice date = packTestBuild(PackTestChoiceShadow{PackTestKind::date, 4, {}, {}});
     const int ofADate = packTestFailEach(
         start, date, [] { return PackTestDate{4, 2, 3}; },
         [](PackTestChoice &choice, PackTestDate &argument) {
             choice = PackTestChoice::make(PackTestKind::date, std::move(argument));
         });
-    CHECK(ofADate == 1);
+    CHECK(ofADate == 2);
 
-    // The smaller block of the note that is trimmed.
+    // The note stays open, and is only moved into the slot.
     const PackTestChoice note = packTestBuild(PackTestChoiceShadow{PackTestKind::note, 4, {}, {}});
     const int ofANote = packTestFailEach(
         start, note, [] { return packTestNote(4); },
         [](PackTestChoice &choice, PackTestNote &argument) {
             choice = PackTestChoice::make(PackTestKind::note, std::move(argument));
         });
-    CHECK(ofANote == 1);
+    CHECK(ofANote == 0);
 
-    // The smaller blocks of the two notes, and the block of the list.
+    // The open block of the box, the memory of its list, the blocks of the two
+    // notes, and the packed block of the box.
     const PackTestChoice notes = packTestBuild(PackTestChoiceShadow{PackTestKind::notes, 0, {4, 5}, {}});
     const int ofNotes = packTestFailEach(
         start, notes,
@@ -969,7 +1079,9 @@ TEST(FailedFactoryLeavesNothingBehind, Pack)
         [](PackTestChoice &choice, std::vector<PackTestNote> &argument) {
             choice = PackTestChoice::make(PackTestKind::notes, std::move(argument));
         });
-    CHECK(ofNotes == 3);
+    // With 4-byte pointers the sizes are different, and one allocation less is
+    // needed.
+    CHECK(ofNotes == (sizeof(void *) == 8 ? 5 : 4));
 }
 
 TEST(FailedChangeOfAnElementWithChoices, Pack)

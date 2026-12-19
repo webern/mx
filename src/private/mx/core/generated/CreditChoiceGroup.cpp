@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,37 +14,57 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct CreditChoiceGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        choice,
+        group,
+    };
+};
+
+constexpr auto kCreditChoiceGroupFields = packFields({
+    packRequiredValue<CreditChoiceGroupChoice>(),
+    packList<CreditChoiceGroupGroup>(),
+});
+constinit const PackLayout kCreditChoiceGroupLayout = packLayout(kCreditChoiceGroupFields);
+
 const CreditChoiceGroupChoice &CreditChoiceGroup::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<CreditChoiceGroupChoice>(handle(), kCreditChoiceGroupLayout, CreditChoiceGroupBit::choice);
 }
 
 void CreditChoiceGroup::setChoice(CreditChoiceGroupChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<CreditChoiceGroupChoice>(handle(), kCreditChoiceGroupLayout, CreditChoiceGroupBit::choice,
+                                             std::move(value));
 }
 
 std::span<const CreditChoiceGroupGroup> CreditChoiceGroup::group() const noexcept
 {
-    return m_group;
+    return packSpan<CreditChoiceGroupGroup>(handle(), kCreditChoiceGroupLayout, CreditChoiceGroupBit::group);
 }
 
 void CreditChoiceGroup::addGroup(CreditChoiceGroupGroup value)
 {
-    m_group.push_back(std::move(value));
+    packAdd<CreditChoiceGroupGroup>(handle(), kCreditChoiceGroupLayout, CreditChoiceGroupBit::group, std::move(value));
 }
 
 void CreditChoiceGroup::setGroup(std::vector<CreditChoiceGroupGroup> value)
 {
-    m_group = std::move(value);
+    packSetList(handle(), kCreditChoiceGroupLayout, CreditChoiceGroupBit::group, std::move(value));
 }
 
 CreditChoiceGroup parseCreditChoiceGroup(Cursor &in, const ParseContext &context)
 {
-    CreditChoiceGroup out;
+    PackStage stage{in.scratch(), kCreditChoiceGroupLayout};
     if ((in.is("credit-words") || in.is("credit-symbol")))
     {
-        out.setChoice(parseCreditChoiceGroupChoice(in, context));
+        stage.setRequired<CreditChoiceGroupChoice>(CreditChoiceGroupBit::choice,
+                                                   parseCreditChoiceGroupChoice(in, context));
     }
     else
     {
@@ -51,8 +72,10 @@ CreditChoiceGroup parseCreditChoiceGroup(Cursor &in, const ParseContext &context
     }
     while ((in.is("link") || in.is("bookmark") || in.is("credit-words") || in.is("credit-symbol")))
     {
-        out.addGroup(parseCreditChoiceGroupGroup(in, context));
+        stage.add<CreditChoiceGroupGroup>(CreditChoiceGroupBit::group, parseCreditChoiceGroupGroup(in, context));
     }
+    CreditChoiceGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

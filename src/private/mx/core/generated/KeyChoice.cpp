@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,19 +14,23 @@
 namespace mx::core
 {
 
-KeyChoice::KeyChoice()
-{
-    *this = KeyChoice::nonTraditionalKey(std::vector<NonTraditionalKeyGroup>{});
-}
+// In the order of KeyChoice::Kind.
+constexpr PackAlternative kKeyChoiceAlternatives[] = {
+    packAlternative<TraditionalKeyGroup>(),
+    packAlternative<std::vector<NonTraditionalKeyGroup>>(),
+};
+constinit const PackChoiceLayout kKeyChoiceLayout = packChoiceLayout(kKeyChoiceAlternatives, 1);
+
+KeyChoice::KeyChoice() = default;
 
 KeyChoice KeyChoice::traditionalKey(TraditionalKeyGroup value)
 {
-    return KeyChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return KeyChoice{Kind::traditionalKey, std::move(value)};
 }
 
 KeyChoice KeyChoice::nonTraditionalKey(std::vector<NonTraditionalKeyGroup> value)
 {
-    return KeyChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return KeyChoice{Kind::nonTraditionalKey, std::move(value)};
 }
 
 KeyChoice parseKeyChoice(Cursor &in, const ParseContext &context)
@@ -36,12 +41,14 @@ KeyChoice parseKeyChoice(Cursor &in, const ParseContext &context)
     }
     if ((in.is("key-step")))
     {
-        std::vector<NonTraditionalKeyGroup> items;
-        while ((in.is("key-step")))
+        PackStage items{in.scratch(), kPackListBoxLayout<NonTraditionalKeyGroup>};
+        do
         {
-            items.push_back(parseNonTraditionalKeyGroup(in, context));
-        }
-        return KeyChoice::nonTraditionalKey(std::move(items));
+            items.add<NonTraditionalKeyGroup>(kPackBoxBit, parseNonTraditionalKeyGroup(in, context));
+        } while ((in.is("key-step")));
+        PackListBox<NonTraditionalKeyGroup> list;
+        PackParsing::build(list, items);
+        return KeyChoice{KeyChoice::Kind::nonTraditionalKey, std::move(list)};
     }
     if (in.atElement())
     {

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,52 +14,73 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NormalNoteGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        fullNote,
+        duration,
+        tie,
+    };
+};
+
+constexpr auto kNormalNoteGroupFields = packFields({
+    packRequiredValue<FullNoteGroup>(),
+    packRequiredValue<PositiveDivisions>(),
+    packList<Tie>(),
+});
+constinit const PackLayout kNormalNoteGroupLayout = packLayout(kNormalNoteGroupFields);
+
 const FullNoteGroup &NormalNoteGroup::fullNote() const noexcept
 {
-    return m_fullNote;
+    return packRequired<FullNoteGroup>(handle(), kNormalNoteGroupLayout, NormalNoteGroupBit::fullNote);
 }
 
 void NormalNoteGroup::setFullNote(FullNoteGroup value)
 {
-    m_fullNote = std::move(value);
+    packSetRequired<FullNoteGroup>(handle(), kNormalNoteGroupLayout, NormalNoteGroupBit::fullNote, std::move(value));
 }
 
 const PositiveDivisions &NormalNoteGroup::duration() const noexcept
 {
-    return m_duration;
+    return packRequired<PositiveDivisions>(handle(), kNormalNoteGroupLayout, NormalNoteGroupBit::duration);
 }
 
 void NormalNoteGroup::setDuration(PositiveDivisions value)
 {
-    m_duration = std::move(value);
+    packSetRequired<PositiveDivisions>(handle(), kNormalNoteGroupLayout, NormalNoteGroupBit::duration,
+                                       std::move(value));
 }
 
 std::span<const Tie> NormalNoteGroup::tie() const noexcept
 {
-    return m_tie;
+    return packSpan<Tie>(handle(), kNormalNoteGroupLayout, NormalNoteGroupBit::tie);
 }
 
 Result<void> NormalNoteGroup::addTie(Tie value)
 {
-    if (m_tie.size() >= 2)
+    if (tie().size() >= 2)
     {
         return Error{ErrorCode::tooManyElements, {}, "at most 2 tie occurrences"};
     }
-    m_tie.push_back(std::move(value));
+    packAdd<Tie>(handle(), kNormalNoteGroupLayout, NormalNoteGroupBit::tie, std::move(value));
     return {};
 }
 
-void NormalNoteGroup::clearTie() noexcept
+void NormalNoteGroup::clearTie()
 {
-    m_tie.clear();
+    packErase(handle(), kNormalNoteGroupLayout, NormalNoteGroupBit::tie);
 }
 
 NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context)
 {
-    NormalNoteGroup out;
+    PackStage stage{in.scratch(), kNormalNoteGroupLayout};
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setFullNote(parseFullNoteGroup(in, context));
+        stage.setRequired<FullNoteGroup>(NormalNoteGroupBit::fullNote, parseFullNoteGroup(in, context));
     }
     else
     {
@@ -66,7 +88,8 @@ NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("duration"))
     {
-        out.setDuration(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        stage.setRequired<PositiveDivisions>(NormalNoteGroupBit::duration,
+                                             parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -75,12 +98,14 @@ NormalNoteGroup parseNormalNoteGroup(Cursor &in, const ParseContext &context)
     }
     while (in.is("tie"))
     {
-        if (!out.addTie(parseTie(in, context)))
+        if (!stage.addUpTo<Tie>(2, NormalNoteGroupBit::tie, parseTie(in, context)))
         {
             throwTooManyElements(in);
         }
         in.next();
     }
+    NormalNoteGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

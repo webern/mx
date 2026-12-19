@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/ListeningChoice.h"
 #include "mx/core/generated/Offset.h"
 
@@ -20,6 +20,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kListeningLayout;
+
 /// The listen and listening types, new in Version 4.0, specify different ways that a score following
 /// or machine listening application can interact with a performer. The listening type handles
 /// interactions that change the state of the listening application from the specified point in the
@@ -32,27 +34,21 @@ class ParseContext;
 /// hardware configurations.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Listening final
+class Listening final : public Packed<kListeningLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const ListeningChoice> choice() const noexcept;
     void addChoice(ListeningChoice value);
     void setChoice(OneOrMore<ListeningChoice> value);
     OptRef<Offset> offset() const noexcept MX_LIFETIMEBOUND;
     void setOffset(std::optional<Offset> value);
-    bool operator==(const Listening &other) const = default;
-
-  private:
-    OneOrMore<ListeningChoice> m_choice;
-    std::optional<Offset> m_offset;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Listening parseListening(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseListeningContent(Listening &out, Cursor &in, const ParseContext &context);
 
 void serializeListening(const Listening &v, Emitter &out, const char *tag);
 

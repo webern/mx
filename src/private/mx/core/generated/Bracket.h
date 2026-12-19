@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/LineEnd.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/StartStopContinue.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,16 +23,17 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class BracketAttr : std::uint32_t;
-bool attributeOpsBracket(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kBracketLayout;
 
 /// Brackets are combined with words in a variety of modern directions. The line-end attribute
 /// specifies if there is a jog up or down (or both), an arrow, or nothing at the start or end of the
 /// bracket. If the line-end is up or down, the length of the jog can be specified using the
 /// end-length attribute. The line-type is solid if not specified.
-class Bracket final
+class Bracket final : public Packed<kBracketLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStopContinue &type() const noexcept;
     void setType(StartStopContinue value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
@@ -60,20 +60,11 @@ class Bracket final
     void setColor(std::optional<Color> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const Bracket &other) const = default;
-
-  private:
-    AttributeSet<BracketAttr, &attributeOpsBracket> m_attributes;
-    StartStopContinue m_type{};
-    LineEnd m_lineEnd{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Bracket parseBracket(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseBracketContent(Bracket &out, Cursor &in, const ParseContext &context);
 
 void serializeBracket(const Bracket &v, Emitter &out, const char *tag);
 

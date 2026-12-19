@@ -13,34 +13,38 @@
 namespace mx::core
 {
 
-EncodingChoice::EncodingChoice()
-{
-    *this = EncodingChoice::encodingDate(YyyyMmDd{});
-}
+// In the order of EncodingChoice::Kind.
+constexpr PackAlternative kEncodingChoiceAlternatives[] = {
+    packAlternative<YyyyMmDd>(),      packAlternative<TypedText>(), packAlternative<CompactString>(),
+    packAlternative<CompactString>(), packAlternative<Supports>(),
+};
+constinit const PackChoiceLayout kEncodingChoiceLayout = packChoiceLayout(kEncodingChoiceAlternatives, 0);
+
+EncodingChoice::EncodingChoice() = default;
 
 EncodingChoice EncodingChoice::encodingDate(YyyyMmDd value)
 {
-    return EncodingChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return EncodingChoice{Kind::encodingDate, std::move(value)};
 }
 
 EncodingChoice EncodingChoice::encoder(TypedText value)
 {
-    return EncodingChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return EncodingChoice{Kind::encoder, std::move(value)};
 }
 
 EncodingChoice EncodingChoice::software(CompactString value)
 {
-    return EncodingChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return EncodingChoice{Kind::software, std::move(value)};
 }
 
 EncodingChoice EncodingChoice::encodingDescription(CompactString value)
 {
-    return EncodingChoice{Storage{std::in_place_index<3>, std::move(value)}};
+    return EncodingChoice{Kind::encodingDescription, std::move(value)};
 }
 
 EncodingChoice EncodingChoice::supports(Supports value)
 {
-    return EncodingChoice{Storage{std::in_place_index<4>, std::move(value)}};
+    return EncodingChoice{Kind::supports, std::move(value)};
 }
 
 EncodingChoice parseEncodingChoice(Cursor &in, const ParseContext &context)

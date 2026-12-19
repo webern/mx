@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GroupBarlineBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        color,
+        value,
+    };
+};
+
+constexpr auto kGroupBarlineFields = packFields({
+    packValue<Color>(),
+    packRequiredValue<GroupBarlineValue>(),
+});
+constinit const PackLayout kGroupBarlineLayout = packLayout(kGroupBarlineFields);
+
 OptRef<Color> GroupBarline::color() const noexcept
 {
-    return OptRef<Color>::of(m_color);
+    return packOptional<Color>(handle(), kGroupBarlineLayout, GroupBarlineBit::color);
 }
 
 void GroupBarline::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    packSetOptional(handle(), kGroupBarlineLayout, GroupBarlineBit::color, std::move(value));
 }
 
 const GroupBarlineValue &GroupBarline::value() const noexcept
 {
-    return m_value;
+    return packRequired<GroupBarlineValue>(handle(), kGroupBarlineLayout, GroupBarlineBit::value);
 }
 
 void GroupBarline::setValue(GroupBarlineValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<GroupBarlineValue>(handle(), kGroupBarlineLayout, GroupBarlineBit::value, std::move(value));
 }
 
 GroupBarline parseGroupBarline(Cursor &in, const ParseContext &context)
 {
-    GroupBarline out;
+    PackStage stage{in.scratch(), kGroupBarlineLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,32 @@ GroupBarline parseGroupBarline(Cursor &in, const ParseContext &context)
         }
         if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(GroupBarlineBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseGroupBarlineContent(out, in, context);
-    return out;
-}
-
-void parseGroupBarlineContent(GroupBarline &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<GroupBarlineValue>(in.text(), context, in, nullptr));
+    stage.setRequired<GroupBarlineValue>(GroupBarlineBit::value,
+                                         parseValue<GroupBarlineValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    GroupBarline out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeGroupBarline(const GroupBarline &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeGroupBarlineContent(v, out);
     out.end();

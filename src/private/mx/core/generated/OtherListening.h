@@ -5,6 +5,7 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/TimeOnly.h"
 
@@ -18,13 +19,17 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kOtherListeningLayout;
+
 /// The other-listening type represents other types of listening control and interaction. The
 /// required type attribute indicates the type of listening to which the element content applies. The
 /// optional player and time-only attributes restrict the element to apply to a single player or set
 /// of times through a repeated section, respectively.
-class OtherListening final
+class OtherListening final : public Packed<kOtherListeningLayout>
 {
   public:
+    using Packed::Packed;
+
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view type() const noexcept MX_LIFETIMEBOUND;
     void setType(CompactString value);
@@ -35,21 +40,11 @@ class OtherListening final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const OtherListening &other) const = default;
-
-  private:
-    CompactString m_type{};
-    std::optional<Token> m_player;
-    std::optional<TimeOnly> m_timeOnly;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 OtherListening parseOtherListening(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseOtherListeningContent(OtherListening &out, Cursor &in, const ParseContext &context);
 
 void serializeOtherListening(const OtherListening &v, Emitter &out, const char *tag);
 

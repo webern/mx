@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Bookmark.h"
 #include "mx/core/generated/CreditChoiceGroupGroupChoice.h"
 #include "mx/core/generated/Link.h"
@@ -20,12 +20,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kCreditChoiceGroupGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class CreditChoiceGroupGroup final
+class CreditChoiceGroupGroup final : public Packed<kCreditChoiceGroupGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const Link> link() const noexcept;
     void addLink(Link value);
     void setLink(std::vector<Link> value);
@@ -34,16 +38,11 @@ class CreditChoiceGroupGroup final
     void setBookmark(std::vector<Bookmark> value);
     const CreditChoiceGroupGroupChoice &choice() const noexcept;
     void setChoice(CreditChoiceGroupGroupChoice value);
-    bool operator==(const CreditChoiceGroupGroup &other) const = default;
-
-  private:
-    std::vector<Link> m_link;
-    std::vector<Bookmark> m_bookmark;
-    CreditChoiceGroupGroupChoice m_choice{};
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 CreditChoiceGroupGroup parseCreditChoiceGroupGroup(Cursor &in, const ParseContext &context);
 
 void serializeCreditChoiceGroupGroup(const CreditChoiceGroupGroup &v, Emitter &out);

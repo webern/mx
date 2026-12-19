@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/ArrowDirection.h"
 #include "mx/core/generated/ArrowStyle.h"
 #include "mx/core/generated/Empty.h"
@@ -20,28 +20,27 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kArrowChoiceGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class ArrowChoiceGroup final
+class ArrowChoiceGroup final : public Packed<kArrowChoiceGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const ArrowDirection &arrowDirection() const noexcept;
     void setArrowDirection(ArrowDirection value);
     OptRef<ArrowStyle> arrowStyle() const noexcept MX_LIFETIMEBOUND;
     void setArrowStyle(std::optional<ArrowStyle> value);
     bool arrowhead() const noexcept;
-    void setArrowhead(bool value) noexcept;
-    bool operator==(const ArrowChoiceGroup &other) const = default;
-
-  private:
-    ArrowDirection m_arrowDirection{};
-    std::optional<ArrowStyle> m_arrowStyle;
-    bool m_arrowhead{false};
+    void setArrowhead(bool value);
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 ArrowChoiceGroup parseArrowChoiceGroup(Cursor &in, const ParseContext &context);
 
 void serializeArrowChoiceGroup(const ArrowChoiceGroup &v, Emitter &out);

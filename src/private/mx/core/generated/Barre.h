@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/StartStop.h"
 
@@ -16,29 +17,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kBarreLayout;
+
 /// The barre element indicates placing a finger over multiple strings on a single fret. The type is
 /// "start" for the lowest pitched string (e.g., the string with the highest MusicXML number) and is
 /// "stop" for the highest pitched string.
-class Barre final
+class Barre final : public Packed<kBarreLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
-    bool operator==(const Barre &other) const = default;
-
-  private:
-    StartStop m_type{};
-    std::optional<Color> m_color;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Barre parseBarre(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseBarreContent(Barre &out, Cursor &in, const ParseContext &context);
 
 void serializeBarre(const Barre &v, Emitter &out, const char *tag);
 

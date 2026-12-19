@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,19 +14,35 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct InstrumentBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+    };
+};
+
+constexpr auto kInstrumentFields = packFields({
+    packRequiredValue<Token>(),
+});
+constinit const PackLayout kInstrumentLayout = packLayout(kInstrumentFields);
+
 const Token &Instrument::id() const noexcept
 {
-    return m_id;
+    return packRequired<Token>(handle(), kInstrumentLayout, InstrumentBit::id);
 }
 
 void Instrument::setID(Token value)
 {
-    m_id = std::move(value);
+    packSetRequired<Token>(handle(), kInstrumentLayout, InstrumentBit::id, std::move(value));
 }
 
 Instrument parseInstrument(Cursor &in, const ParseContext &context)
 {
-    Instrument out;
+    PackStage stage{in.scratch(), kInstrumentLayout};
     bool seen_id = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -36,7 +53,7 @@ Instrument parseInstrument(Cursor &in, const ParseContext &context)
         if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseValue<Token>(a.value, context, in, "id"));
+            stage.setRequired<Token>(InstrumentBit::id, parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -47,20 +64,15 @@ Instrument parseInstrument(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "id");
     }
-    parseInstrumentContent(out, in, context);
-    return out;
-}
-
-void parseInstrumentContent(Instrument &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Instrument out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeInstrument(const Instrument &v, Emitter &out, const char *tag)

@@ -13,29 +13,35 @@
 namespace mx::core
 {
 
-PlayChoice::PlayChoice()
-{
-    *this = PlayChoice::ipa(CompactString{});
-}
+// In the order of PlayChoice::Kind.
+constexpr PackAlternative kPlayChoiceAlternatives[] = {
+    packAlternative<CompactString>(),
+    packAlternative<Mute>(),
+    packAlternative<SemiPitched>(),
+    packAlternative<OtherPlay>(),
+};
+constinit const PackChoiceLayout kPlayChoiceLayout = packChoiceLayout(kPlayChoiceAlternatives, 0);
+
+PlayChoice::PlayChoice() = default;
 
 PlayChoice PlayChoice::ipa(CompactString value)
 {
-    return PlayChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return PlayChoice{Kind::ipa, std::move(value)};
 }
 
 PlayChoice PlayChoice::mute(Mute value)
 {
-    return PlayChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return PlayChoice{Kind::mute, std::move(value)};
 }
 
 PlayChoice PlayChoice::semiPitched(SemiPitched value)
 {
-    return PlayChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return PlayChoice{Kind::semiPitched, std::move(value)};
 }
 
 PlayChoice PlayChoice::otherPlay(OtherPlay value)
 {
-    return PlayChoice{Storage{std::in_place_index<3>, std::move(value)}};
+    return PlayChoice{Kind::otherPlay, std::move(value)};
 }
 
 PlayChoice parsePlayChoice(Cursor &in, const ParseContext &context)

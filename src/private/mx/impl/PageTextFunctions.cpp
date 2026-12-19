@@ -125,11 +125,11 @@ static api::PageTextSegment pageTextSegmentFromWords(const core::FormattedTextID
 }
 
 void createCredits(const api::ScoreData &inScoreData, core::ScoreHeaderGroup &outHeader,
-                   const DiagnosticsContext &diagnostics)
+                   const DiagnosticsContext &diagnostics, core::PackContext &packContext)
 {
     for (const auto &p : inScoreData.pageTextItems)
     {
-        core::Credit credit;
+        core::Credit credit{packContext};
 
         // The <credit> content model requires a credit-words/credit-symbol
         // (or credit-image). Always emit a <credit-words> here; an empty
@@ -137,13 +137,13 @@ void createCredits(const api::ScoreData &inScoreData, core::ScoreHeaderGroup &ou
         // credit-type) without dropping it. Any further runs of text follow
         // as more <credit-words>.
         {
-            core::CreditChoiceGroup group;
+            core::CreditChoiceGroup group{packContext};
             group.setChoice(core::CreditChoiceGroupChoice::creditWords(
                 pageTextWordsFromSegment(p.text, p.fontData, p.positionData, p.justify, p.enclosure)));
 
             for (const auto &segment : p.continuations)
             {
-                core::CreditChoiceGroupGroup next;
+                core::CreditChoiceGroupGroup next{packContext};
                 next.setChoice(core::CreditChoiceGroupGroupChoice::creditWords(pageTextWordsFromSegment(
                     segment.text, segment.fontData, segment.positionData, segment.justify, segment.enclosure)));
                 group.addGroup(std::move(next));
@@ -177,7 +177,7 @@ void createCredits(const api::ScoreData &inScoreData, core::ScoreHeaderGroup &ou
 
     for (const auto &img : inScoreData.pageImageItems)
     {
-        core::Credit credit;
+        core::Credit credit{packContext};
         credit.setChoice(core::CreditChoice::creditImage(makeCoreImage(img, diagnostics)));
 
         if (img.pageNumber > 0)

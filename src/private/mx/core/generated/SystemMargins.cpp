@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,19 +14,36 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SystemMarginsBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        leftRightMargins,
+    };
+};
+
+constexpr auto kSystemMarginsFields = packFields({
+    packRequiredValue<LeftRightMarginsGroup>(),
+});
+constinit const PackLayout kSystemMarginsLayout = packLayout(kSystemMarginsFields);
+
 const LeftRightMarginsGroup &SystemMargins::leftRightMargins() const noexcept
 {
-    return m_leftRightMargins;
+    return packRequired<LeftRightMarginsGroup>(handle(), kSystemMarginsLayout, SystemMarginsBit::leftRightMargins);
 }
 
 void SystemMargins::setLeftRightMargins(LeftRightMarginsGroup value)
 {
-    m_leftRightMargins = std::move(value);
+    packSetRequired<LeftRightMarginsGroup>(handle(), kSystemMarginsLayout, SystemMarginsBit::leftRightMargins,
+                                           std::move(value));
 }
 
 SystemMargins parseSystemMargins(Cursor &in, const ParseContext &context)
 {
-    SystemMargins out;
+    PackStage stage{in.scratch(), kSystemMarginsLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -34,16 +52,11 @@ SystemMargins parseSystemMargins(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseSystemMarginsContent(out, in, context);
-    return out;
-}
-
-void parseSystemMarginsContent(SystemMargins &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("left-margin")))
     {
-        out.setLeftRightMargins(parseLeftRightMarginsGroup(in, context));
+        stage.setRequired<LeftRightMarginsGroup>(SystemMarginsBit::leftRightMargins,
+                                                 parseLeftRightMarginsGroup(in, context));
     }
     else
     {
@@ -58,6 +71,9 @@ void parseSystemMarginsContent(SystemMargins &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    SystemMargins out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeSystemMargins(const SystemMargins &v, Emitter &out, const char *tag)

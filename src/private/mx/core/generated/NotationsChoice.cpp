@@ -13,79 +13,86 @@
 namespace mx::core
 {
 
-NotationsChoice::NotationsChoice()
-{
-    *this = NotationsChoice::tied(Tied{});
-}
+// In the order of NotationsChoice::Kind.
+constexpr PackAlternative kNotationsChoiceAlternatives[] = {
+    packAlternative<Tied>(),           packAlternative<Slur>(),          packAlternative<Tuplet>(),
+    packAlternative<Glissando>(),      packAlternative<Slide>(),         packAlternative<Ornaments>(),
+    packAlternative<Technical>(),      packAlternative<Articulations>(), packAlternative<Dynamics>(),
+    packAlternative<Fermata>(),        packAlternative<Arpeggiate>(),    packAlternative<NonArpeggiate>(),
+    packAlternative<AccidentalMark>(), packAlternative<OtherNotation>(),
+};
+constinit const PackChoiceLayout kNotationsChoiceLayout = packChoiceLayout(kNotationsChoiceAlternatives, 0);
+
+NotationsChoice::NotationsChoice() = default;
 
 NotationsChoice NotationsChoice::tied(Tied value)
 {
-    return NotationsChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return NotationsChoice{Kind::tied, std::move(value)};
 }
 
 NotationsChoice NotationsChoice::slur(Slur value)
 {
-    return NotationsChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return NotationsChoice{Kind::slur, std::move(value)};
 }
 
 NotationsChoice NotationsChoice::tuplet(Tuplet value)
 {
-    return NotationsChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return NotationsChoice{Kind::tuplet, std::move(value)};
 }
 
 NotationsChoice NotationsChoice::glissando(Glissando value)
 {
-    return NotationsChoice{Storage{std::in_place_index<3>, std::move(value)}};
+    return NotationsChoice{Kind::glissando, std::move(value)};
 }
 
 NotationsChoice NotationsChoice::slide(Slide value)
 {
-    return NotationsChoice{Storage{std::in_place_index<4>, std::move(value)}};
+    return NotationsChoice{Kind::slide, std::move(value)};
 }
 
 NotationsChoice NotationsChoice::ornaments(Ornaments value)
 {
-    return NotationsChoice{Storage{std::in_place_index<5>, std::move(value)}};
+    return NotationsChoice{Kind::ornaments, std::move(value)};
 }
 
 NotationsChoice NotationsChoice::technical(Technical value)
 {
-    return NotationsChoice{Storage{std::in_place_index<6>, std::move(value)}};
+    return NotationsChoice{Kind::technical, std::move(value)};
 }
 
 NotationsChoice NotationsChoice::articulations(Articulations value)
 {
-    return NotationsChoice{Storage{std::in_place_index<7>, std::move(value)}};
+    return NotationsChoice{Kind::articulations, std::move(value)};
 }
 
 NotationsChoice NotationsChoice::dynamics(Dynamics value)
 {
-    return NotationsChoice{Storage{std::in_place_index<8>, std::move(value)}};
+    return NotationsChoice{Kind::dynamics, std::move(value)};
 }
 
 NotationsChoice NotationsChoice::fermata(Fermata value)
 {
-    return NotationsChoice{Storage{std::in_place_index<9>, std::move(value)}};
+    return NotationsChoice{Kind::fermata, std::move(value)};
 }
 
 NotationsChoice NotationsChoice::arpeggiate(Arpeggiate value)
 {
-    return NotationsChoice{Storage{std::in_place_index<10>, std::move(value)}};
+    return NotationsChoice{Kind::arpeggiate, std::move(value)};
 }
 
 NotationsChoice NotationsChoice::nonArpeggiate(NonArpeggiate value)
 {
-    return NotationsChoice{Storage{std::in_place_index<11>, std::move(value)}};
+    return NotationsChoice{Kind::nonArpeggiate, std::move(value)};
 }
 
 NotationsChoice NotationsChoice::accidentalMark(AccidentalMark value)
 {
-    return NotationsChoice{Storage{std::in_place_index<12>, std::move(value)}};
+    return NotationsChoice{Kind::accidentalMark, std::move(value)};
 }
 
 NotationsChoice NotationsChoice::otherNotation(OtherNotation value)
 {
-    return NotationsChoice{Storage{std::in_place_index<13>, std::move(value)}};
+    return NotationsChoice{Kind::otherNotation, std::move(value)};
 }
 
 NotationsChoice parseNotationsChoice(Cursor &in, const ParseContext &context)

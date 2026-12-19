@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,34 +14,52 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NameDisplayBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        printObject,
+        choice,
+    };
+};
+
+constexpr auto kNameDisplayFields = packFields({
+    packValue<YesNo>(),
+    packList<NameDisplayChoice>(),
+});
+constinit const PackLayout kNameDisplayLayout = packLayout(kNameDisplayFields);
+
 OptRef<YesNo> NameDisplay::printObject() const noexcept
 {
-    return OptRef<YesNo>::of(m_printObject);
+    return packOptional<YesNo>(handle(), kNameDisplayLayout, NameDisplayBit::printObject);
 }
 
 void NameDisplay::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    packSetOptional(handle(), kNameDisplayLayout, NameDisplayBit::printObject, std::move(value));
 }
 
 std::span<const NameDisplayChoice> NameDisplay::choice() const noexcept
 {
-    return m_choice;
+    return packSpan<NameDisplayChoice>(handle(), kNameDisplayLayout, NameDisplayBit::choice);
 }
 
 void NameDisplay::addChoice(NameDisplayChoice value)
 {
-    m_choice.push_back(std::move(value));
+    packAdd<NameDisplayChoice>(handle(), kNameDisplayLayout, NameDisplayBit::choice, std::move(value));
 }
 
 void NameDisplay::setChoice(std::vector<NameDisplayChoice> value)
 {
-    m_choice = std::move(value);
+    packSetList(handle(), kNameDisplayLayout, NameDisplayBit::choice, std::move(value));
 }
 
 NameDisplay parseNameDisplay(Cursor &in, const ParseContext &context)
 {
-    NameDisplay out;
+    PackStage stage{in.scratch(), kNameDisplayLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -49,23 +68,17 @@ NameDisplay parseNameDisplay(Cursor &in, const ParseContext &context)
         }
         if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(NameDisplayBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseNameDisplayContent(out, in, context);
-    return out;
-}
-
-void parseNameDisplayContent(NameDisplay &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("display-text") || in.is("accidental-text")))
     {
-        out.addChoice(parseNameDisplayChoice(in, context));
+        stage.add<NameDisplayChoice>(NameDisplayBit::choice, parseNameDisplayChoice(in, context));
     }
     if (in.atElement())
     {
@@ -76,14 +89,17 @@ void parseNameDisplayContent(NameDisplay &out, Cursor &in, const ParseContext &c
         throwUnknownElement(in);
     }
     in.ascend();
+    NameDisplay out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeNameDisplay(const NameDisplay &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
     serializeNameDisplayContent(v, out);
     out.end();

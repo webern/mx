@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BeaterBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        tip,
+        value,
+    };
+};
+
+constexpr auto kBeaterFields = packFields({
+    packValue<TipDirection>(),
+    packRequiredValue<BeaterValue>(),
+});
+constinit const PackLayout kBeaterLayout = packLayout(kBeaterFields);
+
 OptRef<TipDirection> Beater::tip() const noexcept
 {
-    return OptRef<TipDirection>::of(m_tip);
+    return packOptional<TipDirection>(handle(), kBeaterLayout, BeaterBit::tip);
 }
 
 void Beater::setTip(std::optional<TipDirection> value)
 {
-    m_tip = std::move(value);
+    packSetOptional(handle(), kBeaterLayout, BeaterBit::tip, std::move(value));
 }
 
 const BeaterValue &Beater::value() const noexcept
 {
-    return m_value;
+    return packRequired<BeaterValue>(handle(), kBeaterLayout, BeaterBit::value);
 }
 
 void Beater::setValue(BeaterValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<BeaterValue>(handle(), kBeaterLayout, BeaterBit::value, std::move(value));
 }
 
 Beater parseBeater(Cursor &in, const ParseContext &context)
 {
-    Beater out;
+    PackStage stage{in.scratch(), kBeaterLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,31 @@ Beater parseBeater(Cursor &in, const ParseContext &context)
         }
         if (a.name == "tip")
         {
-            out.setTip(parseValue<TipDirection>(a.value, context, in, "tip"));
+            stage.set<TipDirection>(BeaterBit::tip, parseValue<TipDirection>(a.value, context, in, "tip"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseBeaterContent(out, in, context);
-    return out;
-}
-
-void parseBeaterContent(Beater &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<BeaterValue>(in.text(), context, in, nullptr));
+    stage.setRequired<BeaterValue>(BeaterBit::value, parseValue<BeaterValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Beater out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeBeater(const Beater &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.tip())
+    if (const auto present = v.tip())
     {
-        setAttribute(out, "tip", v.tip()->toString());
+        setAttribute(out, "tip", present->toString());
     }
     serializeBeaterContent(v, out);
     out.end();

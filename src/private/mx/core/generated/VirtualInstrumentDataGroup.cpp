@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,69 +14,100 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct VirtualInstrumentDataGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        instrumentSound,
+        choice,
+        virtualInstrument,
+    };
+};
+
+constexpr auto kVirtualInstrumentDataGroupFields = packFields({
+    packValue<InstrumentSound>(),
+    packValue<VirtualInstrumentDataGroupChoice>(),
+    packValue<VirtualInstrument>(),
+});
+constinit const PackLayout kVirtualInstrumentDataGroupLayout = packLayout(kVirtualInstrumentDataGroupFields);
+
 OptRef<InstrumentSound> VirtualInstrumentDataGroup::instrumentSound() const noexcept
 {
-    return OptRef<InstrumentSound>::of(m_instrumentSound);
+    return packOptional<InstrumentSound>(handle(), kVirtualInstrumentDataGroupLayout,
+                                         VirtualInstrumentDataGroupBit::instrumentSound);
 }
 
 void VirtualInstrumentDataGroup::setInstrumentSound(std::optional<InstrumentSound> value)
 {
-    m_instrumentSound = std::move(value);
+    packSetOptional(handle(), kVirtualInstrumentDataGroupLayout, VirtualInstrumentDataGroupBit::instrumentSound,
+                    std::move(value));
 }
 
 OptRef<VirtualInstrumentDataGroupChoice> VirtualInstrumentDataGroup::choice() const noexcept
 {
-    return OptRef<VirtualInstrumentDataGroupChoice>::of(m_choice);
+    return packOptional<VirtualInstrumentDataGroupChoice>(handle(), kVirtualInstrumentDataGroupLayout,
+                                                          VirtualInstrumentDataGroupBit::choice);
 }
 
 void VirtualInstrumentDataGroup::setChoice(std::optional<VirtualInstrumentDataGroupChoice> value)
 {
-    m_choice = std::move(value);
+    packSetOptional(handle(), kVirtualInstrumentDataGroupLayout, VirtualInstrumentDataGroupBit::choice,
+                    std::move(value));
 }
 
 OptRef<VirtualInstrument> VirtualInstrumentDataGroup::virtualInstrument() const noexcept
 {
-    return OptRef<VirtualInstrument>::of(m_virtualInstrument);
+    return packOptional<VirtualInstrument>(handle(), kVirtualInstrumentDataGroupLayout,
+                                           VirtualInstrumentDataGroupBit::virtualInstrument);
 }
 
 void VirtualInstrumentDataGroup::setVirtualInstrument(std::optional<VirtualInstrument> value)
 {
-    m_virtualInstrument = std::move(value);
+    packSetOptional(handle(), kVirtualInstrumentDataGroupLayout, VirtualInstrumentDataGroupBit::virtualInstrument,
+                    std::move(value));
 }
 
 VirtualInstrumentDataGroup parseVirtualInstrumentDataGroup(Cursor &in, const ParseContext &context)
 {
-    VirtualInstrumentDataGroup out;
+    PackStage stage{in.scratch(), kVirtualInstrumentDataGroupLayout};
     if (in.is("instrument-sound"))
     {
-        out.setInstrumentSound(parseValue<InstrumentSound>(in.text(), context, in, nullptr));
+        stage.set<InstrumentSound>(VirtualInstrumentDataGroupBit::instrumentSound,
+                                   parseValue<InstrumentSound>(in.text(), context, in, nullptr));
         in.next();
     }
     if ((in.is("solo") || in.is("ensemble")))
     {
-        out.setChoice(parseVirtualInstrumentDataGroupChoice(in, context));
+        stage.set<VirtualInstrumentDataGroupChoice>(VirtualInstrumentDataGroupBit::choice,
+                                                    parseVirtualInstrumentDataGroupChoice(in, context));
     }
     if (in.is("virtual-instrument"))
     {
-        out.setVirtualInstrument(parseVirtualInstrument(in, context));
+        stage.set<VirtualInstrument>(VirtualInstrumentDataGroupBit::virtualInstrument,
+                                     parseVirtualInstrument(in, context));
         in.next();
     }
+    VirtualInstrumentDataGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
 void serializeVirtualInstrumentDataGroup(const VirtualInstrumentDataGroup &v, Emitter &out)
 {
-    if (v.instrumentSound())
+    if (const auto present = v.instrumentSound())
     {
-        writeTextElement(out, "instrument-sound", v.instrumentSound()->toString());
+        writeTextElement(out, "instrument-sound", present->toString());
     }
-    if (v.choice())
+    if (const auto present = v.choice())
     {
-        serializeVirtualInstrumentDataGroupChoice(*v.choice(), out);
+        serializeVirtualInstrumentDataGroupChoice(*present, out);
     }
-    if (v.virtualInstrument())
+    if (const auto present = v.virtualInstrument())
     {
-        serializeVirtualInstrument(*v.virtualInstrument(), out, "virtual-instrument");
+        serializeVirtualInstrument(*present, out, "virtual-instrument");
     }
 }
 

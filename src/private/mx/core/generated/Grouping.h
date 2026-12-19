@@ -2,16 +2,14 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Feature.h"
 #include "mx/core/generated/StartStopSingle.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -24,8 +22,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class GroupingAttr : std::uint32_t;
-bool attributeOpsGrouping(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kGroupingLayout;
 
 /// The grouping type is used for musical analysis. When the type attribute is "start" or "single",
 /// it usually contains one or more feature elements. The number attribute is used for distinguishing
@@ -36,9 +33,11 @@ bool attributeOpsGrouping(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
 /// standardized categories of analysis data, allowing for easier data sharing.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Grouping final
+class Grouping final : public Packed<kGroupingLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStopSingle &type() const noexcept;
     void setType(StartStopSingle value);
     OptRef<CompactString> number() const noexcept MX_LIFETIMEBOUND;
@@ -50,20 +49,11 @@ class Grouping final
     std::span<const Feature> feature() const noexcept;
     void addFeature(Feature value);
     void setFeature(std::vector<Feature> value);
-    bool operator==(const Grouping &other) const = default;
-
-  private:
-    AttributeSet<GroupingAttr, &attributeOpsGrouping> m_attributes;
-    StartStopSingle m_type{};
-    std::vector<Feature> m_feature;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Grouping parseGrouping(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseGroupingContent(Grouping &out, Cursor &in, const ParseContext &context);
 
 void serializeGrouping(const Grouping &v, Emitter &out, const char *tag);
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,49 +14,71 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BassBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        arrangement,
+        bassSeparator,
+        bassStep,
+        bassAlter,
+    };
+};
+
+constexpr auto kBassFields = packFields({
+    packValue<HarmonyArrangement>(),
+    packValue<StyleText>(),
+    packRequiredValue<BassStep>(),
+    packValue<HarmonyAlter>(),
+});
+constinit const PackLayout kBassLayout = packLayout(kBassFields);
+
 OptRef<HarmonyArrangement> Bass::arrangement() const noexcept
 {
-    return OptRef<HarmonyArrangement>::of(m_arrangement);
+    return packOptional<HarmonyArrangement>(handle(), kBassLayout, BassBit::arrangement);
 }
 
 void Bass::setArrangement(std::optional<HarmonyArrangement> value)
 {
-    m_arrangement = std::move(value);
+    packSetOptional(handle(), kBassLayout, BassBit::arrangement, std::move(value));
 }
 
 OptRef<StyleText> Bass::bassSeparator() const noexcept
 {
-    return OptRef<StyleText>::of(m_bassSeparator);
+    return packOptional<StyleText>(handle(), kBassLayout, BassBit::bassSeparator);
 }
 
 void Bass::setBassSeparator(std::optional<StyleText> value)
 {
-    m_bassSeparator = std::move(value);
+    packSetOptional(handle(), kBassLayout, BassBit::bassSeparator, std::move(value));
 }
 
 const BassStep &Bass::bassStep() const noexcept
 {
-    return m_bassStep;
+    return packRequired<BassStep>(handle(), kBassLayout, BassBit::bassStep);
 }
 
 void Bass::setBassStep(BassStep value)
 {
-    m_bassStep = std::move(value);
+    packSetRequired<BassStep>(handle(), kBassLayout, BassBit::bassStep, std::move(value));
 }
 
 OptRef<HarmonyAlter> Bass::bassAlter() const noexcept
 {
-    return OptRef<HarmonyAlter>::of(m_bassAlter);
+    return packOptional<HarmonyAlter>(handle(), kBassLayout, BassBit::bassAlter);
 }
 
 void Bass::setBassAlter(std::optional<HarmonyAlter> value)
 {
-    m_bassAlter = std::move(value);
+    packSetOptional(handle(), kBassLayout, BassBit::bassAlter, std::move(value));
 }
 
 Bass parseBass(Cursor &in, const ParseContext &context)
 {
-    Bass out;
+    PackStage stage{in.scratch(), kBassLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -64,28 +87,23 @@ Bass parseBass(Cursor &in, const ParseContext &context)
         }
         if (a.name == "arrangement")
         {
-            out.setArrangement(parseValue<HarmonyArrangement>(a.value, context, in, "arrangement"));
+            stage.set<HarmonyArrangement>(BassBit::arrangement,
+                                          parseValue<HarmonyArrangement>(a.value, context, in, "arrangement"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseBassContent(out, in, context);
-    return out;
-}
-
-void parseBassContent(Bass &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("bass-separator"))
     {
-        out.setBassSeparator(parseStyleText(in, context));
+        stage.set<StyleText>(BassBit::bassSeparator, parseStyleText(in, context));
         in.next();
     }
     if (in.is("bass-step"))
     {
-        out.setBassStep(parseBassStep(in, context));
+        stage.setRequired<BassStep>(BassBit::bassStep, parseBassStep(in, context));
         in.next();
     }
     else
@@ -94,7 +112,7 @@ void parseBassContent(Bass &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("bass-alter"))
     {
-        out.setBassAlter(parseHarmonyAlter(in, context));
+        stage.set<HarmonyAlter>(BassBit::bassAlter, parseHarmonyAlter(in, context));
         in.next();
     }
     if (in.atElement())
@@ -106,14 +124,17 @@ void parseBassContent(Bass &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Bass out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeBass(const Bass &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.arrangement())
+    if (const auto present = v.arrangement())
     {
-        setAttribute(out, "arrangement", v.arrangement()->toString());
+        setAttribute(out, "arrangement", present->toString());
     }
     serializeBassContent(v, out);
     out.end();
@@ -121,14 +142,14 @@ void serializeBass(const Bass &v, Emitter &out, const char *tag)
 
 void serializeBassContent(const Bass &v, Emitter &out)
 {
-    if (v.bassSeparator())
+    if (const auto present = v.bassSeparator())
     {
-        serializeStyleText(*v.bassSeparator(), out, "bass-separator");
+        serializeStyleText(*present, out, "bass-separator");
     }
     serializeBassStep(v.bassStep(), out, "bass-step");
-    if (v.bassAlter())
+    if (const auto present = v.bassAlter())
     {
-        serializeHarmonyAlter(*v.bassAlter(), out, "bass-alter");
+        serializeHarmonyAlter(*present, out, "bass-alter");
     }
 }
 

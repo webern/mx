@@ -2,10 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/LineShape.h"
@@ -16,7 +15,6 @@
 #include "mx/core/generated/TupletPortion.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -29,8 +27,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class TupletAttr : std::uint32_t;
-bool attributeOpsTuplet(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kTupletLayout;
 
 /// A tuplet element is present when a tuplet is to be displayed graphically, in addition to the
 /// sound data provided by the time-modification elements. The number attribute is used to
@@ -47,9 +44,11 @@ bool attributeOpsTuplet(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to
 /// or neither. It is none by default.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Tuplet final
+class Tuplet final : public Packed<kTupletLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
@@ -78,21 +77,11 @@ class Tuplet final
     void setTupletActual(std::optional<TupletPortion> value);
     OptRef<TupletPortion> tupletNormal() const noexcept MX_LIFETIMEBOUND;
     void setTupletNormal(std::optional<TupletPortion> value);
-    bool operator==(const Tuplet &other) const = default;
-
-  private:
-    AttributeSet<TupletAttr, &attributeOpsTuplet> m_attributes;
-    StartStop m_type{};
-    BoxedOptional<TupletPortion> m_tupletActual;
-    BoxedOptional<TupletPortion> m_tupletNormal;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Tuplet parseTuplet(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseTupletContent(Tuplet &out, Cursor &in, const ParseContext &context);
 
 void serializeTuplet(const Tuplet &v, Emitter &out, const char *tag);
 

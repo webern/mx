@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,39 +14,59 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PitchBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        step,
+        alter,
+        octave,
+    };
+};
+
+constexpr auto kPitchFields = packFields({
+    packRequiredValue<Step>(),
+    packValue<Semitones>(),
+    packRequiredValue<Octave>(),
+});
+constinit const PackLayout kPitchLayout = packLayout(kPitchFields);
+
 const Step &Pitch::step() const noexcept
 {
-    return m_step;
+    return packRequired<Step>(handle(), kPitchLayout, PitchBit::step);
 }
 
 void Pitch::setStep(Step value)
 {
-    m_step = std::move(value);
+    packSetRequired<Step>(handle(), kPitchLayout, PitchBit::step, std::move(value));
 }
 
 OptRef<Semitones> Pitch::alter() const noexcept
 {
-    return OptRef<Semitones>::of(m_alter);
+    return packOptional<Semitones>(handle(), kPitchLayout, PitchBit::alter);
 }
 
 void Pitch::setAlter(std::optional<Semitones> value)
 {
-    m_alter = std::move(value);
+    packSetOptional(handle(), kPitchLayout, PitchBit::alter, std::move(value));
 }
 
 const Octave &Pitch::octave() const noexcept
 {
-    return m_octave;
+    return packRequired<Octave>(handle(), kPitchLayout, PitchBit::octave);
 }
 
 void Pitch::setOctave(Octave value)
 {
-    m_octave = std::move(value);
+    packSetRequired<Octave>(handle(), kPitchLayout, PitchBit::octave, std::move(value));
 }
 
 Pitch parsePitch(Cursor &in, const ParseContext &context)
 {
-    Pitch out;
+    PackStage stage{in.scratch(), kPitchLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -54,16 +75,10 @@ Pitch parsePitch(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parsePitchContent(out, in, context);
-    return out;
-}
-
-void parsePitchContent(Pitch &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("step"))
     {
-        out.setStep(parseValue<Step>(in.text(), context, in, nullptr));
+        stage.setRequired<Step>(PitchBit::step, parseValue<Step>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -72,12 +87,12 @@ void parsePitchContent(Pitch &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("alter"))
     {
-        out.setAlter(parseValue<Semitones>(in.text(), context, in, nullptr));
+        stage.set<Semitones>(PitchBit::alter, parseValue<Semitones>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.is("octave"))
     {
-        out.setOctave(parseValue<Octave>(in.text(), context, in, nullptr));
+        stage.setRequired<Octave>(PitchBit::octave, parseValue<Octave>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -93,6 +108,9 @@ void parsePitchContent(Pitch &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Pitch out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePitch(const Pitch &v, Emitter &out, const char *tag)
@@ -105,9 +123,9 @@ void serializePitch(const Pitch &v, Emitter &out, const char *tag)
 void serializePitchContent(const Pitch &v, Emitter &out)
 {
     writeTextElement(out, "step", v.step().toString());
-    if (v.alter())
+    if (const auto present = v.alter())
     {
-        writeTextElement(out, "alter", v.alter()->toString());
+        writeTextElement(out, "alter", present->toString());
     }
     writeTextElement(out, "octave", v.octave().toString());
 }

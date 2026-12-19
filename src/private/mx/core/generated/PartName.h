@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -14,7 +14,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -25,15 +24,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class PartNameAttr : std::uint32_t;
-bool attributeOpsPartName(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kPartNameLayout;
 
 /// The part-name type describes the name or abbreviation of a score-part element. Formatting
 /// attributes for the part-name element are deprecated in Version 2.0 in favor of the new
 /// part-name-display and part-abbreviation-display elements.
-class PartName final
+class PartName final : public Packed<kPartNameLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
@@ -59,19 +59,11 @@ class PartName final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const PartName &other) const = default;
-
-  private:
-    AttributeSet<PartNameAttr, &attributeOpsPartName> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PartName parsePartName(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parsePartNameContent(PartName &out, Cursor &in, const ParseContext &context);
 
 void serializePartName(const PartName &v, Emitter &out, const char *tag);
 

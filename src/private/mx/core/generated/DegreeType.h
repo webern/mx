@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/DegreeTypeValue.h"
 #include "mx/core/generated/FontFamily.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/FontWeight.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,16 +23,17 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class DegreeTypeAttr : std::uint32_t;
-bool attributeOpsDegreeType(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kDegreeTypeLayout;
 
 /// The degree-type type indicates if this degree is an addition, alteration, or subtraction relative
 /// to the kind of the current chord. The value of the degree-type element affects the interpretation
 /// of the value of the degree-alter element. The text attribute specifies how the type of the degree
 /// should be displayed.
-class DegreeType final
+class DegreeType final : public Packed<kDegreeTypeLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;
     void setText(std::optional<CompactString> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -56,19 +56,11 @@ class DegreeType final
     void setColor(std::optional<Color> value);
     const DegreeTypeValue &value() const noexcept;
     void setValue(DegreeTypeValue value);
-    bool operator==(const DegreeType &other) const = default;
-
-  private:
-    AttributeSet<DegreeTypeAttr, &attributeOpsDegreeType> m_attributes;
-    DegreeTypeValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 DegreeType parseDegreeType(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseDegreeTypeContent(DegreeType &out, Cursor &in, const ParseContext &context);
 
 void serializeDegreeType(const DegreeType &v, Emitter &out, const char *tag);
 

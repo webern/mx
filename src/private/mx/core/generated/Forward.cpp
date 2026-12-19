@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,39 +14,59 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ForwardBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        duration,
+        editorialVoice,
+        staff,
+    };
+};
+
+constexpr auto kForwardFields = packFields({
+    packRequiredValue<PositiveDivisions>(),
+    packRequiredValue<EditorialVoiceGroup>(),
+    packValue<PositiveInteger>(),
+});
+constinit const PackLayout kForwardLayout = packLayout(kForwardFields);
+
 const PositiveDivisions &Forward::duration() const noexcept
 {
-    return m_duration;
+    return packRequired<PositiveDivisions>(handle(), kForwardLayout, ForwardBit::duration);
 }
 
 void Forward::setDuration(PositiveDivisions value)
 {
-    m_duration = std::move(value);
+    packSetRequired<PositiveDivisions>(handle(), kForwardLayout, ForwardBit::duration, std::move(value));
 }
 
 const EditorialVoiceGroup &Forward::editorialVoice() const noexcept
 {
-    return m_editorialVoice;
+    return packRequired<EditorialVoiceGroup>(handle(), kForwardLayout, ForwardBit::editorialVoice);
 }
 
 void Forward::setEditorialVoice(EditorialVoiceGroup value)
 {
-    m_editorialVoice = std::move(value);
+    packSetRequired<EditorialVoiceGroup>(handle(), kForwardLayout, ForwardBit::editorialVoice, std::move(value));
 }
 
 OptRef<PositiveInteger> Forward::staff() const noexcept
 {
-    return OptRef<PositiveInteger>::of(m_staff);
+    return packOptional<PositiveInteger>(handle(), kForwardLayout, ForwardBit::staff);
 }
 
 void Forward::setStaff(std::optional<PositiveInteger> value)
 {
-    m_staff = std::move(value);
+    packSetOptional(handle(), kForwardLayout, ForwardBit::staff, std::move(value));
 }
 
 Forward parseForward(Cursor &in, const ParseContext &context)
 {
-    Forward out;
+    PackStage stage{in.scratch(), kForwardLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -54,16 +75,11 @@ Forward parseForward(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseForwardContent(out, in, context);
-    return out;
-}
-
-void parseForwardContent(Forward &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("duration"))
     {
-        out.setDuration(parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
+        stage.setRequired<PositiveDivisions>(ForwardBit::duration,
+                                             parseValue<PositiveDivisions>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -72,11 +88,11 @@ void parseForwardContent(Forward &out, Cursor &in, const ParseContext &context)
     }
     if ((in.is("footnote") || in.is("level") || in.is("voice")))
     {
-        out.setEditorialVoice(parseEditorialVoiceGroup(in, context));
+        stage.setRequired<EditorialVoiceGroup>(ForwardBit::editorialVoice, parseEditorialVoiceGroup(in, context));
     }
     if (in.is("staff"))
     {
-        out.setStaff(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.set<PositiveInteger>(ForwardBit::staff, parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     if (in.atElement())
@@ -88,6 +104,9 @@ void parseForwardContent(Forward &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Forward out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeForward(const Forward &v, Emitter &out, const char *tag)
@@ -101,9 +120,9 @@ void serializeForwardContent(const Forward &v, Emitter &out)
 {
     writeTextElement(out, "duration", v.duration().toString());
     serializeEditorialVoiceGroup(v.editorialVoice(), out);
-    if (v.staff())
+    if (const auto present = v.staff())
     {
-        writeTextElement(out, "staff", v.staff()->toString());
+        writeTextElement(out, "staff", present->toString());
     }
 }
 

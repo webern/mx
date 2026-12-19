@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Divisions.h"
 #include "mx/core/generated/YesNo.h"
 
@@ -16,6 +17,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kOffsetLayout;
+
 /// An offset is represented in terms of divisions, and indicates where the direction will appear
 /// relative to the current musical location. The current musical location is always within the
 /// current measure, even at the end of a measure. The offset affects the visual appearance of the
@@ -24,26 +27,20 @@ class ParseContext;
 /// effect at the current location. The sound attribute is "no" by default for compatibility with
 /// earlier versions of the MusicXML format. If an element within a direction includes a default-x
 /// attribute, the offset value will be ignored when determining the appearance of that element.
-class Offset final
+class Offset final : public Packed<kOffsetLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> sound() const noexcept MX_LIFETIMEBOUND;
     void setSound(std::optional<YesNo> value);
     const Divisions &value() const noexcept;
     void setValue(Divisions value);
-    bool operator==(const Offset &other) const = default;
-
-  private:
-    std::optional<YesNo> m_sound;
-    Divisions m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Offset parseOffset(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseOffsetContent(Offset &out, Cursor &in, const ParseContext &context);
 
 void serializeOffset(const Offset &v, Emitter &out, const char *tag);
 

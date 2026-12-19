@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/UpDown.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,8 +23,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class ArpeggiateAttr : std::uint32_t;
-bool attributeOpsArpeggiate(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kArpeggiateLayout;
 
 /// The arpeggiate type indicates that this note is part of an arpeggiated chord. The number
 /// attribute can be used to distinguish between two simultaneous chords arpeggiated separately
@@ -35,9 +33,11 @@ bool attributeOpsArpeggiate(AttributeSlotOp op, std::uint32_t bit, AttributeSlot
 /// the top and bottom notes of the arpeggiated chord. If the unbroken attribute is set to yes, it
 /// indicates that the arpeggio continues onto another staff within the part. This serves as a hint
 /// to applications and is not required for cross-staff arpeggios.
-class Arpeggiate final
+class Arpeggiate final : public Packed<kArpeggiateLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NumberLevel> value);
     OptRef<UpDown> direction() const noexcept MX_LIFETIMEBOUND;
@@ -58,18 +58,11 @@ class Arpeggiate final
     void setColor(std::optional<Color> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const Arpeggiate &other) const = default;
-
-  private:
-    AttributeSet<ArpeggiateAttr, &attributeOpsArpeggiate> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Arpeggiate parseArpeggiate(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseArpeggiateContent(Arpeggiate &out, Cursor &in, const ParseContext &context);
 
 void serializeArpeggiate(const Arpeggiate &v, Emitter &out, const char *tag);
 

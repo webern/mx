@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FeatureBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        value,
+    };
+};
+
+constexpr auto kFeatureFields = packFields({
+    packValue<CompactString>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kFeatureLayout = packLayout(kFeatureFields);
+
 OptRef<CompactString> Feature::type() const noexcept
 {
-    return OptRef<CompactString>::of(m_type);
+    return packOptional<CompactString>(handle(), kFeatureLayout, FeatureBit::type);
 }
 
 void Feature::setType(std::optional<CompactString> value)
 {
-    m_type = std::move(value);
+    packSetOptional(handle(), kFeatureLayout, FeatureBit::type, std::move(value));
 }
 
 std::string_view Feature::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kFeatureLayout, FeatureBit::value);
 }
 
 void Feature::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kFeatureLayout, FeatureBit::value, std::move(value));
 }
 
 Feature parseFeature(Cursor &in, const ParseContext &context)
 {
-    Feature out;
+    PackStage stage{in.scratch(), kFeatureLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,31 @@ Feature parseFeature(Cursor &in, const ParseContext &context)
         }
         if (a.name == "type")
         {
-            out.setType(a.value);
+            stage.set<CompactString>(FeatureBit::type, a.value);
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseFeatureContent(out, in, context);
-    return out;
-}
-
-void parseFeatureContent(Feature &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(FeatureBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Feature out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeFeature(const Feature &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.type())
+    if (const auto present = v.type())
     {
-        setAttribute(out, "type", *v.type());
+        setAttribute(out, "type", *present);
     }
     serializeFeatureContent(v, out);
     out.end();

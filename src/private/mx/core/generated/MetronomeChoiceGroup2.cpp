@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,71 +14,96 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MetronomeChoiceGroup2Bit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        metronomeArrows,
+        group,
+        metronomeNote,
+    };
+};
+
+constexpr auto kMetronomeChoiceGroup2Fields = packFields({
+    packFlag(),
+    packValue<MetronomeChoiceGroup2Group>(),
+    packRequiredList<MetronomeNote>(),
+});
+constinit const PackLayout kMetronomeChoiceGroup2Layout = packLayout(kMetronomeChoiceGroup2Fields);
+
 bool MetronomeChoiceGroup2::metronomeArrows() const noexcept
 {
-    return m_metronomeArrows;
+    return packHas(handle(), kMetronomeChoiceGroup2Layout, MetronomeChoiceGroup2Bit::metronomeArrows);
 }
 
-void MetronomeChoiceGroup2::setMetronomeArrows(bool value) noexcept
+void MetronomeChoiceGroup2::setMetronomeArrows(bool value)
 {
-    m_metronomeArrows = value;
+    packSetFlag(handle(), kMetronomeChoiceGroup2Layout, MetronomeChoiceGroup2Bit::metronomeArrows, value);
 }
 
 std::span<const MetronomeNote> MetronomeChoiceGroup2::metronomeNote() const noexcept
 {
-    return m_metronomeNote.items();
+    return packRequiredSpan<MetronomeNote>(handle(), kMetronomeChoiceGroup2Layout,
+                                           MetronomeChoiceGroup2Bit::metronomeNote);
 }
 
 void MetronomeChoiceGroup2::addMetronomeNote(MetronomeNote value)
 {
-    m_metronomeNote.add(std::move(value));
+    packAdd<MetronomeNote>(handle(), kMetronomeChoiceGroup2Layout, MetronomeChoiceGroup2Bit::metronomeNote,
+                           std::move(value));
 }
 
 void MetronomeChoiceGroup2::setMetronomeNote(OneOrMore<MetronomeNote> value)
 {
-    m_metronomeNote = std::move(value);
+    packSetRequiredList(handle(), kMetronomeChoiceGroup2Layout, MetronomeChoiceGroup2Bit::metronomeNote,
+                        std::move(value));
 }
 
 OptRef<MetronomeChoiceGroup2Group> MetronomeChoiceGroup2::group() const noexcept
 {
-    return OptRef<MetronomeChoiceGroup2Group>::of(m_group);
+    return packOptional<MetronomeChoiceGroup2Group>(handle(), kMetronomeChoiceGroup2Layout,
+                                                    MetronomeChoiceGroup2Bit::group);
 }
 
 void MetronomeChoiceGroup2::setGroup(std::optional<MetronomeChoiceGroup2Group> value)
 {
-    m_group = std::move(value);
+    packSetOptional(handle(), kMetronomeChoiceGroup2Layout, MetronomeChoiceGroup2Bit::group, std::move(value));
 }
 
 MetronomeChoiceGroup2 parseMetronomeChoiceGroup2(Cursor &in, const ParseContext &context)
 {
-    MetronomeChoiceGroup2 out;
+    PackStage stage{in.scratch(), kMetronomeChoiceGroup2Layout};
     if (in.is("metronome-arrows"))
     {
         parseEmpty(in, context);
-        out.setMetronomeArrows(true);
+        stage.setFlag(MetronomeChoiceGroup2Bit::metronomeArrows);
         in.next();
     }
     if (!in.is("metronome-note"))
     {
         throwMissingOrMisplaced(in, "metronome-note");
     }
-    out.setMetronomeNote(OneOrMore<MetronomeNote>{parseMetronomeNote(in, context)});
-    in.next();
-    while (in.is("metronome-note"))
+    do
     {
-        out.addMetronomeNote(parseMetronomeNote(in, context));
+        stage.add<MetronomeNote>(MetronomeChoiceGroup2Bit::metronomeNote, parseMetronomeNote(in, context));
         in.next();
-    }
+    } while (in.is("metronome-note"));
     if ((in.is("metronome-relation")))
     {
-        out.setGroup(parseMetronomeChoiceGroup2Group(in, context));
+        stage.set<MetronomeChoiceGroup2Group>(MetronomeChoiceGroup2Bit::group,
+                                              parseMetronomeChoiceGroup2Group(in, context));
     }
+    MetronomeChoiceGroup2 out;
+    PackParsing::build(out, stage);
     return out;
 }
 
 void serializeMetronomeChoiceGroup2(const MetronomeChoiceGroup2 &v, Emitter &out)
 {
-    if (v.metronomeArrows())
+    if (const auto present = v.metronomeArrows())
     {
         out.start("metronome-arrows");
         out.end();
@@ -86,9 +112,9 @@ void serializeMetronomeChoiceGroup2(const MetronomeChoiceGroup2 &v, Emitter &out
     {
         serializeMetronomeNote(item, out, "metronome-note");
     }
-    if (v.group())
+    if (const auto present = v.group())
     {
-        serializeMetronomeChoiceGroup2Group(*v.group(), out);
+        serializeMetronomeChoiceGroup2Group(*present, out);
     }
 }
 

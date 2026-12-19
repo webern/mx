@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,112 +14,112 @@
 namespace mx::core
 {
 
-// The optional attributes of PartwiseMeasure, numbered in schema order.
-enum class PartwiseMeasureAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PartwiseMeasureBit
 {
-    text,
-    implicit,
-    nonControlling,
-    width,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        text,
+        implicit,
+        nonControlling,
+        width,
+        id,
+        musicData,
+    };
 };
 
-bool attributeOpsPartwiseMeasure(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<PartwiseMeasureAttr>(bit))
-    {
-    case PartwiseMeasureAttr::text:
-        return attributeSlotOp<MeasureText>(op, to, from);
-    case PartwiseMeasureAttr::implicit:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case PartwiseMeasureAttr::nonControlling:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case PartwiseMeasureAttr::width:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case PartwiseMeasureAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kPartwiseMeasureFields = packFields({
+    packRequiredValue<CompactString>(),
+    packValue<MeasureText>(),
+    packValue<YesNo>(),
+    packValue<YesNo>(),
+    packValue<Tenths>(),
+    packValue<Token>(),
+    packList<MusicDataChoice>(),
+});
+constinit const PackLayout kPartwiseMeasureLayout = packLayout(kPartwiseMeasureFields);
 
 std::string_view PartwiseMeasure::number() const noexcept
 {
-    return m_number;
+    return packRequired<CompactString>(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::number);
 }
 
 void PartwiseMeasure::setNumber(CompactString value)
 {
-    m_number = std::move(value);
+    packSetRequired<CompactString>(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::number, std::move(value));
 }
 
 OptRef<MeasureText> PartwiseMeasure::text() const noexcept
 {
-    return m_attributes.get<MeasureText>(PartwiseMeasureAttr::text);
+    return packOptional<MeasureText>(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::text);
 }
 
 void PartwiseMeasure::setText(std::optional<MeasureText> value)
 {
-    m_attributes.set(PartwiseMeasureAttr::text, std::move(value));
+    packSetOptional(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::text, std::move(value));
 }
 
 OptRef<YesNo> PartwiseMeasure::implicit() const noexcept
 {
-    return m_attributes.get<YesNo>(PartwiseMeasureAttr::implicit);
+    return packOptional<YesNo>(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::implicit);
 }
 
 void PartwiseMeasure::setImplicit(std::optional<YesNo> value)
 {
-    m_attributes.set(PartwiseMeasureAttr::implicit, std::move(value));
+    packSetOptional(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::implicit, std::move(value));
 }
 
 OptRef<YesNo> PartwiseMeasure::nonControlling() const noexcept
 {
-    return m_attributes.get<YesNo>(PartwiseMeasureAttr::nonControlling);
+    return packOptional<YesNo>(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::nonControlling);
 }
 
 void PartwiseMeasure::setNonControlling(std::optional<YesNo> value)
 {
-    m_attributes.set(PartwiseMeasureAttr::nonControlling, std::move(value));
+    packSetOptional(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::nonControlling, std::move(value));
 }
 
 OptRef<Tenths> PartwiseMeasure::width() const noexcept
 {
-    return m_attributes.get<Tenths>(PartwiseMeasureAttr::width);
+    return packOptional<Tenths>(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::width);
 }
 
 void PartwiseMeasure::setWidth(std::optional<Tenths> value)
 {
-    m_attributes.set(PartwiseMeasureAttr::width, std::move(value));
+    packSetOptional(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::width, std::move(value));
 }
 
 OptRef<Token> PartwiseMeasure::id() const noexcept
 {
-    return m_attributes.get<Token>(PartwiseMeasureAttr::id);
+    return packOptional<Token>(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::id);
 }
 
 void PartwiseMeasure::setID(std::optional<Token> value)
 {
-    m_attributes.set(PartwiseMeasureAttr::id, std::move(value));
+    packSetOptional(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::id, std::move(value));
 }
 
 std::span<const MusicDataChoice> PartwiseMeasure::musicData() const noexcept
 {
-    return m_musicData;
+    return packSpan<MusicDataChoice>(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::musicData);
 }
 
 void PartwiseMeasure::addMusicData(MusicDataChoice value)
 {
-    m_musicData.push_back(std::move(value));
+    packAdd<MusicDataChoice>(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::musicData, std::move(value));
 }
 
 void PartwiseMeasure::setMusicData(std::vector<MusicDataChoice> value)
 {
-    m_musicData = std::move(value);
+    packSetList(handle(), kPartwiseMeasureLayout, PartwiseMeasureBit::musicData, std::move(value));
 }
 
 PartwiseMeasure parsePartwiseMeasure(Cursor &in, const ParseContext &context)
 {
-    PartwiseMeasure out;
+    PackStage stage{in.scratch(), kPartwiseMeasureLayout};
     bool seen_number = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -129,27 +130,28 @@ PartwiseMeasure parsePartwiseMeasure(Cursor &in, const ParseContext &context)
         if (a.name == "number")
         {
             seen_number = true;
-            out.setNumber(a.value);
+            stage.setRequired<CompactString>(PartwiseMeasureBit::number, a.value);
         }
         else if (a.name == "text")
         {
-            out.setText(parseValue<MeasureText>(a.value, context, in, "text"));
+            stage.set<MeasureText>(PartwiseMeasureBit::text, parseValue<MeasureText>(a.value, context, in, "text"));
         }
         else if (a.name == "implicit")
         {
-            out.setImplicit(parseValue<YesNo>(a.value, context, in, "implicit"));
+            stage.set<YesNo>(PartwiseMeasureBit::implicit, parseValue<YesNo>(a.value, context, in, "implicit"));
         }
         else if (a.name == "non-controlling")
         {
-            out.setNonControlling(parseValue<YesNo>(a.value, context, in, "non-controlling"));
+            stage.set<YesNo>(PartwiseMeasureBit::nonControlling,
+                             parseValue<YesNo>(a.value, context, in, "non-controlling"));
         }
         else if (a.name == "width")
         {
-            out.setWidth(parseValue<Tenths>(a.value, context, in, "width"));
+            stage.set<Tenths>(PartwiseMeasureBit::width, parseValue<Tenths>(a.value, context, in, "width"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(PartwiseMeasureBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -160,18 +162,12 @@ PartwiseMeasure parsePartwiseMeasure(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "number");
     }
-    parsePartwiseMeasureContent(out, in, context);
-    return out;
-}
-
-void parsePartwiseMeasureContent(PartwiseMeasure &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("note") || in.is("backup") || in.is("forward") || in.is("direction") || in.is("attributes") ||
             in.is("harmony") || in.is("figured-bass") || in.is("print") || in.is("sound") || in.is("listening") ||
             in.is("barline") || in.is("grouping") || in.is("link") || in.is("bookmark")))
     {
-        out.addMusicData(parseMusicDataChoice(in, context));
+        stage.add<MusicDataChoice>(PartwiseMeasureBit::musicData, parseMusicDataChoice(in, context));
     }
     if (in.atElement())
     {
@@ -184,31 +180,34 @@ void parsePartwiseMeasureContent(PartwiseMeasure &out, Cursor &in, const ParseCo
         throwUnknownElement(in);
     }
     in.ascend();
+    PartwiseMeasure out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePartwiseMeasure(const PartwiseMeasure &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "number", v.number());
-    if (v.text())
+    if (const auto present = v.text())
     {
-        setAttribute(out, "text", v.text()->toString());
+        setAttribute(out, "text", present->toString());
     }
-    if (v.implicit())
+    if (const auto present = v.implicit())
     {
-        setAttribute(out, "implicit", v.implicit()->toString());
+        setAttribute(out, "implicit", present->toString());
     }
-    if (v.nonControlling())
+    if (const auto present = v.nonControlling())
     {
-        setAttribute(out, "non-controlling", v.nonControlling()->toString());
+        setAttribute(out, "non-controlling", present->toString());
     }
-    if (v.width())
+    if (const auto present = v.width())
     {
-        setAttribute(out, "width", v.width()->toString());
+        setAttribute(out, "width", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializePartwiseMeasureContent(v, out);
     out.end();

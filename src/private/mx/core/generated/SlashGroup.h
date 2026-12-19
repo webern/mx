@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/SlashGroupGroup.h"
 
 #include <optional>
@@ -19,29 +19,29 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kSlashGroupLayout;
+
 /// The slash group combines elements used for more complete specification of the slash and
 /// beat-repeat measure-style elements. They have the same values as the type and dot elements, and
 /// define what the beat is for the display of repetition marks. If not present, the beat is based on
 /// the current time signature.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class SlashGroup final
+class SlashGroup final : public Packed<kSlashGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SlashGroupGroup> group() const noexcept MX_LIFETIMEBOUND;
     void setGroup(std::optional<SlashGroupGroup> value);
     std::span<const CompactString> exceptVoice() const noexcept;
     void addExceptVoice(CompactString value);
     void setExceptVoice(std::vector<CompactString> value);
-    bool operator==(const SlashGroup &other) const = default;
-
-  private:
-    BoxedOptional<SlashGroupGroup> m_group;
-    std::vector<CompactString> m_exceptVoice;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 SlashGroup parseSlashGroup(Cursor &in, const ParseContext &context);
 
 void serializeSlashGroup(const SlashGroup &v, Emitter &out);

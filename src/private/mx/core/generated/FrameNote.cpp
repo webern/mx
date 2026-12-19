@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,49 +14,71 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FrameNoteBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        string,
+        fret,
+        fingering,
+        barre,
+    };
+};
+
+constexpr auto kFrameNoteFields = packFields({
+    packRequiredValue<String>(),
+    packRequiredValue<Fret>(),
+    packValue<Fingering>(),
+    packValue<Barre>(),
+});
+constinit const PackLayout kFrameNoteLayout = packLayout(kFrameNoteFields);
+
 const String &FrameNote::string() const noexcept
 {
-    return m_string;
+    return packRequired<String>(handle(), kFrameNoteLayout, FrameNoteBit::string);
 }
 
 void FrameNote::setString(String value)
 {
-    m_string = std::move(value);
+    packSetRequired<String>(handle(), kFrameNoteLayout, FrameNoteBit::string, std::move(value));
 }
 
 const Fret &FrameNote::fret() const noexcept
 {
-    return m_fret;
+    return packRequired<Fret>(handle(), kFrameNoteLayout, FrameNoteBit::fret);
 }
 
 void FrameNote::setFret(Fret value)
 {
-    m_fret = std::move(value);
+    packSetRequired<Fret>(handle(), kFrameNoteLayout, FrameNoteBit::fret, std::move(value));
 }
 
 OptRef<Fingering> FrameNote::fingering() const noexcept
 {
-    return OptRef<Fingering>::of(m_fingering);
+    return packOptional<Fingering>(handle(), kFrameNoteLayout, FrameNoteBit::fingering);
 }
 
 void FrameNote::setFingering(std::optional<Fingering> value)
 {
-    m_fingering = std::move(value);
+    packSetOptional(handle(), kFrameNoteLayout, FrameNoteBit::fingering, std::move(value));
 }
 
 OptRef<Barre> FrameNote::barre() const noexcept
 {
-    return OptRef<Barre>::of(m_barre);
+    return packOptional<Barre>(handle(), kFrameNoteLayout, FrameNoteBit::barre);
 }
 
 void FrameNote::setBarre(std::optional<Barre> value)
 {
-    m_barre = std::move(value);
+    packSetOptional(handle(), kFrameNoteLayout, FrameNoteBit::barre, std::move(value));
 }
 
 FrameNote parseFrameNote(Cursor &in, const ParseContext &context)
 {
-    FrameNote out;
+    PackStage stage{in.scratch(), kFrameNoteLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -64,16 +87,10 @@ FrameNote parseFrameNote(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseFrameNoteContent(out, in, context);
-    return out;
-}
-
-void parseFrameNoteContent(FrameNote &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("string"))
     {
-        out.setString(parseString(in, context));
+        stage.setRequired<String>(FrameNoteBit::string, parseString(in, context));
         in.next();
     }
     else
@@ -82,7 +99,7 @@ void parseFrameNoteContent(FrameNote &out, Cursor &in, const ParseContext &conte
     }
     if (in.is("fret"))
     {
-        out.setFret(parseFret(in, context));
+        stage.setRequired<Fret>(FrameNoteBit::fret, parseFret(in, context));
         in.next();
     }
     else
@@ -91,12 +108,12 @@ void parseFrameNoteContent(FrameNote &out, Cursor &in, const ParseContext &conte
     }
     if (in.is("fingering"))
     {
-        out.setFingering(parseFingering(in, context));
+        stage.set<Fingering>(FrameNoteBit::fingering, parseFingering(in, context));
         in.next();
     }
     if (in.is("barre"))
     {
-        out.setBarre(parseBarre(in, context));
+        stage.set<Barre>(FrameNoteBit::barre, parseBarre(in, context));
         in.next();
     }
     if (in.atElement())
@@ -108,6 +125,9 @@ void parseFrameNoteContent(FrameNote &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    FrameNote out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeFrameNote(const FrameNote &v, Emitter &out, const char *tag)
@@ -121,13 +141,13 @@ void serializeFrameNoteContent(const FrameNote &v, Emitter &out)
 {
     serializeString(v.string(), out, "string");
     serializeFret(v.fret(), out, "fret");
-    if (v.fingering())
+    if (const auto present = v.fingering())
     {
-        serializeFingering(*v.fingering(), out, "fingering");
+        serializeFingering(*present, out, "fingering");
     }
-    if (v.barre())
+    if (const auto present = v.barre())
     {
-        serializeBarre(*v.barre(), out, "barre");
+        serializeBarre(*present, out, "barre");
     }
 }
 

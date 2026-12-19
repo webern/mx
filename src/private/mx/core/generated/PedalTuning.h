@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Semitones.h"
 #include "mx/core/generated/Step.h"
 
@@ -19,29 +19,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPedalTuningLayout;
+
 /// The pedal-tuning type specifies the tuning of a single harp pedal.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class PedalTuning final
+class PedalTuning final : public Packed<kPedalTuningLayout>
 {
   public:
+    using Packed::Packed;
+
     const Step &pedalStep() const noexcept;
     void setPedalStep(Step value);
     const Semitones &pedalAlter() const noexcept;
     void setPedalAlter(Semitones value);
-    bool operator==(const PedalTuning &other) const = default;
-
-  private:
-    Step m_pedalStep{};
-    Semitones m_pedalAlter{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PedalTuning parsePedalTuning(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parsePedalTuningContent(PedalTuning &out, Cursor &in, const ParseContext &context);
 
 void serializePedalTuning(const PedalTuning &v, Emitter &out, const char *tag);
 

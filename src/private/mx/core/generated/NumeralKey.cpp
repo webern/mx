@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,39 +14,59 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NumeralKeyBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        printObject,
+        numeralFifths,
+        numeralMode,
+    };
+};
+
+constexpr auto kNumeralKeyFields = packFields({
+    packValue<YesNo>(),
+    packRequiredValue<Fifths>(),
+    packRequiredValue<NumeralMode>(),
+});
+constinit const PackLayout kNumeralKeyLayout = packLayout(kNumeralKeyFields);
+
 OptRef<YesNo> NumeralKey::printObject() const noexcept
 {
-    return OptRef<YesNo>::of(m_printObject);
+    return packOptional<YesNo>(handle(), kNumeralKeyLayout, NumeralKeyBit::printObject);
 }
 
 void NumeralKey::setPrintObject(std::optional<YesNo> value)
 {
-    m_printObject = std::move(value);
+    packSetOptional(handle(), kNumeralKeyLayout, NumeralKeyBit::printObject, std::move(value));
 }
 
 const Fifths &NumeralKey::numeralFifths() const noexcept
 {
-    return m_numeralFifths;
+    return packRequired<Fifths>(handle(), kNumeralKeyLayout, NumeralKeyBit::numeralFifths);
 }
 
 void NumeralKey::setNumeralFifths(Fifths value)
 {
-    m_numeralFifths = std::move(value);
+    packSetRequired<Fifths>(handle(), kNumeralKeyLayout, NumeralKeyBit::numeralFifths, std::move(value));
 }
 
 const NumeralMode &NumeralKey::numeralMode() const noexcept
 {
-    return m_numeralMode;
+    return packRequired<NumeralMode>(handle(), kNumeralKeyLayout, NumeralKeyBit::numeralMode);
 }
 
 void NumeralKey::setNumeralMode(NumeralMode value)
 {
-    m_numeralMode = std::move(value);
+    packSetRequired<NumeralMode>(handle(), kNumeralKeyLayout, NumeralKeyBit::numeralMode, std::move(value));
 }
 
 NumeralKey parseNumeralKey(Cursor &in, const ParseContext &context)
 {
-    NumeralKey out;
+    PackStage stage{in.scratch(), kNumeralKeyLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -54,23 +75,17 @@ NumeralKey parseNumeralKey(Cursor &in, const ParseContext &context)
         }
         if (a.name == "print-object")
         {
-            out.setPrintObject(parseValue<YesNo>(a.value, context, in, "print-object"));
+            stage.set<YesNo>(NumeralKeyBit::printObject, parseValue<YesNo>(a.value, context, in, "print-object"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseNumeralKeyContent(out, in, context);
-    return out;
-}
-
-void parseNumeralKeyContent(NumeralKey &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("numeral-fifths"))
     {
-        out.setNumeralFifths(parseValue<Fifths>(in.text(), context, in, nullptr));
+        stage.setRequired<Fifths>(NumeralKeyBit::numeralFifths, parseValue<Fifths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -79,7 +94,8 @@ void parseNumeralKeyContent(NumeralKey &out, Cursor &in, const ParseContext &con
     }
     if (in.is("numeral-mode"))
     {
-        out.setNumeralMode(parseValue<NumeralMode>(in.text(), context, in, nullptr));
+        stage.setRequired<NumeralMode>(NumeralKeyBit::numeralMode,
+                                       parseValue<NumeralMode>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -95,14 +111,17 @@ void parseNumeralKeyContent(NumeralKey &out, Cursor &in, const ParseContext &con
         throwUnknownElement(in);
     }
     in.ascend();
+    NumeralKey out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeNumeralKey(const NumeralKey &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.printObject())
+    if (const auto present = v.printObject())
     {
-        setAttribute(out, "print-object", v.printObject()->toString());
+        setAttribute(out, "print-object", present->toString());
     }
     serializeNumeralKeyContent(v, out);
     out.end();

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,44 +14,64 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ScoreTimewiseBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        version,
+        scoreHeader,
+        measure,
+    };
+};
+
+constexpr auto kScoreTimewiseFields = packFields({
+    packValue<CompactString>(),
+    packRequiredValue<ScoreHeaderGroup>(),
+    packRequiredList<TimewiseMeasure>(),
+});
+constinit const PackLayout kScoreTimewiseLayout = packLayout(kScoreTimewiseFields);
+
 OptRef<CompactString> ScoreTimewise::version() const noexcept
 {
-    return OptRef<CompactString>::of(m_version);
+    return packOptional<CompactString>(handle(), kScoreTimewiseLayout, ScoreTimewiseBit::version);
 }
 
 void ScoreTimewise::setVersion(std::optional<CompactString> value)
 {
-    m_version = std::move(value);
+    packSetOptional(handle(), kScoreTimewiseLayout, ScoreTimewiseBit::version, std::move(value));
 }
 
 const ScoreHeaderGroup &ScoreTimewise::scoreHeader() const noexcept
 {
-    return m_scoreHeader;
+    return packRequired<ScoreHeaderGroup>(handle(), kScoreTimewiseLayout, ScoreTimewiseBit::scoreHeader);
 }
 
 void ScoreTimewise::setScoreHeader(ScoreHeaderGroup value)
 {
-    m_scoreHeader = std::move(value);
+    packSetRequired<ScoreHeaderGroup>(handle(), kScoreTimewiseLayout, ScoreTimewiseBit::scoreHeader, std::move(value));
 }
 
 std::span<const TimewiseMeasure> ScoreTimewise::measure() const noexcept
 {
-    return m_measure.items();
+    return packRequiredSpan<TimewiseMeasure>(handle(), kScoreTimewiseLayout, ScoreTimewiseBit::measure);
 }
 
 void ScoreTimewise::addMeasure(TimewiseMeasure value)
 {
-    m_measure.add(std::move(value));
+    packAdd<TimewiseMeasure>(handle(), kScoreTimewiseLayout, ScoreTimewiseBit::measure, std::move(value));
 }
 
 void ScoreTimewise::setMeasure(OneOrMore<TimewiseMeasure> value)
 {
-    m_measure = std::move(value);
+    packSetRequiredList(handle(), kScoreTimewiseLayout, ScoreTimewiseBit::measure, std::move(value));
 }
 
 ScoreTimewise parseScoreTimewise(Cursor &in, const ParseContext &context)
 {
-    ScoreTimewise out;
+    PackStage stage{in.scratch(), kScoreTimewiseLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -59,24 +80,18 @@ ScoreTimewise parseScoreTimewise(Cursor &in, const ParseContext &context)
         }
         if (a.name == "version")
         {
-            out.setVersion(a.value);
+            stage.set<CompactString>(ScoreTimewiseBit::version, a.value);
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseScoreTimewiseContent(out, in, context);
-    return out;
-}
-
-void parseScoreTimewiseContent(ScoreTimewise &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("work") || in.is("movement-number") || in.is("movement-title") || in.is("identification") ||
          in.is("defaults") || in.is("credit") || in.is("part-list")))
     {
-        out.setScoreHeader(parseScoreHeaderGroup(in, context));
+        stage.setRequired<ScoreHeaderGroup>(ScoreTimewiseBit::scoreHeader, parseScoreHeaderGroup(in, context));
     }
     else
     {
@@ -86,13 +101,11 @@ void parseScoreTimewiseContent(ScoreTimewise &out, Cursor &in, const ParseContex
     {
         throwMissingOrMisplaced(in, "measure");
     }
-    out.setMeasure(OneOrMore<TimewiseMeasure>{parseTimewiseMeasure(in, context)});
-    in.next();
-    while (in.is("measure"))
+    do
     {
-        out.addMeasure(parseTimewiseMeasure(in, context));
+        stage.add<TimewiseMeasure>(ScoreTimewiseBit::measure, parseTimewiseMeasure(in, context));
         in.next();
-    }
+    } while (in.is("measure"));
     if (in.atElement())
     {
         if (in.is("work") || in.is("movement-number") || in.is("movement-title") || in.is("identification") ||
@@ -103,14 +116,17 @@ void parseScoreTimewiseContent(ScoreTimewise &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    ScoreTimewise out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeScoreTimewise(const ScoreTimewise &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.version())
+    if (const auto present = v.version())
     {
-        setAttribute(out, "version", *v.version());
+        setAttribute(out, "version", *present);
     }
     serializeScoreTimewiseContent(v, out);
     out.end();

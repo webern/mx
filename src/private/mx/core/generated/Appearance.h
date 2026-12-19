@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Distance.h"
 #include "mx/core/generated/Glyph.h"
 #include "mx/core/generated/LineWidth.h"
@@ -22,15 +22,19 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kAppearanceLayout;
+
 /// The appearance type controls general graphical settings for the music's final form appearance on
 /// a printed page of display. This includes support for line widths, definitions for note sizes, and
 /// standard distances between notation elements, plus an extension element for other aspects of
 /// appearance.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Appearance final
+class Appearance final : public Packed<kAppearanceLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const LineWidth> lineWidth() const noexcept;
     void addLineWidth(LineWidth value);
     void setLineWidth(std::vector<LineWidth> value);
@@ -46,22 +50,11 @@ class Appearance final
     std::span<const OtherAppearance> otherAppearance() const noexcept;
     void addOtherAppearance(OtherAppearance value);
     void setOtherAppearance(std::vector<OtherAppearance> value);
-    bool operator==(const Appearance &other) const = default;
-
-  private:
-    std::vector<LineWidth> m_lineWidth;
-    std::vector<NoteSize> m_noteSize;
-    std::vector<Distance> m_distance;
-    std::vector<Glyph> m_glyph;
-    std::vector<OtherAppearance> m_otherAppearance;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Appearance parseAppearance(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseAppearanceContent(Appearance &out, Cursor &in, const ParseContext &context);
 
 void serializeAppearance(const Appearance &v, Emitter &out, const char *tag);
 

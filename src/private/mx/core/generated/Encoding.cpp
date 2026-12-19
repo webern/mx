@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,24 +14,40 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EncodingBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        choice,
+    };
+};
+
+constexpr auto kEncodingFields = packFields({
+    packList<EncodingChoice>(),
+});
+constinit const PackLayout kEncodingLayout = packLayout(kEncodingFields);
+
 std::span<const EncodingChoice> Encoding::choice() const noexcept
 {
-    return m_choice;
+    return packSpan<EncodingChoice>(handle(), kEncodingLayout, EncodingBit::choice);
 }
 
 void Encoding::addChoice(EncodingChoice value)
 {
-    m_choice.push_back(std::move(value));
+    packAdd<EncodingChoice>(handle(), kEncodingLayout, EncodingBit::choice, std::move(value));
 }
 
 void Encoding::setChoice(std::vector<EncodingChoice> value)
 {
-    m_choice = std::move(value);
+    packSetList(handle(), kEncodingLayout, EncodingBit::choice, std::move(value));
 }
 
 Encoding parseEncoding(Cursor &in, const ParseContext &context)
 {
-    Encoding out;
+    PackStage stage{in.scratch(), kEncodingLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -39,17 +56,11 @@ Encoding parseEncoding(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseEncodingContent(out, in, context);
-    return out;
-}
-
-void parseEncodingContent(Encoding &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("encoding-date") || in.is("encoder") || in.is("software") || in.is("encoding-description") ||
             in.is("supports")))
     {
-        out.addChoice(parseEncodingChoice(in, context));
+        stage.add<EncodingChoice>(EncodingBit::choice, parseEncodingChoice(in, context));
     }
     if (in.atElement())
     {
@@ -61,6 +72,9 @@ void parseEncodingContent(Encoding &out, Cursor &in, const ParseContext &context
         throwUnknownElement(in);
     }
     in.ascend();
+    Encoding out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeEncoding(const Encoding &v, Emitter &out, const char *tag)

@@ -13,19 +13,24 @@
 namespace mx::core
 {
 
-DirectionTypeChoiceChoice::DirectionTypeChoiceChoice()
-{
-    *this = DirectionTypeChoiceChoice::words(FormattedTextID{});
-}
+// In the order of DirectionTypeChoiceChoice::Kind.
+constexpr PackAlternative kDirectionTypeChoiceChoiceAlternatives[] = {
+    packAlternative<FormattedTextID>(),
+    packAlternative<FormattedSymbolID>(),
+};
+constinit const PackChoiceLayout kDirectionTypeChoiceChoiceLayout =
+    packChoiceLayout(kDirectionTypeChoiceChoiceAlternatives, 0);
+
+DirectionTypeChoiceChoice::DirectionTypeChoiceChoice() = default;
 
 DirectionTypeChoiceChoice DirectionTypeChoiceChoice::words(FormattedTextID value)
 {
-    return DirectionTypeChoiceChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return DirectionTypeChoiceChoice{Kind::words, std::move(value)};
 }
 
 DirectionTypeChoiceChoice DirectionTypeChoiceChoice::symbol(FormattedSymbolID value)
 {
-    return DirectionTypeChoiceChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return DirectionTypeChoiceChoice{Kind::symbol, std::move(value)};
 }
 
 DirectionTypeChoiceChoice parseDirectionTypeChoiceChoice(Cursor &in, const ParseContext &context)

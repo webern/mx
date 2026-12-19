@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,42 +14,63 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SwingChoiceGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        first,
+        second,
+        swingType,
+    };
+};
+
+constexpr auto kSwingChoiceGroupFields = packFields({
+    packRequiredValue<PositiveInteger>(),
+    packRequiredValue<PositiveInteger>(),
+    packValue<SwingTypeValue>(),
+});
+constinit const PackLayout kSwingChoiceGroupLayout = packLayout(kSwingChoiceGroupFields);
+
 const PositiveInteger &SwingChoiceGroup::first() const noexcept
 {
-    return m_first;
+    return packRequired<PositiveInteger>(handle(), kSwingChoiceGroupLayout, SwingChoiceGroupBit::first);
 }
 
 void SwingChoiceGroup::setFirst(PositiveInteger value)
 {
-    m_first = std::move(value);
+    packSetRequired<PositiveInteger>(handle(), kSwingChoiceGroupLayout, SwingChoiceGroupBit::first, std::move(value));
 }
 
 const PositiveInteger &SwingChoiceGroup::second() const noexcept
 {
-    return m_second;
+    return packRequired<PositiveInteger>(handle(), kSwingChoiceGroupLayout, SwingChoiceGroupBit::second);
 }
 
 void SwingChoiceGroup::setSecond(PositiveInteger value)
 {
-    m_second = std::move(value);
+    packSetRequired<PositiveInteger>(handle(), kSwingChoiceGroupLayout, SwingChoiceGroupBit::second, std::move(value));
 }
 
 OptRef<SwingTypeValue> SwingChoiceGroup::swingType() const noexcept
 {
-    return OptRef<SwingTypeValue>::of(m_swingType);
+    return packOptional<SwingTypeValue>(handle(), kSwingChoiceGroupLayout, SwingChoiceGroupBit::swingType);
 }
 
 void SwingChoiceGroup::setSwingType(std::optional<SwingTypeValue> value)
 {
-    m_swingType = std::move(value);
+    packSetOptional(handle(), kSwingChoiceGroupLayout, SwingChoiceGroupBit::swingType, std::move(value));
 }
 
 SwingChoiceGroup parseSwingChoiceGroup(Cursor &in, const ParseContext &context)
 {
-    SwingChoiceGroup out;
+    PackStage stage{in.scratch(), kSwingChoiceGroupLayout};
     if (in.is("first"))
     {
-        out.setFirst(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.setRequired<PositiveInteger>(SwingChoiceGroupBit::first,
+                                           parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -57,7 +79,8 @@ SwingChoiceGroup parseSwingChoiceGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("second"))
     {
-        out.setSecond(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+        stage.setRequired<PositiveInteger>(SwingChoiceGroupBit::second,
+                                           parseValue<PositiveInteger>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -66,9 +89,12 @@ SwingChoiceGroup parseSwingChoiceGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("swing-type"))
     {
-        out.setSwingType(parseValue<SwingTypeValue>(in.text(), context, in, nullptr));
+        stage.set<SwingTypeValue>(SwingChoiceGroupBit::swingType,
+                                  parseValue<SwingTypeValue>(in.text(), context, in, nullptr));
         in.next();
     }
+    SwingChoiceGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
@@ -76,9 +102,9 @@ void serializeSwingChoiceGroup(const SwingChoiceGroup &v, Emitter &out)
 {
     writeTextElement(out, "first", v.first().toString());
     writeTextElement(out, "second", v.second().toString());
-    if (v.swingType())
+    if (const auto present = v.swingType())
     {
-        writeTextElement(out, "swing-type", v.swingType()->toString());
+        writeTextElement(out, "swing-type", present->toString());
     }
 }
 

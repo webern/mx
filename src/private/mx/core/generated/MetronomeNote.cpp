@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,69 +14,93 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MetronomeNoteBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        metronomeType,
+        metronomeTied,
+        metronomeTuplet,
+        metronomeDot,
+        metronomeBeam,
+    };
+};
+
+constexpr auto kMetronomeNoteFields = packFields({
+    packRequiredValue<NoteTypeValue>(),
+    packValue<MetronomeTied>(),
+    packValue<MetronomeTuplet>(),
+    packList<Empty>(),
+    packList<MetronomeBeam>(),
+});
+constinit const PackLayout kMetronomeNoteLayout = packLayout(kMetronomeNoteFields);
+
 const NoteTypeValue &MetronomeNote::metronomeType() const noexcept
 {
-    return m_metronomeType;
+    return packRequired<NoteTypeValue>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeType);
 }
 
 void MetronomeNote::setMetronomeType(NoteTypeValue value)
 {
-    m_metronomeType = std::move(value);
+    packSetRequired<NoteTypeValue>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeType, std::move(value));
 }
 
 std::span<const Empty> MetronomeNote::metronomeDot() const noexcept
 {
-    return m_metronomeDot;
+    return packSpan<Empty>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeDot);
 }
 
 void MetronomeNote::addMetronomeDot(Empty value)
 {
-    m_metronomeDot.push_back(std::move(value));
+    packAdd<Empty>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeDot, std::move(value));
 }
 
 void MetronomeNote::setMetronomeDot(std::vector<Empty> value)
 {
-    m_metronomeDot = std::move(value);
+    packSetList(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeDot, std::move(value));
 }
 
 std::span<const MetronomeBeam> MetronomeNote::metronomeBeam() const noexcept
 {
-    return m_metronomeBeam;
+    return packSpan<MetronomeBeam>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeBeam);
 }
 
 void MetronomeNote::addMetronomeBeam(MetronomeBeam value)
 {
-    m_metronomeBeam.push_back(std::move(value));
+    packAdd<MetronomeBeam>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeBeam, std::move(value));
 }
 
 void MetronomeNote::setMetronomeBeam(std::vector<MetronomeBeam> value)
 {
-    m_metronomeBeam = std::move(value);
+    packSetList(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeBeam, std::move(value));
 }
 
 OptRef<MetronomeTied> MetronomeNote::metronomeTied() const noexcept
 {
-    return OptRef<MetronomeTied>::of(m_metronomeTied);
+    return packOptional<MetronomeTied>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeTied);
 }
 
 void MetronomeNote::setMetronomeTied(std::optional<MetronomeTied> value)
 {
-    m_metronomeTied = std::move(value);
+    packSetOptional(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeTied, std::move(value));
 }
 
 OptRef<MetronomeTuplet> MetronomeNote::metronomeTuplet() const noexcept
 {
-    return OptRef<MetronomeTuplet>::of(m_metronomeTuplet);
+    return packOptional<MetronomeTuplet>(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeTuplet);
 }
 
 void MetronomeNote::setMetronomeTuplet(std::optional<MetronomeTuplet> value)
 {
-    m_metronomeTuplet = std::move(value);
+    packSetOptional(handle(), kMetronomeNoteLayout, MetronomeNoteBit::metronomeTuplet, std::move(value));
 }
 
 MetronomeNote parseMetronomeNote(Cursor &in, const ParseContext &context)
 {
-    MetronomeNote out;
+    PackStage stage{in.scratch(), kMetronomeNoteLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -84,16 +109,11 @@ MetronomeNote parseMetronomeNote(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseMetronomeNoteContent(out, in, context);
-    return out;
-}
-
-void parseMetronomeNoteContent(MetronomeNote &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("metronome-type"))
     {
-        out.setMetronomeType(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+        stage.setRequired<NoteTypeValue>(MetronomeNoteBit::metronomeType,
+                                         parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -102,22 +122,22 @@ void parseMetronomeNoteContent(MetronomeNote &out, Cursor &in, const ParseContex
     }
     while (in.is("metronome-dot"))
     {
-        out.addMetronomeDot(parseEmpty(in, context));
+        stage.add<Empty>(MetronomeNoteBit::metronomeDot, parseEmpty(in, context));
         in.next();
     }
     while (in.is("metronome-beam"))
     {
-        out.addMetronomeBeam(parseMetronomeBeam(in, context));
+        stage.add<MetronomeBeam>(MetronomeNoteBit::metronomeBeam, parseMetronomeBeam(in, context));
         in.next();
     }
     if (in.is("metronome-tied"))
     {
-        out.setMetronomeTied(parseMetronomeTied(in, context));
+        stage.set<MetronomeTied>(MetronomeNoteBit::metronomeTied, parseMetronomeTied(in, context));
         in.next();
     }
     if (in.is("metronome-tuplet"))
     {
-        out.setMetronomeTuplet(parseMetronomeTuplet(in, context));
+        stage.set<MetronomeTuplet>(MetronomeNoteBit::metronomeTuplet, parseMetronomeTuplet(in, context));
         in.next();
     }
     if (in.atElement())
@@ -130,6 +150,9 @@ void parseMetronomeNoteContent(MetronomeNote &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    MetronomeNote out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeMetronomeNote(const MetronomeNote &v, Emitter &out, const char *tag)
@@ -150,13 +173,13 @@ void serializeMetronomeNoteContent(const MetronomeNote &v, Emitter &out)
     {
         serializeMetronomeBeam(item, out, "metronome-beam");
     }
-    if (v.metronomeTied())
+    if (const auto present = v.metronomeTied())
     {
-        serializeMetronomeTied(*v.metronomeTied(), out, "metronome-tied");
+        serializeMetronomeTied(*present, out, "metronome-tied");
     }
-    if (v.metronomeTuplet())
+    if (const auto present = v.metronomeTuplet())
     {
-        serializeMetronomeTuplet(*v.metronomeTuplet(), out, "metronome-tuplet");
+        serializeMetronomeTuplet(*present, out, "metronome-tuplet");
     }
 }
 

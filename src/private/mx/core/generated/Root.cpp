@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct RootBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        rootStep,
+        rootAlter,
+    };
+};
+
+constexpr auto kRootFields = packFields({
+    packRequiredValue<RootStep>(),
+    packValue<HarmonyAlter>(),
+});
+constinit const PackLayout kRootLayout = packLayout(kRootFields);
+
 const RootStep &Root::rootStep() const noexcept
 {
-    return m_rootStep;
+    return packRequired<RootStep>(handle(), kRootLayout, RootBit::rootStep);
 }
 
 void Root::setRootStep(RootStep value)
 {
-    m_rootStep = std::move(value);
+    packSetRequired<RootStep>(handle(), kRootLayout, RootBit::rootStep, std::move(value));
 }
 
 OptRef<HarmonyAlter> Root::rootAlter() const noexcept
 {
-    return OptRef<HarmonyAlter>::of(m_rootAlter);
+    return packOptional<HarmonyAlter>(handle(), kRootLayout, RootBit::rootAlter);
 }
 
 void Root::setRootAlter(std::optional<HarmonyAlter> value)
 {
-    m_rootAlter = std::move(value);
+    packSetOptional(handle(), kRootLayout, RootBit::rootAlter, std::move(value));
 }
 
 Root parseRoot(Cursor &in, const ParseContext &context)
 {
-    Root out;
+    PackStage stage{in.scratch(), kRootLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,16 +63,10 @@ Root parseRoot(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseRootContent(out, in, context);
-    return out;
-}
-
-void parseRootContent(Root &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("root-step"))
     {
-        out.setRootStep(parseRootStep(in, context));
+        stage.setRequired<RootStep>(RootBit::rootStep, parseRootStep(in, context));
         in.next();
     }
     else
@@ -62,7 +75,7 @@ void parseRootContent(Root &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("root-alter"))
     {
-        out.setRootAlter(parseHarmonyAlter(in, context));
+        stage.set<HarmonyAlter>(RootBit::rootAlter, parseHarmonyAlter(in, context));
         in.next();
     }
     if (in.atElement())
@@ -74,6 +87,9 @@ void parseRootContent(Root &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Root out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeRoot(const Root &v, Emitter &out, const char *tag)
@@ -86,9 +102,9 @@ void serializeRoot(const Root &v, Emitter &out, const char *tag)
 void serializeRootContent(const Root &v, Emitter &out)
 {
     serializeRootStep(v.rootStep(), out, "root-step");
-    if (v.rootAlter())
+    if (const auto present = v.rootAlter())
     {
-        serializeHarmonyAlter(*v.rootAlter(), out, "root-alter");
+        serializeHarmonyAlter(*present, out, "root-alter");
     }
 }
 

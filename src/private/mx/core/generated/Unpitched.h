@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/DisplayStepOctaveGroup.h"
 
 #include <optional>
@@ -18,29 +18,26 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kUnpitchedLayout;
+
 /// The unpitched type represents musical elements that are notated on the staff but lack definite
 /// pitch, such as unpitched percussion and speaking voice. If the child elements are not present,
 /// the note is placed on the middle line of the staff. This is generally used with a one-line staff.
 /// Notes in percussion clef should always use an unpitched element rather than a pitch element.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Unpitched final
+class Unpitched final : public Packed<kUnpitchedLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<DisplayStepOctaveGroup> displayStepOctave() const noexcept MX_LIFETIMEBOUND;
     void setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value);
-    bool operator==(const Unpitched &other) const = default;
-
-  private:
-    std::optional<DisplayStepOctaveGroup> m_displayStepOctave;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Unpitched parseUnpitched(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseUnpitchedContent(Unpitched &out, Cursor &in, const ParseContext &context);
 
 void serializeUnpitched(const Unpitched &v, Emitter &out, const char *tag);
 

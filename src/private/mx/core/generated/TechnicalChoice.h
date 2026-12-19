@@ -2,7 +2,8 @@
 
 #pragma once
 
-#include "mx/core/Box.h"
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/Arrow.h"
 #include "mx/core/generated/Bend.h"
 #include "mx/core/generated/EmptyPlacement.h"
@@ -20,10 +21,10 @@
 #include "mx/core/generated/String.h"
 #include "mx/core/generated/Tap.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -33,16 +34,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kTechnicalChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-///
-/// Each single alternative is stored in a Box, on the heap. The
-/// alternatives differ a lot in size and the choice is used often, so
-/// storing them inline would make every instance as large as the largest
-/// alternative.
-class TechnicalChoice final
+class TechnicalChoice final : public PackedChoice<kTechnicalChoiceLayout>
 {
   public:
     enum class Kind
@@ -117,402 +115,361 @@ class TechnicalChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isUpBow() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::upBow;
     }
 
-    /// Precondition: isUpBow().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asUpBow() const noexcept
     {
-        assert(isUpBow());
-        return unbox(*std::get_if<0>(&m_value));
+        return packGet<EmptyPlacement>(0);
     }
 
     bool isDownBow() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::downBow;
     }
 
-    /// Precondition: isDownBow().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asDownBow() const noexcept
     {
-        assert(isDownBow());
-        return unbox(*std::get_if<1>(&m_value));
+        return packGet<EmptyPlacement>(1);
     }
 
     bool isHarmonic() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::harmonic;
     }
 
-    /// Precondition: isHarmonic().
+    /// The default value of its type when the choice has another alternative.
     const Harmonic &asHarmonic() const noexcept
     {
-        assert(isHarmonic());
-        return unbox(*std::get_if<2>(&m_value));
+        return packGet<Harmonic>(2);
     }
 
     bool isOpenString() const noexcept
     {
-        return m_value.index() == 3;
+        return kind() == Kind::openString;
     }
 
-    /// Precondition: isOpenString().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asOpenString() const noexcept
     {
-        assert(isOpenString());
-        return unbox(*std::get_if<3>(&m_value));
+        return packGet<EmptyPlacement>(3);
     }
 
     bool isThumbPosition() const noexcept
     {
-        return m_value.index() == 4;
+        return kind() == Kind::thumbPosition;
     }
 
-    /// Precondition: isThumbPosition().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asThumbPosition() const noexcept
     {
-        assert(isThumbPosition());
-        return unbox(*std::get_if<4>(&m_value));
+        return packGet<EmptyPlacement>(4);
     }
 
     bool isFingering() const noexcept
     {
-        return m_value.index() == 5;
+        return kind() == Kind::fingering;
     }
 
-    /// Precondition: isFingering().
+    /// The default value of its type when the choice has another alternative.
     const Fingering &asFingering() const noexcept
     {
-        assert(isFingering());
-        return unbox(*std::get_if<5>(&m_value));
+        return packGet<Fingering>(5);
     }
 
     bool isPluck() const noexcept
     {
-        return m_value.index() == 6;
+        return kind() == Kind::pluck;
     }
 
-    /// Precondition: isPluck().
+    /// The default value of its type when the choice has another alternative.
     const PlacementText &asPluck() const noexcept
     {
-        assert(isPluck());
-        return unbox(*std::get_if<6>(&m_value));
+        return packGet<PlacementText>(6);
     }
 
     bool isDoubleTongue() const noexcept
     {
-        return m_value.index() == 7;
+        return kind() == Kind::doubleTongue;
     }
 
-    /// Precondition: isDoubleTongue().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asDoubleTongue() const noexcept
     {
-        assert(isDoubleTongue());
-        return unbox(*std::get_if<7>(&m_value));
+        return packGet<EmptyPlacement>(7);
     }
 
     bool isTripleTongue() const noexcept
     {
-        return m_value.index() == 8;
+        return kind() == Kind::tripleTongue;
     }
 
-    /// Precondition: isTripleTongue().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asTripleTongue() const noexcept
     {
-        assert(isTripleTongue());
-        return unbox(*std::get_if<8>(&m_value));
+        return packGet<EmptyPlacement>(8);
     }
 
     bool isStopped() const noexcept
     {
-        return m_value.index() == 9;
+        return kind() == Kind::stopped;
     }
 
-    /// Precondition: isStopped().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacementSmufl &asStopped() const noexcept
     {
-        assert(isStopped());
-        return unbox(*std::get_if<9>(&m_value));
+        return packGet<EmptyPlacementSmufl>(9);
     }
 
     bool isSnapPizzicato() const noexcept
     {
-        return m_value.index() == 10;
+        return kind() == Kind::snapPizzicato;
     }
 
-    /// Precondition: isSnapPizzicato().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asSnapPizzicato() const noexcept
     {
-        assert(isSnapPizzicato());
-        return unbox(*std::get_if<10>(&m_value));
+        return packGet<EmptyPlacement>(10);
     }
 
     bool isFret() const noexcept
     {
-        return m_value.index() == 11;
+        return kind() == Kind::fret;
     }
 
-    /// Precondition: isFret().
+    /// The default value of its type when the choice has another alternative.
     const Fret &asFret() const noexcept
     {
-        assert(isFret());
-        return unbox(*std::get_if<11>(&m_value));
+        return packGet<Fret>(11);
     }
 
     bool isString() const noexcept
     {
-        return m_value.index() == 12;
+        return kind() == Kind::string;
     }
 
-    /// Precondition: isString().
+    /// The default value of its type when the choice has another alternative.
     const String &asString() const noexcept
     {
-        assert(isString());
-        return unbox(*std::get_if<12>(&m_value));
+        return packGet<String>(12);
     }
 
     bool isHammerOn() const noexcept
     {
-        return m_value.index() == 13;
+        return kind() == Kind::hammerOn;
     }
 
-    /// Precondition: isHammerOn().
+    /// The default value of its type when the choice has another alternative.
     const HammerOnPullOff &asHammerOn() const noexcept
     {
-        assert(isHammerOn());
-        return unbox(*std::get_if<13>(&m_value));
+        return packGet<HammerOnPullOff>(13);
     }
 
     bool isPullOff() const noexcept
     {
-        return m_value.index() == 14;
+        return kind() == Kind::pullOff;
     }
 
-    /// Precondition: isPullOff().
+    /// The default value of its type when the choice has another alternative.
     const HammerOnPullOff &asPullOff() const noexcept
     {
-        assert(isPullOff());
-        return unbox(*std::get_if<14>(&m_value));
+        return packGet<HammerOnPullOff>(14);
     }
 
     bool isBend() const noexcept
     {
-        return m_value.index() == 15;
+        return kind() == Kind::bend;
     }
 
-    /// Precondition: isBend().
+    /// The default value of its type when the choice has another alternative.
     const Bend &asBend() const noexcept
     {
-        assert(isBend());
-        return unbox(*std::get_if<15>(&m_value));
+        return packGet<Bend>(15);
     }
 
     bool isTap() const noexcept
     {
-        return m_value.index() == 16;
+        return kind() == Kind::tap;
     }
 
-    /// Precondition: isTap().
+    /// The default value of its type when the choice has another alternative.
     const Tap &asTap() const noexcept
     {
-        assert(isTap());
-        return unbox(*std::get_if<16>(&m_value));
+        return packGet<Tap>(16);
     }
 
     bool isHeel() const noexcept
     {
-        return m_value.index() == 17;
+        return kind() == Kind::heel;
     }
 
-    /// Precondition: isHeel().
+    /// The default value of its type when the choice has another alternative.
     const HeelToe &asHeel() const noexcept
     {
-        assert(isHeel());
-        return unbox(*std::get_if<17>(&m_value));
+        return packGet<HeelToe>(17);
     }
 
     bool isToe() const noexcept
     {
-        return m_value.index() == 18;
+        return kind() == Kind::toe;
     }
 
-    /// Precondition: isToe().
+    /// The default value of its type when the choice has another alternative.
     const HeelToe &asToe() const noexcept
     {
-        assert(isToe());
-        return unbox(*std::get_if<18>(&m_value));
+        return packGet<HeelToe>(18);
     }
 
     bool isFingernails() const noexcept
     {
-        return m_value.index() == 19;
+        return kind() == Kind::fingernails;
     }
 
-    /// Precondition: isFingernails().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asFingernails() const noexcept
     {
-        assert(isFingernails());
-        return unbox(*std::get_if<19>(&m_value));
+        return packGet<EmptyPlacement>(19);
     }
 
     bool isHole() const noexcept
     {
-        return m_value.index() == 20;
+        return kind() == Kind::hole;
     }
 
-    /// Precondition: isHole().
+    /// The default value of its type when the choice has another alternative.
     const Hole &asHole() const noexcept
     {
-        assert(isHole());
-        return unbox(*std::get_if<20>(&m_value));
+        return packGet<Hole>(20);
     }
 
     bool isArrow() const noexcept
     {
-        return m_value.index() == 21;
+        return kind() == Kind::arrow;
     }
 
-    /// Precondition: isArrow().
+    /// The default value of its type when the choice has another alternative.
     const Arrow &asArrow() const noexcept
     {
-        assert(isArrow());
-        return unbox(*std::get_if<21>(&m_value));
+        return packGet<Arrow>(21);
     }
 
     bool isHandbell() const noexcept
     {
-        return m_value.index() == 22;
+        return kind() == Kind::handbell;
     }
 
-    /// Precondition: isHandbell().
+    /// The default value of its type when the choice has another alternative.
     const Handbell &asHandbell() const noexcept
     {
-        assert(isHandbell());
-        return unbox(*std::get_if<22>(&m_value));
+        return packGet<Handbell>(22);
     }
 
     bool isBrassBend() const noexcept
     {
-        return m_value.index() == 23;
+        return kind() == Kind::brassBend;
     }
 
-    /// Precondition: isBrassBend().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asBrassBend() const noexcept
     {
-        assert(isBrassBend());
-        return unbox(*std::get_if<23>(&m_value));
+        return packGet<EmptyPlacement>(23);
     }
 
     bool isFlip() const noexcept
     {
-        return m_value.index() == 24;
+        return kind() == Kind::flip;
     }
 
-    /// Precondition: isFlip().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asFlip() const noexcept
     {
-        assert(isFlip());
-        return unbox(*std::get_if<24>(&m_value));
+        return packGet<EmptyPlacement>(24);
     }
 
     bool isSmear() const noexcept
     {
-        return m_value.index() == 25;
+        return kind() == Kind::smear;
     }
 
-    /// Precondition: isSmear().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asSmear() const noexcept
     {
-        assert(isSmear());
-        return unbox(*std::get_if<25>(&m_value));
+        return packGet<EmptyPlacement>(25);
     }
 
     bool isOpen() const noexcept
     {
-        return m_value.index() == 26;
+        return kind() == Kind::open;
     }
 
-    /// Precondition: isOpen().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacementSmufl &asOpen() const noexcept
     {
-        assert(isOpen());
-        return unbox(*std::get_if<26>(&m_value));
+        return packGet<EmptyPlacementSmufl>(26);
     }
 
     bool isHalfMuted() const noexcept
     {
-        return m_value.index() == 27;
+        return kind() == Kind::halfMuted;
     }
 
-    /// Precondition: isHalfMuted().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacementSmufl &asHalfMuted() const noexcept
     {
-        assert(isHalfMuted());
-        return unbox(*std::get_if<27>(&m_value));
+        return packGet<EmptyPlacementSmufl>(27);
     }
 
     bool isHarmonMute() const noexcept
     {
-        return m_value.index() == 28;
+        return kind() == Kind::harmonMute;
     }
 
-    /// Precondition: isHarmonMute().
+    /// The default value of its type when the choice has another alternative.
     const HarmonMute &asHarmonMute() const noexcept
     {
-        assert(isHarmonMute());
-        return unbox(*std::get_if<28>(&m_value));
+        return packGet<HarmonMute>(28);
     }
 
     bool isGolpe() const noexcept
     {
-        return m_value.index() == 29;
+        return kind() == Kind::golpe;
     }
 
-    /// Precondition: isGolpe().
+    /// The default value of its type when the choice has another alternative.
     const EmptyPlacement &asGolpe() const noexcept
     {
-        assert(isGolpe());
-        return unbox(*std::get_if<29>(&m_value));
+        return packGet<EmptyPlacement>(29);
     }
 
     bool isOtherTechnical() const noexcept
     {
-        return m_value.index() == 30;
+        return kind() == Kind::otherTechnical;
     }
 
-    /// Precondition: isOtherTechnical().
+    /// The default value of its type when the choice has another alternative.
     const OtherPlacementText &asOtherTechnical() const noexcept
     {
-        assert(isOtherTechnical());
-        return unbox(*std::get_if<30>(&m_value));
+        return packGet<OtherPlacementText>(30);
     }
-
-    bool operator==(const TechnicalChoice &other) const = default;
 
   private:
-    using Storage =
-        std::variant<Box<EmptyPlacement>, Box<EmptyPlacement>, Box<Harmonic>, Box<EmptyPlacement>, Box<EmptyPlacement>,
-                     Box<Fingering>, Box<PlacementText>, Box<EmptyPlacement>, Box<EmptyPlacement>,
-                     Box<EmptyPlacementSmufl>, Box<EmptyPlacement>, Box<Fret>, Box<String>, Box<HammerOnPullOff>,
-                     Box<HammerOnPullOff>, Box<Bend>, Box<Tap>, Box<HeelToe>, Box<HeelToe>, Box<EmptyPlacement>,
-                     Box<Hole>, Box<Arrow>, Box<Handbell>, Box<EmptyPlacement>, Box<EmptyPlacement>,
-                     Box<EmptyPlacement>, Box<EmptyPlacementSmufl>, Box<EmptyPlacementSmufl>, Box<HarmonMute>,
-                     Box<EmptyPlacement>, Box<OtherPlacementText>>;
-
-    explicit TechnicalChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    TechnicalChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 TechnicalChoice parseTechnicalChoice(Cursor &in, const ParseContext &context);
 
 void serializeTechnicalChoice(const TechnicalChoice &v, Emitter &out);

@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -14,7 +14,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -25,17 +24,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class HarmonyAlterAttr : std::uint32_t;
-bool attributeOpsHarmonyAlter(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kHarmonyAlterLayout;
 
 /// The harmony-alter type represents the chromatic alteration of the root, numeral, or bass of the
 /// current harmony-chord group within the harmony element. In some chord styles, the text of the
 /// preceding element may include alteration information. In that case, the print-object attribute of
 /// this type can be set to no. The location attribute indicates whether the alteration should appear
 /// to the left or the right of the preceding element. Its default value varies by element.
-class HarmonyAlter final
+class HarmonyAlter final : public Packed<kHarmonyAlterLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<LeftRight> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<LeftRight> value);
     OptRef<YesNo> printObject() const noexcept MX_LIFETIMEBOUND;
@@ -60,19 +60,11 @@ class HarmonyAlter final
     void setColor(std::optional<Color> value);
     const Semitones &value() const noexcept;
     void setValue(Semitones value);
-    bool operator==(const HarmonyAlter &other) const = default;
-
-  private:
-    AttributeSet<HarmonyAlterAttr, &attributeOpsHarmonyAlter> m_attributes;
-    Semitones m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 HarmonyAlter parseHarmonyAlter(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseHarmonyAlterContent(HarmonyAlter &out, Cursor &in, const ParseContext &context);
 
 void serializeHarmonyAlter(const HarmonyAlter &v, Emitter &out, const char *tag);
 

@@ -13,14 +13,42 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ReleaseBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        offset,
+    };
+};
+
+constexpr auto kReleaseFields = packFields({
+    packValue<Divisions>(),
+});
+constinit const PackLayout kReleaseLayout = packLayout(kReleaseFields);
+
 OptRef<Divisions> Release::offset() const noexcept
 {
-    return OptRef<Divisions>::of(m_offset);
+    return packOptional<Divisions>(handle(), kReleaseLayout, ReleaseBit::offset);
 }
 
 void Release::setOffset(std::optional<Divisions> value)
 {
-    m_offset = std::move(value);
+    packSetOptional(handle(), kReleaseLayout, ReleaseBit::offset, std::move(value));
+}
+
+void Release::packSettle(PackArena *arena)
+{
+    packSettleMember(static_cast<Empty &>(*this), arena);
+    m_added.packSettle(arena);
+}
+
+void Release::packSeal(PackArena *arena)
+{
+    PackParsing::seal(static_cast<Empty &>(*this), arena);
+    PackParsing::seal(m_added, arena);
 }
 
 Release parseRelease(Cursor &in, const ParseContext &context)
@@ -42,15 +70,17 @@ Release parseRelease(Cursor &in, const ParseContext &context)
         }
     }
     parseEmptyContent(out, in, context);
+    // What a parser returns is finished.
+    PackParsing::seal(out, in.pack().arena());
     return out;
 }
 
 void serializeRelease(const Release &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.offset())
+    if (const auto present = v.offset())
     {
-        setAttribute(out, "offset", v.offset()->toString());
+        setAttribute(out, "offset", present->toString());
     }
     serializeEmptyContent(v, out);
     out.end();

@@ -2,13 +2,15 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/OtherText.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kDynamicsChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class DynamicsChoice final
+class DynamicsChoice final : public PackedChoice<kDynamicsChoiceLayout>
 {
   public:
     enum class Kind
@@ -89,349 +93,317 @@ class DynamicsChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isP() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::p;
     }
 
-    /// Precondition: isP().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asP() const noexcept
     {
-        assert(isP());
-        return *std::get_if<0>(&m_value);
+        return packGet<Empty>(0);
     }
 
     bool isPp() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::pp;
     }
 
-    /// Precondition: isPp().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asPp() const noexcept
     {
-        assert(isPp());
-        return *std::get_if<1>(&m_value);
+        return packGet<Empty>(1);
     }
 
     bool isPpp() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::ppp;
     }
 
-    /// Precondition: isPpp().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asPpp() const noexcept
     {
-        assert(isPpp());
-        return *std::get_if<2>(&m_value);
+        return packGet<Empty>(2);
     }
 
     bool isPppp() const noexcept
     {
-        return m_value.index() == 3;
+        return kind() == Kind::pppp;
     }
 
-    /// Precondition: isPppp().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asPppp() const noexcept
     {
-        assert(isPppp());
-        return *std::get_if<3>(&m_value);
+        return packGet<Empty>(3);
     }
 
     bool isPpppp() const noexcept
     {
-        return m_value.index() == 4;
+        return kind() == Kind::ppppp;
     }
 
-    /// Precondition: isPpppp().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asPpppp() const noexcept
     {
-        assert(isPpppp());
-        return *std::get_if<4>(&m_value);
+        return packGet<Empty>(4);
     }
 
     bool isPppppp() const noexcept
     {
-        return m_value.index() == 5;
+        return kind() == Kind::pppppp;
     }
 
-    /// Precondition: isPppppp().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asPppppp() const noexcept
     {
-        assert(isPppppp());
-        return *std::get_if<5>(&m_value);
+        return packGet<Empty>(5);
     }
 
     bool isF() const noexcept
     {
-        return m_value.index() == 6;
+        return kind() == Kind::f;
     }
 
-    /// Precondition: isF().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asF() const noexcept
     {
-        assert(isF());
-        return *std::get_if<6>(&m_value);
+        return packGet<Empty>(6);
     }
 
     bool isFf() const noexcept
     {
-        return m_value.index() == 7;
+        return kind() == Kind::ff;
     }
 
-    /// Precondition: isFf().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asFf() const noexcept
     {
-        assert(isFf());
-        return *std::get_if<7>(&m_value);
+        return packGet<Empty>(7);
     }
 
     bool isFff() const noexcept
     {
-        return m_value.index() == 8;
+        return kind() == Kind::fff;
     }
 
-    /// Precondition: isFff().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asFff() const noexcept
     {
-        assert(isFff());
-        return *std::get_if<8>(&m_value);
+        return packGet<Empty>(8);
     }
 
     bool isFfff() const noexcept
     {
-        return m_value.index() == 9;
+        return kind() == Kind::ffff;
     }
 
-    /// Precondition: isFfff().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asFfff() const noexcept
     {
-        assert(isFfff());
-        return *std::get_if<9>(&m_value);
+        return packGet<Empty>(9);
     }
 
     bool isFffff() const noexcept
     {
-        return m_value.index() == 10;
+        return kind() == Kind::fffff;
     }
 
-    /// Precondition: isFffff().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asFffff() const noexcept
     {
-        assert(isFffff());
-        return *std::get_if<10>(&m_value);
+        return packGet<Empty>(10);
     }
 
     bool isFfffff() const noexcept
     {
-        return m_value.index() == 11;
+        return kind() == Kind::ffffff;
     }
 
-    /// Precondition: isFfffff().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asFfffff() const noexcept
     {
-        assert(isFfffff());
-        return *std::get_if<11>(&m_value);
+        return packGet<Empty>(11);
     }
 
     bool isMp() const noexcept
     {
-        return m_value.index() == 12;
+        return kind() == Kind::mp;
     }
 
-    /// Precondition: isMp().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asMp() const noexcept
     {
-        assert(isMp());
-        return *std::get_if<12>(&m_value);
+        return packGet<Empty>(12);
     }
 
     bool isMf() const noexcept
     {
-        return m_value.index() == 13;
+        return kind() == Kind::mf;
     }
 
-    /// Precondition: isMf().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asMf() const noexcept
     {
-        assert(isMf());
-        return *std::get_if<13>(&m_value);
+        return packGet<Empty>(13);
     }
 
     bool isSf() const noexcept
     {
-        return m_value.index() == 14;
+        return kind() == Kind::sf;
     }
 
-    /// Precondition: isSf().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asSf() const noexcept
     {
-        assert(isSf());
-        return *std::get_if<14>(&m_value);
+        return packGet<Empty>(14);
     }
 
     bool isSfp() const noexcept
     {
-        return m_value.index() == 15;
+        return kind() == Kind::sfp;
     }
 
-    /// Precondition: isSfp().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asSfp() const noexcept
     {
-        assert(isSfp());
-        return *std::get_if<15>(&m_value);
+        return packGet<Empty>(15);
     }
 
     bool isSfpp() const noexcept
     {
-        return m_value.index() == 16;
+        return kind() == Kind::sfpp;
     }
 
-    /// Precondition: isSfpp().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asSfpp() const noexcept
     {
-        assert(isSfpp());
-        return *std::get_if<16>(&m_value);
+        return packGet<Empty>(16);
     }
 
     bool isFp() const noexcept
     {
-        return m_value.index() == 17;
+        return kind() == Kind::fp;
     }
 
-    /// Precondition: isFp().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asFp() const noexcept
     {
-        assert(isFp());
-        return *std::get_if<17>(&m_value);
+        return packGet<Empty>(17);
     }
 
     bool isRf() const noexcept
     {
-        return m_value.index() == 18;
+        return kind() == Kind::rf;
     }
 
-    /// Precondition: isRf().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asRf() const noexcept
     {
-        assert(isRf());
-        return *std::get_if<18>(&m_value);
+        return packGet<Empty>(18);
     }
 
     bool isRfz() const noexcept
     {
-        return m_value.index() == 19;
+        return kind() == Kind::rfz;
     }
 
-    /// Precondition: isRfz().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asRfz() const noexcept
     {
-        assert(isRfz());
-        return *std::get_if<19>(&m_value);
+        return packGet<Empty>(19);
     }
 
     bool isSfz() const noexcept
     {
-        return m_value.index() == 20;
+        return kind() == Kind::sfz;
     }
 
-    /// Precondition: isSfz().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asSfz() const noexcept
     {
-        assert(isSfz());
-        return *std::get_if<20>(&m_value);
+        return packGet<Empty>(20);
     }
 
     bool isSffz() const noexcept
     {
-        return m_value.index() == 21;
+        return kind() == Kind::sffz;
     }
 
-    /// Precondition: isSffz().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asSffz() const noexcept
     {
-        assert(isSffz());
-        return *std::get_if<21>(&m_value);
+        return packGet<Empty>(21);
     }
 
     bool isFz() const noexcept
     {
-        return m_value.index() == 22;
+        return kind() == Kind::fz;
     }
 
-    /// Precondition: isFz().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asFz() const noexcept
     {
-        assert(isFz());
-        return *std::get_if<22>(&m_value);
+        return packGet<Empty>(22);
     }
 
     bool isN() const noexcept
     {
-        return m_value.index() == 23;
+        return kind() == Kind::n;
     }
 
-    /// Precondition: isN().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asN() const noexcept
     {
-        assert(isN());
-        return *std::get_if<23>(&m_value);
+        return packGet<Empty>(23);
     }
 
     bool isPf() const noexcept
     {
-        return m_value.index() == 24;
+        return kind() == Kind::pf;
     }
 
-    /// Precondition: isPf().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asPf() const noexcept
     {
-        assert(isPf());
-        return *std::get_if<24>(&m_value);
+        return packGet<Empty>(24);
     }
 
     bool isSfzp() const noexcept
     {
-        return m_value.index() == 25;
+        return kind() == Kind::sfzp;
     }
 
-    /// Precondition: isSfzp().
+    /// The default value of its type when the choice has another alternative.
     const Empty &asSfzp() const noexcept
     {
-        assert(isSfzp());
-        return *std::get_if<25>(&m_value);
+        return packGet<Empty>(25);
     }
 
     bool isOtherDynamics() const noexcept
     {
-        return m_value.index() == 26;
+        return kind() == Kind::otherDynamics;
     }
 
-    /// Precondition: isOtherDynamics().
+    /// The default value of its type when the choice has another alternative.
     const OtherText &asOtherDynamics() const noexcept
     {
-        assert(isOtherDynamics());
-        return *std::get_if<26>(&m_value);
+        return packGet<OtherText>(26);
     }
-
-    bool operator==(const DynamicsChoice &other) const = default;
 
   private:
-    using Storage =
-        std::variant<Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty,
-                     Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, Empty, OtherText>;
-
-    explicit DynamicsChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    DynamicsChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 DynamicsChoice parseDynamicsChoice(Cursor &in, const ParseContext &context);
 
 void serializeDynamicsChoice(const DynamicsChoice &v, Emitter &out);

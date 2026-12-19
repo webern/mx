@@ -14,7 +14,7 @@ namespace mx
 namespace impl
 {
 void createEncoding(const api::EncodingData &inEncoding, core::ScoreHeaderGroup &header,
-                    const DiagnosticsContext &diagnostics);
+                    const DiagnosticsContext &diagnostics, core::PackContext &packContext);
 api::EncodingData createEncoding(const core::Encoding &inEncoding);
 } // namespace impl
 } // namespace mx

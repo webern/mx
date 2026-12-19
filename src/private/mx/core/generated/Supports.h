@@ -5,6 +5,7 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/YesNo.h"
 
@@ -18,15 +19,19 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kSupportsLayout;
+
 /// The supports type indicates if a MusicXML encoding supports a particular MusicXML element. This
 /// is recommended for elements like beam, stem, and accidental, where the absence of an element is
 /// ambiguous if you do not know if the encoding supports that element. For Version 2.0, the supports
 /// element is expanded to allow programs to indicate support for particular attributes or particular
 /// values. This lets applications communicate, for example, that all system and/or page breaks are
 /// contained in the MusicXML file.
-class Supports final
+class Supports final : public Packed<kSupportsLayout>
 {
   public:
+    using Packed::Packed;
+
     const YesNo &type() const noexcept;
     void setType(YesNo value);
     const NameToken &element() const noexcept;
@@ -35,21 +40,11 @@ class Supports final
     void setAttribute(std::optional<NameToken> value);
     OptRef<CompactString> value() const noexcept MX_LIFETIMEBOUND;
     void setValue(std::optional<CompactString> value);
-    bool operator==(const Supports &other) const = default;
-
-  private:
-    YesNo m_type{};
-    NameToken m_element{};
-    std::optional<NameToken> m_attribute;
-    std::optional<CompactString> m_value;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Supports parseSupports(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseSupportsContent(Supports &out, Cursor &in, const ParseContext &context);
 
 void serializeSupports(const Supports &v, Emitter &out, const char *tag);
 

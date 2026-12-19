@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,100 +14,95 @@
 namespace mx::core
 {
 
-// The optional attributes of LyricFont, numbered in schema order.
-enum class LyricFontAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct LyricFontBit
 {
-    number,
-    name,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        name,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+    };
 };
 
-bool attributeOpsLyricFont(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<LyricFontAttr>(bit))
-    {
-    case LyricFontAttr::number:
-        return attributeSlotOp<NameToken>(op, to, from);
-    case LyricFontAttr::name:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case LyricFontAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case LyricFontAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case LyricFontAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case LyricFontAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kLyricFontFields = packFields({
+    packValue<NameToken>(),
+    packValue<CompactString>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+});
+constinit const PackLayout kLyricFontLayout = packLayout(kLyricFontFields);
 
 OptRef<NameToken> LyricFont::number() const noexcept
 {
-    return m_attributes.get<NameToken>(LyricFontAttr::number);
+    return packOptional<NameToken>(handle(), kLyricFontLayout, LyricFontBit::number);
 }
 
 void LyricFont::setNumber(std::optional<NameToken> value)
 {
-    m_attributes.set(LyricFontAttr::number, std::move(value));
+    packSetOptional(handle(), kLyricFontLayout, LyricFontBit::number, std::move(value));
 }
 
 OptRef<CompactString> LyricFont::name() const noexcept
 {
-    return m_attributes.get<CompactString>(LyricFontAttr::name);
+    return packOptional<CompactString>(handle(), kLyricFontLayout, LyricFontBit::name);
 }
 
 void LyricFont::setName(std::optional<CompactString> value)
 {
-    m_attributes.set(LyricFontAttr::name, std::move(value));
+    packSetOptional(handle(), kLyricFontLayout, LyricFontBit::name, std::move(value));
 }
 
 OptRef<FontFamily> LyricFont::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(LyricFontAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kLyricFontLayout, LyricFontBit::fontFamily);
 }
 
 void LyricFont::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(LyricFontAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kLyricFontLayout, LyricFontBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> LyricFont::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(LyricFontAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kLyricFontLayout, LyricFontBit::fontStyle);
 }
 
 void LyricFont::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(LyricFontAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kLyricFontLayout, LyricFontBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> LyricFont::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(LyricFontAttr::fontSize);
+    return packOptional<FontSize>(handle(), kLyricFontLayout, LyricFontBit::fontSize);
 }
 
 void LyricFont::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(LyricFontAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kLyricFontLayout, LyricFontBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> LyricFont::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(LyricFontAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kLyricFontLayout, LyricFontBit::fontWeight);
 }
 
 void LyricFont::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(LyricFontAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kLyricFontLayout, LyricFontBit::fontWeight, std::move(value));
 }
 
 LyricFont parseLyricFont(Cursor &in, const ParseContext &context)
 {
-    LyricFont out;
+    PackStage stage{in.scratch(), kLyricFontLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -115,75 +111,72 @@ LyricFont parseLyricFont(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<NameToken>(a.value, context, in, "number"));
+            stage.set<NameToken>(LyricFontBit::number, parseValue<NameToken>(a.value, context, in, "number"));
         }
         else if (a.name == "name")
         {
-            out.setName(a.value);
+            stage.set<CompactString>(LyricFontBit::name, a.value);
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(LyricFontBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(LyricFontBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(LyricFontBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(LyricFontBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseLyricFontContent(out, in, context);
-    return out;
-}
-
-void parseLyricFontContent(LyricFont &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    LyricFont out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeLyricFont(const LyricFont &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.name())
+    if (const auto present = v.name())
     {
-        setAttribute(out, "name", *v.name());
+        setAttribute(out, "name", *present);
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
     serializeLyricFontContent(v, out);
     out.end();

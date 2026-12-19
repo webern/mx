@@ -2,7 +2,8 @@
 
 #pragma once
 
-#include "mx/core/Box.h"
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/Attributes.h"
 #include "mx/core/generated/Backup.h"
 #include "mx/core/generated/Barline.h"
@@ -18,10 +19,10 @@
 #include "mx/core/generated/Print.h"
 #include "mx/core/generated/Sound.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -31,17 +32,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kMusicDataChoiceLayout;
+
 /// The music-data group contains the basic musical data that is either associated with a part or a
 /// measure, depending on whether the partwise or timewise hierarchy is used.
 /// A schema choice: exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-///
-/// Each single alternative is stored in a Box, on the heap. The
-/// alternatives differ a lot in size and the choice is used often, so
-/// storing them inline would make every instance as large as the largest
-/// alternative.
-class MusicDataChoice final
+class MusicDataChoice final : public PackedChoice<kMusicDataChoiceLayout>
 {
   public:
     enum class Kind
@@ -82,193 +80,174 @@ class MusicDataChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isNote() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::note;
     }
 
-    /// Precondition: isNote().
+    /// The default value of its type when the choice has another alternative.
     const Note &asNote() const noexcept
     {
-        assert(isNote());
-        return unbox(*std::get_if<0>(&m_value));
+        return packGet<Note>(0);
     }
 
     bool isBackup() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::backup;
     }
 
-    /// Precondition: isBackup().
+    /// The default value of its type when the choice has another alternative.
     const Backup &asBackup() const noexcept
     {
-        assert(isBackup());
-        return unbox(*std::get_if<1>(&m_value));
+        return packGet<Backup>(1);
     }
 
     bool isForward() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::forward;
     }
 
-    /// Precondition: isForward().
+    /// The default value of its type when the choice has another alternative.
     const Forward &asForward() const noexcept
     {
-        assert(isForward());
-        return unbox(*std::get_if<2>(&m_value));
+        return packGet<Forward>(2);
     }
 
     bool isDirection() const noexcept
     {
-        return m_value.index() == 3;
+        return kind() == Kind::direction;
     }
 
-    /// Precondition: isDirection().
+    /// The default value of its type when the choice has another alternative.
     const Direction &asDirection() const noexcept
     {
-        assert(isDirection());
-        return unbox(*std::get_if<3>(&m_value));
+        return packGet<Direction>(3);
     }
 
     bool isAttributes() const noexcept
     {
-        return m_value.index() == 4;
+        return kind() == Kind::attributes;
     }
 
-    /// Precondition: isAttributes().
+    /// The default value of its type when the choice has another alternative.
     const Attributes &asAttributes() const noexcept
     {
-        assert(isAttributes());
-        return unbox(*std::get_if<4>(&m_value));
+        return packGet<Attributes>(4);
     }
 
     bool isHarmony() const noexcept
     {
-        return m_value.index() == 5;
+        return kind() == Kind::harmony;
     }
 
-    /// Precondition: isHarmony().
+    /// The default value of its type when the choice has another alternative.
     const Harmony &asHarmony() const noexcept
     {
-        assert(isHarmony());
-        return unbox(*std::get_if<5>(&m_value));
+        return packGet<Harmony>(5);
     }
 
     bool isFiguredBass() const noexcept
     {
-        return m_value.index() == 6;
+        return kind() == Kind::figuredBass;
     }
 
-    /// Precondition: isFiguredBass().
+    /// The default value of its type when the choice has another alternative.
     const FiguredBass &asFiguredBass() const noexcept
     {
-        assert(isFiguredBass());
-        return unbox(*std::get_if<6>(&m_value));
+        return packGet<FiguredBass>(6);
     }
 
     bool isPrint() const noexcept
     {
-        return m_value.index() == 7;
+        return kind() == Kind::print;
     }
 
-    /// Precondition: isPrint().
+    /// The default value of its type when the choice has another alternative.
     const Print &asPrint() const noexcept
     {
-        assert(isPrint());
-        return unbox(*std::get_if<7>(&m_value));
+        return packGet<Print>(7);
     }
 
     bool isSound() const noexcept
     {
-        return m_value.index() == 8;
+        return kind() == Kind::sound;
     }
 
-    /// Precondition: isSound().
+    /// The default value of its type when the choice has another alternative.
     const Sound &asSound() const noexcept
     {
-        assert(isSound());
-        return unbox(*std::get_if<8>(&m_value));
+        return packGet<Sound>(8);
     }
 
     bool isListening() const noexcept
     {
-        return m_value.index() == 9;
+        return kind() == Kind::listening;
     }
 
-    /// Precondition: isListening().
+    /// The default value of its type when the choice has another alternative.
     const Listening &asListening() const noexcept
     {
-        assert(isListening());
-        return unbox(*std::get_if<9>(&m_value));
+        return packGet<Listening>(9);
     }
 
     bool isBarline() const noexcept
     {
-        return m_value.index() == 10;
+        return kind() == Kind::barline;
     }
 
-    /// Precondition: isBarline().
+    /// The default value of its type when the choice has another alternative.
     const Barline &asBarline() const noexcept
     {
-        assert(isBarline());
-        return unbox(*std::get_if<10>(&m_value));
+        return packGet<Barline>(10);
     }
 
     bool isGrouping() const noexcept
     {
-        return m_value.index() == 11;
+        return kind() == Kind::grouping;
     }
 
-    /// Precondition: isGrouping().
+    /// The default value of its type when the choice has another alternative.
     const Grouping &asGrouping() const noexcept
     {
-        assert(isGrouping());
-        return unbox(*std::get_if<11>(&m_value));
+        return packGet<Grouping>(11);
     }
 
     bool isLink() const noexcept
     {
-        return m_value.index() == 12;
+        return kind() == Kind::link;
     }
 
-    /// Precondition: isLink().
+    /// The default value of its type when the choice has another alternative.
     const Link &asLink() const noexcept
     {
-        assert(isLink());
-        return unbox(*std::get_if<12>(&m_value));
+        return packGet<Link>(12);
     }
 
     bool isBookmark() const noexcept
     {
-        return m_value.index() == 13;
+        return kind() == Kind::bookmark;
     }
 
-    /// Precondition: isBookmark().
+    /// The default value of its type when the choice has another alternative.
     const Bookmark &asBookmark() const noexcept
     {
-        assert(isBookmark());
-        return unbox(*std::get_if<13>(&m_value));
+        return packGet<Bookmark>(13);
     }
-
-    bool operator==(const MusicDataChoice &other) const = default;
 
   private:
-    using Storage = std::variant<Box<Note>, Box<Backup>, Box<Forward>, Box<Direction>, Box<Attributes>, Box<Harmony>,
-                                 Box<FiguredBass>, Box<Print>, Box<Sound>, Box<Listening>, Box<Barline>, Box<Grouping>,
-                                 Box<Link>, Box<Bookmark>>;
-
-    explicit MusicDataChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    MusicDataChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 MusicDataChoice parseMusicDataChoice(Cursor &in, const ParseContext &context);
 
 void serializeMusicDataChoice(const MusicDataChoice &v, Emitter &out);

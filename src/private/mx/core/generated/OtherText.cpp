@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OtherTextBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr auto kOtherTextFields = packFields({
+    packValue<SmuflGlyphName>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kOtherTextLayout = packLayout(kOtherTextFields);
+
 OptRef<SmuflGlyphName> OtherText::smufl() const noexcept
 {
-    return OptRef<SmuflGlyphName>::of(m_smufl);
+    return packOptional<SmuflGlyphName>(handle(), kOtherTextLayout, OtherTextBit::smufl);
 }
 
 void OtherText::setSmufl(std::optional<SmuflGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kOtherTextLayout, OtherTextBit::smufl, std::move(value));
 }
 
 std::string_view OtherText::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kOtherTextLayout, OtherTextBit::value);
 }
 
 void OtherText::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherTextLayout, OtherTextBit::value, std::move(value));
 }
 
 OtherText parseOtherText(Cursor &in, const ParseContext &context)
 {
-    OtherText out;
+    PackStage stage{in.scratch(), kOtherTextLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,31 @@ OtherText parseOtherText(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflGlyphName>(OtherTextBit::smufl, parseValue<SmuflGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseOtherTextContent(out, in, context);
-    return out;
-}
-
-void parseOtherTextContent(OtherText &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(OtherTextBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    OtherText out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeOtherText(const OtherText &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeOtherTextContent(v, out);
     out.end();

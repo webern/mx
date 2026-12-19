@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,49 +14,71 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ForPartBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        id,
+        partClef,
+        partTranspose,
+    };
+};
+
+constexpr auto kForPartFields = packFields({
+    packValue<StaffNumber>(),
+    packValue<Token>(),
+    packValue<PartClef>(),
+    packRequiredValue<PartTranspose>(),
+});
+constinit const PackLayout kForPartLayout = packLayout(kForPartFields);
+
 OptRef<StaffNumber> ForPart::number() const noexcept
 {
-    return OptRef<StaffNumber>::of(m_number);
+    return packOptional<StaffNumber>(handle(), kForPartLayout, ForPartBit::number);
 }
 
 void ForPart::setNumber(std::optional<StaffNumber> value)
 {
-    m_number = std::move(value);
+    packSetOptional(handle(), kForPartLayout, ForPartBit::number, std::move(value));
 }
 
 OptRef<Token> ForPart::id() const noexcept
 {
-    return OptRef<Token>::of(m_id);
+    return packOptional<Token>(handle(), kForPartLayout, ForPartBit::id);
 }
 
 void ForPart::setID(std::optional<Token> value)
 {
-    m_id = std::move(value);
+    packSetOptional(handle(), kForPartLayout, ForPartBit::id, std::move(value));
 }
 
 OptRef<PartClef> ForPart::partClef() const noexcept
 {
-    return OptRef<PartClef>::of(m_partClef);
+    return packOptional<PartClef>(handle(), kForPartLayout, ForPartBit::partClef);
 }
 
 void ForPart::setPartClef(std::optional<PartClef> value)
 {
-    m_partClef = std::move(value);
+    packSetOptional(handle(), kForPartLayout, ForPartBit::partClef, std::move(value));
 }
 
 const PartTranspose &ForPart::partTranspose() const noexcept
 {
-    return m_partTranspose;
+    return packRequired<PartTranspose>(handle(), kForPartLayout, ForPartBit::partTranspose);
 }
 
 void ForPart::setPartTranspose(PartTranspose value)
 {
-    m_partTranspose = std::move(value);
+    packSetRequired<PartTranspose>(handle(), kForPartLayout, ForPartBit::partTranspose, std::move(value));
 }
 
 ForPart parseForPart(Cursor &in, const ParseContext &context)
 {
-    ForPart out;
+    PackStage stage{in.scratch(), kForPartLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -64,32 +87,26 @@ ForPart parseForPart(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<StaffNumber>(a.value, context, in, "number"));
+            stage.set<StaffNumber>(ForPartBit::number, parseValue<StaffNumber>(a.value, context, in, "number"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(ForPartBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseForPartContent(out, in, context);
-    return out;
-}
-
-void parseForPartContent(ForPart &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("part-clef"))
     {
-        out.setPartClef(parsePartClef(in, context));
+        stage.set<PartClef>(ForPartBit::partClef, parsePartClef(in, context));
         in.next();
     }
     if (in.is("part-transpose"))
     {
-        out.setPartTranspose(parsePartTranspose(in, context));
+        stage.setRequired<PartTranspose>(ForPartBit::partTranspose, parsePartTranspose(in, context));
         in.next();
     }
     else
@@ -105,18 +122,21 @@ void parseForPartContent(ForPart &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    ForPart out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeForPart(const ForPart &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeForPartContent(v, out);
     out.end();
@@ -124,9 +144,9 @@ void serializeForPart(const ForPart &v, Emitter &out, const char *tag)
 
 void serializeForPartContent(const ForPart &v, Emitter &out)
 {
-    if (v.partClef())
+    if (const auto present = v.partClef())
     {
-        serializePartClef(*v.partClef(), out, "part-clef");
+        serializePartClef(*present, out, "part-clef");
     }
     serializePartTranspose(v.partTranspose(), out, "part-transpose");
 }

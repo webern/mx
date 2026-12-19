@@ -13,19 +13,23 @@
 namespace mx::core
 {
 
-ArrowChoice::ArrowChoice()
-{
-    *this = ArrowChoice::group(ArrowChoiceGroup{});
-}
+// In the order of ArrowChoice::Kind.
+constexpr PackAlternative kArrowChoiceAlternatives[] = {
+    packAlternative<ArrowChoiceGroup>(),
+    packAlternative<CircularArrow>(),
+};
+constinit const PackChoiceLayout kArrowChoiceLayout = packChoiceLayout(kArrowChoiceAlternatives, 0);
+
+ArrowChoice::ArrowChoice() = default;
 
 ArrowChoice ArrowChoice::group(ArrowChoiceGroup value)
 {
-    return ArrowChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return ArrowChoice{Kind::group, std::move(value)};
 }
 
 ArrowChoice ArrowChoice::circularArrow(CircularArrow value)
 {
-    return ArrowChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return ArrowChoice{Kind::circularArrow, std::move(value)};
 }
 
 ArrowChoice parseArrowChoice(Cursor &in, const ParseContext &context)

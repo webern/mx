@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AccidentalMark.h"
 #include "mx/core/generated/OrnamentsGroupChoice.h"
 
@@ -19,26 +19,26 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kOrnamentsGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class OrnamentsGroup final
+class OrnamentsGroup final : public Packed<kOrnamentsGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const OrnamentsGroupChoice &choice() const noexcept;
     void setChoice(OrnamentsGroupChoice value);
     std::span<const AccidentalMark> accidentalMark() const noexcept;
     void addAccidentalMark(AccidentalMark value);
     void setAccidentalMark(std::vector<AccidentalMark> value);
-    bool operator==(const OrnamentsGroup &other) const = default;
-
-  private:
-    OrnamentsGroupChoice m_choice{};
-    std::vector<AccidentalMark> m_accidentalMark;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 OrnamentsGroup parseOrnamentsGroup(Cursor &in, const ParseContext &context);
 
 void serializeOrnamentsGroup(const OrnamentsGroup &v, Emitter &out);

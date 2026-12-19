@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/NonNegativeDecimal.h"
 
 #include <optional>
@@ -15,6 +16,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kStaffSizeLayout;
+
 /// The staff-size element indicates how large a staff space is on this staff, expressed as a
 /// percentage of the work's default scaling. Values less than 100 make the staff space smaller while
 /// values over 100 make the staff space larger. A staff-type of cue, ossia, or editorial implies a
@@ -26,26 +29,20 @@ class ParseContext;
 /// cases to be distinguished. It specifies the percentage scaling that applies to the notation.
 /// Values less that 100 make the notation smaller while values over 100 make the notation larger.
 /// The staff-size content and scaling attribute are both non-negative decimal values.
-class StaffSize final
+class StaffSize final : public Packed<kStaffSizeLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<NonNegativeDecimal> scaling() const noexcept MX_LIFETIMEBOUND;
     void setScaling(std::optional<NonNegativeDecimal> value);
     const NonNegativeDecimal &value() const noexcept;
     void setValue(NonNegativeDecimal value);
-    bool operator==(const StaffSize &other) const = default;
-
-  private:
-    std::optional<NonNegativeDecimal> m_scaling;
-    NonNegativeDecimal m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 StaffSize parseStaffSize(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseStaffSizeContent(StaffSize &out, Cursor &in, const ParseContext &context);
 
 void serializeStaffSize(const StaffSize &v, Emitter &out, const char *tag);
 

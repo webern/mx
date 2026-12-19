@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AllMarginsGroup.h"
 #include "mx/core/generated/MarginType.h"
 
@@ -19,31 +19,27 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPageMarginsLayout;
+
 /// Page margins are specified either for both even and odd pages, or via separate odd and even page
 /// number values. The type attribute is not needed when used as part of a print element. If omitted
 /// when the page-margins type is used in the defaults element, "both" is the default value.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class PageMargins final
+class PageMargins final : public Packed<kPageMarginsLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<MarginType> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<MarginType> value);
     const AllMarginsGroup &allMargins() const noexcept;
     void setAllMargins(AllMarginsGroup value);
-    bool operator==(const PageMargins &other) const = default;
-
-  private:
-    std::optional<MarginType> m_type;
-    AllMarginsGroup m_allMargins{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PageMargins parsePageMargins(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parsePageMarginsContent(PageMargins &out, Cursor &in, const ParseContext &context);
 
 void serializePageMargins(const PageMargins &v, Emitter &out, const char *tag);
 

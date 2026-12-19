@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,34 +14,52 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TimewisePartBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        musicData,
+    };
+};
+
+constexpr auto kTimewisePartFields = packFields({
+    packRequiredValue<Token>(),
+    packList<MusicDataChoice>(),
+});
+constinit const PackLayout kTimewisePartLayout = packLayout(kTimewisePartFields);
+
 const Token &TimewisePart::id() const noexcept
 {
-    return m_id;
+    return packRequired<Token>(handle(), kTimewisePartLayout, TimewisePartBit::id);
 }
 
 void TimewisePart::setID(Token value)
 {
-    m_id = std::move(value);
+    packSetRequired<Token>(handle(), kTimewisePartLayout, TimewisePartBit::id, std::move(value));
 }
 
 std::span<const MusicDataChoice> TimewisePart::musicData() const noexcept
 {
-    return m_musicData;
+    return packSpan<MusicDataChoice>(handle(), kTimewisePartLayout, TimewisePartBit::musicData);
 }
 
 void TimewisePart::addMusicData(MusicDataChoice value)
 {
-    m_musicData.push_back(std::move(value));
+    packAdd<MusicDataChoice>(handle(), kTimewisePartLayout, TimewisePartBit::musicData, std::move(value));
 }
 
 void TimewisePart::setMusicData(std::vector<MusicDataChoice> value)
 {
-    m_musicData = std::move(value);
+    packSetList(handle(), kTimewisePartLayout, TimewisePartBit::musicData, std::move(value));
 }
 
 TimewisePart parseTimewisePart(Cursor &in, const ParseContext &context)
 {
-    TimewisePart out;
+    PackStage stage{in.scratch(), kTimewisePartLayout};
     bool seen_id = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -51,7 +70,7 @@ TimewisePart parseTimewisePart(Cursor &in, const ParseContext &context)
         if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseValue<Token>(a.value, context, in, "id"));
+            stage.setRequired<Token>(TimewisePartBit::id, parseValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -62,18 +81,12 @@ TimewisePart parseTimewisePart(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "id");
     }
-    parseTimewisePartContent(out, in, context);
-    return out;
-}
-
-void parseTimewisePartContent(TimewisePart &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while ((in.is("note") || in.is("backup") || in.is("forward") || in.is("direction") || in.is("attributes") ||
             in.is("harmony") || in.is("figured-bass") || in.is("print") || in.is("sound") || in.is("listening") ||
             in.is("barline") || in.is("grouping") || in.is("link") || in.is("bookmark")))
     {
-        out.addMusicData(parseMusicDataChoice(in, context));
+        stage.add<MusicDataChoice>(TimewisePartBit::musicData, parseMusicDataChoice(in, context));
     }
     if (in.atElement())
     {
@@ -86,6 +99,9 @@ void parseTimewisePartContent(TimewisePart &out, Cursor &in, const ParseContext 
         throwUnknownElement(in);
     }
     in.ascend();
+    TimewisePart out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeTimewisePart(const TimewisePart &v, Emitter &out, const char *tag)

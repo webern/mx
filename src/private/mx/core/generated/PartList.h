@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/PartGroup.h"
 #include "mx/core/generated/PartListChoice.h"
 #include "mx/core/generated/ScorePart.h"
@@ -20,6 +20,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPartListLayout;
+
 /// The part-list identifies the different musical parts in this document. Each part has an ID that
 /// is used later within the musical data. Since parts may be encoded separately and combined later,
 /// identification elements are present at both the score and score-part levels. There must be at
@@ -28,9 +30,11 @@ class ParseContext;
 /// in the part-list.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class PartList final
+class PartList final : public Packed<kPartListLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const PartGroup> partGroup() const noexcept;
     void addPartGroup(PartGroup value);
     void setPartGroup(std::vector<PartGroup> value);
@@ -39,20 +43,11 @@ class PartList final
     std::span<const PartListChoice> choice() const noexcept;
     void addChoice(PartListChoice value);
     void setChoice(std::vector<PartListChoice> value);
-    bool operator==(const PartList &other) const = default;
-
-  private:
-    std::vector<PartGroup> m_partGroup;
-    ScorePart m_scorePart{};
-    std::vector<PartListChoice> m_choice;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PartList parsePartList(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parsePartListContent(PartList &out, Cursor &in, const ParseContext &context);
 
 void serializePartList(const PartList &v, Emitter &out, const char *tag);
 

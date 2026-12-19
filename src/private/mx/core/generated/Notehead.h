@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/SmuflGlyphName.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,8 +23,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class NoteheadAttr : std::uint32_t;
-bool attributeOpsNotehead(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kNoteheadLayout;
 
 /// The notehead type indicates shapes other than the open and closed ovals associated with note
 /// durations. The smufl attribute can be used to specify a particular notehead, allowing application
@@ -37,9 +35,11 @@ bool attributeOpsNotehead(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *
 /// for half notes and longer, and filled otherwise. The filled attribute can be set to change this
 /// if needed. If the parentheses attribute is set to yes, the notehead is parenthesized. It is no by
 /// default.
-class Notehead final
+class Notehead final : public Packed<kNoteheadLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> filled() const noexcept MX_LIFETIMEBOUND;
     void setFilled(std::optional<YesNo> value);
     OptRef<YesNo> parentheses() const noexcept MX_LIFETIMEBOUND;
@@ -58,19 +58,11 @@ class Notehead final
     void setSmufl(std::optional<SmuflGlyphName> value);
     const NoteheadValue &value() const noexcept;
     void setValue(NoteheadValue value);
-    bool operator==(const Notehead &other) const = default;
-
-  private:
-    AttributeSet<NoteheadAttr, &attributeOpsNotehead> m_attributes;
-    NoteheadValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Notehead parseNotehead(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseNoteheadContent(Notehead &out, Cursor &in, const ParseContext &context);
 
 void serializeNotehead(const Notehead &v, Emitter &out, const char *tag);
 

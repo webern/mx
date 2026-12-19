@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,149 +14,143 @@
 namespace mx::core
 {
 
-// The optional attributes of StyleText, numbered in schema order.
-enum class StyleTextAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct StyleTextBit
 {
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
+    enum : unsigned
+    {
+        packTagBit,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        value,
+    };
 };
 
-bool attributeOpsStyleText(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<StyleTextAttr>(bit))
-    {
-    case StyleTextAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StyleTextAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StyleTextAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StyleTextAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case StyleTextAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case StyleTextAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case StyleTextAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case StyleTextAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case StyleTextAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kStyleTextFields = packFields({
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kStyleTextLayout = packLayout(kStyleTextFields);
 
 OptRef<Tenths> StyleText::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(StyleTextAttr::defaultX);
+    return packOptional<Tenths>(handle(), kStyleTextLayout, StyleTextBit::defaultX);
 }
 
 void StyleText::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(StyleTextAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kStyleTextLayout, StyleTextBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> StyleText::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(StyleTextAttr::defaultY);
+    return packOptional<Tenths>(handle(), kStyleTextLayout, StyleTextBit::defaultY);
 }
 
 void StyleText::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(StyleTextAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kStyleTextLayout, StyleTextBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> StyleText::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(StyleTextAttr::relativeX);
+    return packOptional<Tenths>(handle(), kStyleTextLayout, StyleTextBit::relativeX);
 }
 
 void StyleText::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(StyleTextAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kStyleTextLayout, StyleTextBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> StyleText::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(StyleTextAttr::relativeY);
+    return packOptional<Tenths>(handle(), kStyleTextLayout, StyleTextBit::relativeY);
 }
 
 void StyleText::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(StyleTextAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kStyleTextLayout, StyleTextBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> StyleText::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(StyleTextAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kStyleTextLayout, StyleTextBit::fontFamily);
 }
 
 void StyleText::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(StyleTextAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kStyleTextLayout, StyleTextBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> StyleText::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(StyleTextAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kStyleTextLayout, StyleTextBit::fontStyle);
 }
 
 void StyleText::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(StyleTextAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kStyleTextLayout, StyleTextBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> StyleText::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(StyleTextAttr::fontSize);
+    return packOptional<FontSize>(handle(), kStyleTextLayout, StyleTextBit::fontSize);
 }
 
 void StyleText::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(StyleTextAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kStyleTextLayout, StyleTextBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> StyleText::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(StyleTextAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kStyleTextLayout, StyleTextBit::fontWeight);
 }
 
 void StyleText::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(StyleTextAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kStyleTextLayout, StyleTextBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> StyleText::color() const noexcept
 {
-    return m_attributes.get<Color>(StyleTextAttr::color);
+    return packOptional<Color>(handle(), kStyleTextLayout, StyleTextBit::color);
 }
 
 void StyleText::setColor(std::optional<Color> value)
 {
-    m_attributes.set(StyleTextAttr::color, std::move(value));
+    packSetOptional(handle(), kStyleTextLayout, StyleTextBit::color, std::move(value));
 }
 
 std::string_view StyleText::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kStyleTextLayout, StyleTextBit::value);
 }
 
 void StyleText::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kStyleTextLayout, StyleTextBit::value, std::move(value));
 }
 
 StyleText parseStyleText(Cursor &in, const ParseContext &context)
 {
-    StyleText out;
+    PackStage stage{in.scratch(), kStyleTextLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -164,98 +159,97 @@ StyleText parseStyleText(Cursor &in, const ParseContext &context)
         }
         if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(StyleTextBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(StyleTextBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(StyleTextBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(StyleTextBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(StyleTextBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(StyleTextBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(StyleTextBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(StyleTextBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(StyleTextBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseStyleTextContent(out, in, context);
-    return out;
-}
-
-void parseStyleTextContent(StyleText &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(StyleTextBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    StyleText out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeStyleText(const StyleText &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeStyleTextContent(v, out);
     out.end();

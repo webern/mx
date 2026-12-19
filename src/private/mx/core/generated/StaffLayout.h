@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/StaffNumber.h"
 #include "mx/core/generated/Tenths.h"
 
@@ -19,6 +19,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kStaffLayoutLayout;
+
 /// Staff layout includes the vertical distance from the bottom line of the previous staff in this
 /// system to the top line of the staff specified by the number attribute. The optional number
 /// attribute refers to staff numbers within the part, from top to bottom on the system. A value of 1
@@ -27,26 +29,20 @@ class ParseContext;
 /// ignored for the first staff in a system.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class StaffLayout final
+class StaffLayout final : public Packed<kStaffLayoutLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<StaffNumber> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<StaffNumber> value);
     OptRef<Tenths> staffDistance() const noexcept MX_LIFETIMEBOUND;
     void setStaffDistance(std::optional<Tenths> value);
-    bool operator==(const StaffLayout &other) const = default;
-
-  private:
-    std::optional<StaffNumber> m_number;
-    std::optional<Tenths> m_staffDistance;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 StaffLayout parseStaffLayout(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseStaffLayoutContent(StaffLayout &out, Cursor &in, const ParseContext &context);
 
 void serializeStaffLayout(const StaffLayout &v, Emitter &out, const char *tag);
 

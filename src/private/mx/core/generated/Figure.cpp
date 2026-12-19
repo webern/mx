@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,59 +14,83 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FigureBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        prefix,
+        figureNumber,
+        suffix,
+        extend,
+        editorial,
+    };
+};
+
+constexpr auto kFigureFields = packFields({
+    packValue<StyleText>(),
+    packValue<StyleText>(),
+    packValue<StyleText>(),
+    packValue<Extend>(),
+    packRequiredValue<EditorialGroup>(),
+});
+constinit const PackLayout kFigureLayout = packLayout(kFigureFields);
+
 OptRef<StyleText> Figure::prefix() const noexcept
 {
-    return OptRef<StyleText>::of(m_prefix);
+    return packOptional<StyleText>(handle(), kFigureLayout, FigureBit::prefix);
 }
 
 void Figure::setPrefix(std::optional<StyleText> value)
 {
-    m_prefix = std::move(value);
+    packSetOptional(handle(), kFigureLayout, FigureBit::prefix, std::move(value));
 }
 
 OptRef<StyleText> Figure::figureNumber() const noexcept
 {
-    return OptRef<StyleText>::of(m_figureNumber);
+    return packOptional<StyleText>(handle(), kFigureLayout, FigureBit::figureNumber);
 }
 
 void Figure::setFigureNumber(std::optional<StyleText> value)
 {
-    m_figureNumber = std::move(value);
+    packSetOptional(handle(), kFigureLayout, FigureBit::figureNumber, std::move(value));
 }
 
 OptRef<StyleText> Figure::suffix() const noexcept
 {
-    return OptRef<StyleText>::of(m_suffix);
+    return packOptional<StyleText>(handle(), kFigureLayout, FigureBit::suffix);
 }
 
 void Figure::setSuffix(std::optional<StyleText> value)
 {
-    m_suffix = std::move(value);
+    packSetOptional(handle(), kFigureLayout, FigureBit::suffix, std::move(value));
 }
 
 OptRef<Extend> Figure::extend() const noexcept
 {
-    return OptRef<Extend>::of(m_extend);
+    return packOptional<Extend>(handle(), kFigureLayout, FigureBit::extend);
 }
 
 void Figure::setExtend(std::optional<Extend> value)
 {
-    m_extend = std::move(value);
+    packSetOptional(handle(), kFigureLayout, FigureBit::extend, std::move(value));
 }
 
 const EditorialGroup &Figure::editorial() const noexcept
 {
-    return m_editorial;
+    return packRequired<EditorialGroup>(handle(), kFigureLayout, FigureBit::editorial);
 }
 
 void Figure::setEditorial(EditorialGroup value)
 {
-    m_editorial = std::move(value);
+    packSetRequired<EditorialGroup>(handle(), kFigureLayout, FigureBit::editorial, std::move(value));
 }
 
 Figure parseFigure(Cursor &in, const ParseContext &context)
 {
-    Figure out;
+    PackStage stage{in.scratch(), kFigureLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -74,36 +99,30 @@ Figure parseFigure(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseFigureContent(out, in, context);
-    return out;
-}
-
-void parseFigureContent(Figure &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("prefix"))
     {
-        out.setPrefix(parseStyleText(in, context));
+        stage.set<StyleText>(FigureBit::prefix, parseStyleText(in, context));
         in.next();
     }
     if (in.is("figure-number"))
     {
-        out.setFigureNumber(parseStyleText(in, context));
+        stage.set<StyleText>(FigureBit::figureNumber, parseStyleText(in, context));
         in.next();
     }
     if (in.is("suffix"))
     {
-        out.setSuffix(parseStyleText(in, context));
+        stage.set<StyleText>(FigureBit::suffix, parseStyleText(in, context));
         in.next();
     }
     if (in.is("extend"))
     {
-        out.setExtend(parseExtend(in, context));
+        stage.set<Extend>(FigureBit::extend, parseExtend(in, context));
         in.next();
     }
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(FigureBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.atElement())
     {
@@ -115,6 +134,9 @@ void parseFigureContent(Figure &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Figure out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeFigure(const Figure &v, Emitter &out, const char *tag)
@@ -126,21 +148,21 @@ void serializeFigure(const Figure &v, Emitter &out, const char *tag)
 
 void serializeFigureContent(const Figure &v, Emitter &out)
 {
-    if (v.prefix())
+    if (const auto present = v.prefix())
     {
-        serializeStyleText(*v.prefix(), out, "prefix");
+        serializeStyleText(*present, out, "prefix");
     }
-    if (v.figureNumber())
+    if (const auto present = v.figureNumber())
     {
-        serializeStyleText(*v.figureNumber(), out, "figure-number");
+        serializeStyleText(*present, out, "figure-number");
     }
-    if (v.suffix())
+    if (const auto present = v.suffix())
     {
-        serializeStyleText(*v.suffix(), out, "suffix");
+        serializeStyleText(*present, out, "suffix");
     }
-    if (v.extend())
+    if (const auto present = v.extend())
     {
-        serializeExtend(*v.extend(), out, "extend");
+        serializeExtend(*present, out, "extend");
     }
     serializeEditorialGroup(v.editorial(), out);
 }

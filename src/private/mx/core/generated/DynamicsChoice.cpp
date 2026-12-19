@@ -13,144 +13,153 @@
 namespace mx::core
 {
 
-DynamicsChoice::DynamicsChoice()
-{
-    *this = DynamicsChoice::p(Empty{});
-}
+// In the order of DynamicsChoice::Kind.
+constexpr PackAlternative kDynamicsChoiceAlternatives[] = {
+    packAlternative<Empty>(), packAlternative<Empty>(), packAlternative<Empty>(),     packAlternative<Empty>(),
+    packAlternative<Empty>(), packAlternative<Empty>(), packAlternative<Empty>(),     packAlternative<Empty>(),
+    packAlternative<Empty>(), packAlternative<Empty>(), packAlternative<Empty>(),     packAlternative<Empty>(),
+    packAlternative<Empty>(), packAlternative<Empty>(), packAlternative<Empty>(),     packAlternative<Empty>(),
+    packAlternative<Empty>(), packAlternative<Empty>(), packAlternative<Empty>(),     packAlternative<Empty>(),
+    packAlternative<Empty>(), packAlternative<Empty>(), packAlternative<Empty>(),     packAlternative<Empty>(),
+    packAlternative<Empty>(), packAlternative<Empty>(), packAlternative<OtherText>(),
+};
+constinit const PackChoiceLayout kDynamicsChoiceLayout = packChoiceLayout(kDynamicsChoiceAlternatives, 0);
+
+DynamicsChoice::DynamicsChoice() = default;
 
 DynamicsChoice DynamicsChoice::p(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return DynamicsChoice{Kind::p, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::pp(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return DynamicsChoice{Kind::pp, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::ppp(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return DynamicsChoice{Kind::ppp, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::pppp(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<3>, std::move(value)}};
+    return DynamicsChoice{Kind::pppp, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::ppppp(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<4>, std::move(value)}};
+    return DynamicsChoice{Kind::ppppp, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::pppppp(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<5>, std::move(value)}};
+    return DynamicsChoice{Kind::pppppp, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::f(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<6>, std::move(value)}};
+    return DynamicsChoice{Kind::f, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::ff(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<7>, std::move(value)}};
+    return DynamicsChoice{Kind::ff, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::fff(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<8>, std::move(value)}};
+    return DynamicsChoice{Kind::fff, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::ffff(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<9>, std::move(value)}};
+    return DynamicsChoice{Kind::ffff, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::fffff(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<10>, std::move(value)}};
+    return DynamicsChoice{Kind::fffff, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::ffffff(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<11>, std::move(value)}};
+    return DynamicsChoice{Kind::ffffff, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::mp(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<12>, std::move(value)}};
+    return DynamicsChoice{Kind::mp, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::mf(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<13>, std::move(value)}};
+    return DynamicsChoice{Kind::mf, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::sf(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<14>, std::move(value)}};
+    return DynamicsChoice{Kind::sf, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::sfp(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<15>, std::move(value)}};
+    return DynamicsChoice{Kind::sfp, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::sfpp(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<16>, std::move(value)}};
+    return DynamicsChoice{Kind::sfpp, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::fp(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<17>, std::move(value)}};
+    return DynamicsChoice{Kind::fp, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::rf(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<18>, std::move(value)}};
+    return DynamicsChoice{Kind::rf, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::rfz(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<19>, std::move(value)}};
+    return DynamicsChoice{Kind::rfz, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::sfz(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<20>, std::move(value)}};
+    return DynamicsChoice{Kind::sfz, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::sffz(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<21>, std::move(value)}};
+    return DynamicsChoice{Kind::sffz, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::fz(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<22>, std::move(value)}};
+    return DynamicsChoice{Kind::fz, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::n(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<23>, std::move(value)}};
+    return DynamicsChoice{Kind::n, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::pf(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<24>, std::move(value)}};
+    return DynamicsChoice{Kind::pf, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::sfzp(Empty value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<25>, std::move(value)}};
+    return DynamicsChoice{Kind::sfzp, std::move(value)};
 }
 
 DynamicsChoice DynamicsChoice::otherDynamics(OtherText value)
 {
-    return DynamicsChoice{Storage{std::in_place_index<26>, std::move(value)}};
+    return DynamicsChoice{Kind::otherDynamics, std::move(value)};
 }
 
 DynamicsChoice parseDynamicsChoice(Cursor &in, const ParseContext &context)

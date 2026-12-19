@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/FormattedText.h"
 #include "mx/core/generated/Level.h"
 
@@ -19,25 +19,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kEditorialGroupLayout;
+
 /// The editorial group specifies editorial information for a musical element.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class EditorialGroup final
+class EditorialGroup final : public Packed<kEditorialGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<FormattedText> footnote() const noexcept MX_LIFETIMEBOUND;
     void setFootnote(std::optional<FormattedText> value);
     OptRef<Level> level() const noexcept MX_LIFETIMEBOUND;
     void setLevel(std::optional<Level> value);
-    bool operator==(const EditorialGroup &other) const = default;
-
-  private:
-    BoxedOptional<FormattedText> m_footnote;
-    BoxedOptional<Level> m_level;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 EditorialGroup parseEditorialGroup(Cursor &in, const ParseContext &context);
 
 void serializeEditorialGroup(const EditorialGroup &v, Emitter &out);

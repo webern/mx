@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/FormattedText.h"
 #include "mx/core/generated/Level.h"
 
@@ -20,29 +20,28 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kEditorialVoiceGroupLayout;
+
 /// The editorial-voice group supports the common combination of editorial and voice information for
 /// a musical element.
 /// A shared content group: transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class EditorialVoiceGroup final
+class EditorialVoiceGroup final : public Packed<kEditorialVoiceGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<FormattedText> footnote() const noexcept MX_LIFETIMEBOUND;
     void setFootnote(std::optional<FormattedText> value);
     OptRef<Level> level() const noexcept MX_LIFETIMEBOUND;
     void setLevel(std::optional<Level> value);
     OptRef<CompactString> voice() const noexcept MX_LIFETIMEBOUND;
     void setVoice(std::optional<CompactString> value);
-    bool operator==(const EditorialVoiceGroup &other) const = default;
-
-  private:
-    BoxedOptional<FormattedText> m_footnote;
-    BoxedOptional<Level> m_level;
-    std::optional<CompactString> m_voice;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 EditorialVoiceGroup parseEditorialVoiceGroup(Cursor &in, const ParseContext &context);
 
 void serializeEditorialVoiceGroup(const EditorialVoiceGroup &v, Emitter &out);

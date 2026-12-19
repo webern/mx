@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GlyphBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        value,
+    };
+};
+
+constexpr auto kGlyphFields = packFields({
+    packRequiredValue<GlyphType>(),
+    packRequiredValue<SmuflGlyphName>(),
+});
+constinit const PackLayout kGlyphLayout = packLayout(kGlyphFields);
+
 const GlyphType &Glyph::type() const noexcept
 {
-    return m_type;
+    return packRequired<GlyphType>(handle(), kGlyphLayout, GlyphBit::type);
 }
 
 void Glyph::setType(GlyphType value)
 {
-    m_type = std::move(value);
+    packSetRequired<GlyphType>(handle(), kGlyphLayout, GlyphBit::type, std::move(value));
 }
 
 const SmuflGlyphName &Glyph::value() const noexcept
 {
-    return m_value;
+    return packRequired<SmuflGlyphName>(handle(), kGlyphLayout, GlyphBit::value);
 }
 
 void Glyph::setValue(SmuflGlyphName value)
 {
-    m_value = std::move(value);
+    packSetRequired<SmuflGlyphName>(handle(), kGlyphLayout, GlyphBit::value, std::move(value));
 }
 
 Glyph parseGlyph(Cursor &in, const ParseContext &context)
 {
-    Glyph out;
+    PackStage stage{in.scratch(), kGlyphLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -46,7 +65,7 @@ Glyph parseGlyph(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<GlyphType>(a.value, context, in, "type"));
+            stage.setRequired<GlyphType>(GlyphBit::type, parseValue<GlyphType>(a.value, context, in, "type"));
         }
         else
         {
@@ -57,19 +76,16 @@ Glyph parseGlyph(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseGlyphContent(out, in, context);
-    return out;
-}
-
-void parseGlyphContent(Glyph &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<SmuflGlyphName>(in.text(), context, in, nullptr));
+    stage.setRequired<SmuflGlyphName>(GlyphBit::value, parseValue<SmuflGlyphName>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Glyph out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeGlyph(const Glyph &v, Emitter &out, const char *tag)

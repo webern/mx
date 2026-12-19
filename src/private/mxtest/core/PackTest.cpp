@@ -2,15 +2,16 @@
 // Copyright (c) by Matthew James Briggs
 // Distributed under the MIT License
 
-// Tests for the storage of elements (mx/core/Pack.h). The element classes here
-// are written by hand, in the way that the code generator would write them.
+// Tests for the storage of elements (mx/core/Pack.h and mx/core/PackStage.h). The
+// element classes here are written by hand, in the way that the code generator
+// would write them.
 //
 // The memory of a block is managed by hand, so many mistakes would not show up
 // in what a getter returns. Three things help to find them. The test types count
 // their objects and notice when they were moved as bytes. This file replaces
 // operator new and delete to count allocations and to make one fail. And `make
 // core-unit-sanitize` runs the tests under AddressSanitizer, which finds reads
-// and writes outside of a block.
+// and writes outside of a block, and reads of a block that was freed.
 
 #include "mxtest/core/PackTestHelp.h"
 
@@ -19,7 +20,9 @@
 #include "mx/core/Decimal.h"
 #include "mx/core/OptRef.h"
 #include "mx/core/Pack.h"
+#include "mx/core/PackStage.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstdlib>
@@ -133,13 +136,15 @@ static_assert(kPackOps<double>.isRelocatable && kPackOps<double>.isTrivial);
 
 // --- Element classes --------------------------------------------------------
 
-// A small element. It is inline unless it has the double.
+// A small element. Once it is packed, it is inline unless it has the double or
+// the decimal.
 extern const PackLayout kPackTestLeafLayout;
 
 class PackTestLeaf : public Packed<kPackTestLeafLayout>
 {
   public:
     using Packed::handle;
+    using Packed::Packed;
 
     enum : unsigned
     {
@@ -162,8 +167,8 @@ class PackTestLeaf : public Packed<kPackTestLeafLayout>
     void setMargin(Decimal value);
 };
 
-constexpr PackField kPackTestLeafFields[] = {packValue<char>(), packValue<std::int32_t>(), packValue<double>(),
-                                             packFlag(), packRequiredValue<Decimal>()};
+constexpr auto kPackTestLeafFields = packFields(
+    {packValue<char>(), packValue<std::int32_t>(), packValue<double>(), packFlag(), packRequiredValue<Decimal>()});
 constexpr PackLayout kPackTestLeafLayoutValue = packLayout(kPackTestLeafFields);
 const PackLayout kPackTestLeafLayout = kPackTestLeafLayoutValue;
 
@@ -204,7 +209,7 @@ bool PackTestLeaf::mark() const noexcept
 
 void PackTestLeaf::setMark(bool value)
 {
-    packSetFlags(handle(), kPackTestLeafLayoutValue, packBit(markBit), value ? packBit(markBit) : 0);
+    packSetFlag(handle(), kPackTestLeafLayoutValue, markBit, value);
 }
 
 const Decimal &PackTestLeaf::margin() const noexcept
@@ -217,15 +222,14 @@ void PackTestLeaf::setMargin(Decimal value)
     packSetRequired<Decimal>(handle(), kPackTestLeafLayoutValue, marginBit, std::move(value));
 }
 
-// An element with a member of every kind, and with two lists, so that one has to
-// move when the other changes its length. The hint is not a multiple of 16 on purpose:
-// the layout has to round it up, or the capacities would be wrong.
+// An element with a member of every kind, and with two lists.
 extern const PackLayout kPackTestElementLayout;
 
 class PackTestElement final : public Packed<kPackTestElementLayout>
 {
   public:
     using Packed::handle;
+    using Packed::Packed;
 
     enum : unsigned
     {
@@ -269,19 +273,11 @@ class PackTestElement final : public Packed<kPackTestElementLayout>
     void setTexts(std::vector<PackTestCounted> values);
 };
 
-constexpr PackField kPackTestElementFields[] = {packRequiredValue<std::int32_t>(),
-                                                packValue<PackTestCounted>(),
-                                                packValue<PackTestLeaf>(),
-                                                packRequiredValue<PackTestLeaf>(),
-                                                packFlag(),
-                                                packValue<PackTestOwner>(),
-                                                packValue<std::int16_t>(),
-                                                packFlag(),
-                                                packFlag(),
-                                                packRequiredValue<Decimal>(),
-                                                packList<PackTestLeaf>(),
-                                                packList<PackTestCounted>()};
-constexpr PackLayout kPackTestElementLayoutValue = packLayout(kPackTestElementFields, 100);
+constexpr auto kPackTestElementFields = packFields(
+    {packRequiredValue<std::int32_t>(), packValue<PackTestCounted>(), packValue<PackTestLeaf>(),
+     packRequiredValue<PackTestLeaf>(), packFlag(), packValue<PackTestOwner>(), packValue<std::int16_t>(), packFlag(),
+     packFlag(), packRequiredValue<Decimal>(), packList<PackTestLeaf>(), packList<PackTestCounted>()});
+constexpr PackLayout kPackTestElementLayoutValue = packLayout(kPackTestElementFields);
 const PackLayout kPackTestElementLayout = kPackTestElementLayoutValue;
 
 const std::int32_t &PackTestElement::count() const noexcept
@@ -331,7 +327,7 @@ bool PackTestElement::chord() const noexcept
 
 void PackTestElement::setChord(bool value)
 {
-    packSetFlags(handle(), kPackTestElementLayoutValue, packBit(chordBit), value ? packBit(chordBit) : 0);
+    packSetFlag(handle(), kPackTestElementLayoutValue, chordBit, value);
 }
 
 OptRef<PackTestOwner> PackTestElement::owner() const noexcept
@@ -356,12 +352,13 @@ void PackTestElement::setWeight(std::optional<std::int16_t> value)
 
 unsigned PackTestElement::kind() const noexcept
 {
-    return packKind(handle(), kPackTestElementLayoutValue, kindBit, 2);
+    return static_cast<unsigned>((packMask(handle(), kPackTestElementLayoutValue) >> kindBit) & 3u);
 }
 
 void PackTestElement::setKind(unsigned value)
 {
-    packSetKind(handle(), kPackTestElementLayoutValue, kindBit, 2, value);
+    packSetFlags(handle(), kPackTestElementLayoutValue, packBit(kindBit) | packBit(kindHighBit),
+                 PackMask{value} << kindBit);
 }
 
 const Decimal &PackTestElement::margin() const noexcept
@@ -404,22 +401,61 @@ void PackTestElement::setTexts(std::vector<PackTestCounted> values)
     packSetList<PackTestCounted>(handle(), kPackTestElementLayoutValue, textsBit, std::move(values));
 }
 
-// An element that only has a list of bytes, so that a test can give its block any
-// size from 17 bytes up: 1 for the mask, 7 unused, 8 for the header, and the
-// items.
+// An element whose members are elements with members of their own, so that there
+// are three levels of blocks.
+extern const PackLayout kPackTestOuterLayout;
+
+class PackTestOuter final : public Packed<kPackTestOuterLayout>
+{
+  public:
+    using Packed::handle;
+    using Packed::Packed;
+
+    enum : unsigned
+    {
+        innerBit = 1,
+        innersBit
+    };
+
+    OptRef<PackTestElement> inner() const noexcept
+    {
+        return packOptional<PackTestElement>(handle(), kPackTestOuterLayout, innerBit);
+    }
+
+    void setInner(std::optional<PackTestElement> value)
+    {
+        packSetOptional<PackTestElement>(handle(), kPackTestOuterLayout, innerBit, std::move(value));
+    }
+
+    std::span<const PackTestElement> inners() const noexcept
+    {
+        return packSpan<PackTestElement>(handle(), kPackTestOuterLayout, innersBit);
+    }
+
+    void addInner(PackTestElement value)
+    {
+        packAdd<PackTestElement>(handle(), kPackTestOuterLayout, innersBit, std::move(value));
+    }
+};
+
+constexpr auto kPackTestOuterFields = packFields({packValue<PackTestElement>(), packList<PackTestElement>()});
+const PackLayout kPackTestOuterLayout = packLayout(kPackTestOuterFields);
+
+// An element that only has a list of bytes.
 extern const PackLayout kPackTestBytesLayout;
 
 class PackTestBytes final : public Packed<kPackTestBytesLayout>
 {
   public:
     using Packed::handle;
+    using Packed::Packed;
 
     std::span<const std::uint8_t> items() const noexcept;
     void add(std::uint8_t value);
 };
 
-constexpr PackField kPackTestBytesFields[] = {packList<std::uint8_t>()};
-constexpr PackLayout kPackTestBytesLayoutValue = packLayout(kPackTestBytesFields, 112);
+constexpr auto kPackTestBytesFields = packFields({packList<std::uint8_t>()});
+constexpr PackLayout kPackTestBytesLayoutValue = packLayout(kPackTestBytesFields);
 const PackLayout kPackTestBytesLayout = kPackTestBytesLayoutValue;
 
 std::span<const std::uint8_t> PackTestBytes::items() const noexcept
@@ -437,12 +473,25 @@ static_assert(sizeof(PackTestElement) == 8 && alignof(PackTestElement) == 8);
 static_assert(std::is_nothrow_move_constructible_v<PackTestElement>);
 static_assert(std::is_nothrow_move_assignable_v<PackTestElement>);
 
-// True when the block has no room that it may grow into.
-template <typename Element> bool packTestIsExact(const Element &element, const PackLayout &layout)
+// True when the element points to a packed block that is in an arena.
+template <typename Element> bool packTestIsInArena(const Element &element, const PackLayout &layout)
 {
-    return element.handle().isHeap() && (packLoadMask(element.handle().block(), layout) & kPackTag) != 0;
+    return element.handle().isPacked() && (packLoadMask(element.handle().pointer(), layout) & kPackTag) != 0;
 }
 
+// True when no member of the element is open. Every member has to be finished.
+bool packTestMembersAreFinished(const PackTestElement &element)
+{
+    bool good = !element.child() || !element.child()->handle().isOpen();
+    good = good && !element.needed().handle().isOpen();
+    for (const PackTestLeaf &leaf : element.leaves())
+    {
+        good = good && !leaf.handle().isOpen();
+    }
+    return good;
+}
+
+// A leaf that is still open, as a new element is.
 PackTestLeaf packTestLeaf(char letter)
 {
     PackTestLeaf leaf;
@@ -450,22 +499,42 @@ PackTestLeaf packTestLeaf(char letter)
     return leaf;
 }
 
-// --- Layouts and capacities -------------------------------------------------
+// A leaf that has a block of its own once it is packed.
+PackTestLeaf packTestWideLeaf(double wide)
+{
+    PackTestLeaf leaf;
+    leaf.setWide(wide);
+    return leaf;
+}
 
-constexpr PackField kPackTestPlainFields[] = {packValue<std::uint8_t>(),  packValue<double>(),
-                                              packValue<std::uint16_t>(), packFlag(),
-                                              packValue<std::uint32_t>(), packList<std::uint16_t>()};
+// The element, packed into the allocator.
+template <typename Element> Element packTestSealed(Element element)
+{
+    PackParsing::seal(element, nullptr);
+    return element;
+}
+
+// --- Layouts ----------------------------------------------------------------
+
+constexpr auto kPackTestPlainFields =
+    packFields({packValue<std::uint8_t>(), packValue<double>(), packValue<std::uint16_t>(), packFlag(),
+                packValue<std::uint32_t>(), packList<std::uint16_t>()});
 constexpr PackLayout kPackTestPlainLayout = packLayout(kPackTestPlainFields);
 
 TEST(LayoutOfAClass, Pack)
 {
     CHECK(kPackTestPlainLayout.fieldCount == 6);
     CHECK(kPackTestPlainLayout.maskBytes == 1);
-    CHECK(kPackTestPlainLayout.hint == 0);
     // Bits 1, 2, 3 and 5 are values, 4 is the flag and 6 is the list.
     CHECK(kPackTestPlainLayout.valueBits == 0b0101110);
     CHECK(kPackTestPlainLayout.listBits == 0b1000000);
     CHECK(kPackTestPlainLayout.inlineBits == 0b0111110);
+    CHECK(kPackTestPlainLayout.requiredBits == 0);
+    // The values that start at a multiple of 1, 2, 4 and 8.
+    CHECK(kPackTestPlainLayout.alignBits[0] == 0b0000010);
+    CHECK(kPackTestPlainLayout.alignBits[1] == 0b0001000);
+    CHECK(kPackTestPlainLayout.alignBits[2] == 0b0100000);
+    CHECK(kPackTestPlainLayout.alignBits[3] == 0b0000100);
 
     // Counted and Owner cannot be in an inline block, and neither can a child
     // element, which may have a pointer.
@@ -473,7 +542,39 @@ TEST(LayoutOfAClass, Pack)
                                    packBit(PackTestElement::neededBit) | packBit(PackTestElement::ownerBit);
     CHECK((kPackTestElementLayoutValue.inlineBits & notInline) == 0);
     CHECK(kPackTestElementLayoutValue.maskBytes == 2);
-    CHECK(kPackTestElementLayoutValue.hint == 112);
+    CHECK(kPackTestElementLayoutValue.requiredBits ==
+          (packBit(PackTestElement::countBit) | packBit(PackTestElement::neededBit) |
+           packBit(PackTestElement::marginBit)));
+}
+
+// In an open block, each value and list has a place of its own, after the header,
+// at a multiple of its alignment, and the places do not overlap.
+TEST(PlacesInAnOpenBlock, Pack)
+{
+    for (const PackLayout *layout : {&kPackTestPlainLayout, &kPackTestElementLayoutValue, &kPackTestLeafLayoutValue})
+    {
+        std::vector<std::pair<std::size_t, std::size_t>> used;
+        for (unsigned bit = 1; bit <= layout->fieldCount; ++bit)
+        {
+            const PackField &field = layout->field(bit);
+            if (field.kind == PackKind::flag)
+            {
+                continue;
+            }
+            const bool isList = field.kind == PackKind::list;
+            const std::size_t size = isList ? sizeof(PackOpenList) : field.size;
+            const std::size_t align = isList ? alignof(PackOpenList) : field.align;
+            CHECK(field.open >= sizeof(PackOpenHeader));
+            CHECK(field.open % align == 0);
+            CHECK(field.open + size <= layout->openBytes);
+            for (const auto &[start, end] : used)
+            {
+                CHECK((field.open >= end || field.open + size <= start));
+            }
+            used.emplace_back(field.open, field.open + size);
+        }
+        CHECK(layout->openBytes % kPackMaxAlign == 0);
+    }
 }
 
 // Holds the members of a class that has too many of them to write out.
@@ -494,85 +595,165 @@ template <std::size_t Count> consteval PackTestFields<Count> packTestFlags()
 
 template <std::size_t Count> inline constexpr PackTestFields<Count> kPackTestFlags = packTestFlags<Count>();
 
-// A mask has to have room for the members and the tag.
-static_assert(packLayout(kPackTestFlags<7>.all).maskBytes == 1);
-static_assert(packLayout(kPackTestFlags<8>.all).maskBytes == 2);
-static_assert(packLayout(kPackTestFlags<15>.all).maskBytes == 2);
-static_assert(packLayout(kPackTestFlags<16>.all).maskBytes == 4);
-static_assert(packLayout(kPackTestFlags<31>.all).maskBytes == 4);
-static_assert(packLayout(kPackTestFlags<32>.all).maskBytes == 8);
-static_assert(packLayout(kPackTestFlags<63>.all).maskBytes == 8);
+template <std::size_t Count> consteval unsigned packTestMaskBytes()
+{
+    const auto fields = packFields(kPackTestFlags<Count>.all);
+    return packLayout(fields).maskBytes;
+}
 
+// A mask has to have room for the members and the tag.
+static_assert(packTestMaskBytes<7>() == 1);
+static_assert(packTestMaskBytes<8>() == 2);
+static_assert(packTestMaskBytes<15>() == 2);
+static_assert(packTestMaskBytes<16>() == 4);
+static_assert(packTestMaskBytes<31>() == 4);
+static_assert(packTestMaskBytes<32>() == 8);
+static_assert(packTestMaskBytes<63>() == 8);
+
+// --- Values of odd sizes ----------------------------------------------------
+
+struct PackTestThree
+{
+    std::uint8_t b[3];
+
+    bool operator==(const PackTestThree &) const noexcept = default;
+};
+
+struct PackTestSix
+{
+    std::uint16_t h[3];
+
+    bool operator==(const PackTestSix &) const noexcept = default;
+};
+
+struct PackTestTwelve
+{
+    std::uint32_t w[3];
+
+    bool operator==(const PackTestTwelve &) const noexcept = default;
+};
+
+struct PackTestTwentyFour
+{
+    std::uint64_t q[3];
+
+    bool operator==(const PackTestTwentyFour &) const noexcept = default;
+};
+
+static_assert(sizeof(PackTestThree) == 3 && alignof(PackTestThree) == 1);
+static_assert(sizeof(PackTestSix) == 6 && alignof(PackTestSix) == 2);
+static_assert(sizeof(PackTestTwelve) == 12 && alignof(PackTestTwelve) == 4);
+static_assert(sizeof(PackTestTwentyFour) == 24 && alignof(PackTestTwentyFour) == 8);
+
+// An element with values of every alignment, in an order that is not the order of
+// their alignments, values that are not trivial and one that may not be moved as
+// bytes, and three lists. Its getters and setters are left out: the tests call
+// the functions of Pack.h with the bits.
+extern const PackLayout kPackTestMixedLayout;
+
+class PackTestMixed final : public Packed<kPackTestMixedLayout>
+{
+  public:
+    using Packed::handle;
+    using Packed::Packed;
+
+    enum : unsigned
+    {
+        twelveBit = 1,
+        byteBit,
+        countedBit,
+        threeBit,
+        sixBit,
+        flagBit,
+        realBit,
+        ownerBit,
+        halfBit,
+        twentyFourBit,
+        threesBit,
+        countedsBit,
+        halvesBit
+    };
+
+    static constexpr unsigned lastValueBit = twentyFourBit;
+};
+
+constexpr auto kPackTestMixedFields =
+    packFields({packValue<PackTestTwelve>(), packValue<std::uint8_t>(), packValue<PackTestCounted>(),
+                packValue<PackTestThree>(), packValue<PackTestSix>(), packFlag(), packValue<double>(),
+                packValue<PackTestOwner>(), packValue<std::uint16_t>(), packValue<PackTestTwentyFour>(),
+                packList<PackTestThree>(), packList<PackTestCounted>(), packList<std::uint16_t>()});
+constexpr PackLayout kPackTestMixedLayoutValue = packLayout(kPackTestMixedFields);
+const PackLayout kPackTestMixedLayout = kPackTestMixedLayoutValue;
+
+// The places of the members of a packed block, worked out one member at a time,
+// as the top of Pack.h describes them. counts[bit] is the length of a list.
+struct PackTestPlaces
+{
+    std::size_t offset[64] = {};
+    std::size_t valueEnd = 0;
+    std::size_t size = 0;
+};
+
+std::size_t packTestRoundUp(std::size_t n, std::size_t step)
+{
+    while (n % step != 0)
+    {
+        ++n;
+    }
+    return n;
+}
+
+PackTestPlaces packTestReferencePlaces(const PackLayout &layout, PackMask mask, const std::uint32_t *counts)
+{
+    PackTestPlaces places;
+    std::size_t end = layout.maskBytes;
+    for (const std::size_t align : {1u, 2u, 4u, 8u})
+    {
+        for (unsigned bit = 1; bit <= layout.fieldCount; ++bit)
+        {
+            const PackField &field = layout.field(bit);
+            if (field.kind == PackKind::value && field.align == align && (mask & packBit(bit)) != 0)
+            {
+                places.offset[bit] = packTestRoundUp(end, align);
+                end = places.offset[bit] + field.size;
+            }
+        }
+    }
+    places.valueEnd = end;
+    for (unsigned bit = 1; bit <= layout.fieldCount; ++bit)
+    {
+        const PackField &field = layout.field(bit);
+        if (field.kind == PackKind::list && (mask & packBit(bit)) != 0)
+        {
+            const std::size_t header = packTestRoundUp(end, 8);
+            places.offset[bit] = header + 8;
+            end = header + 8 + std::size_t{counts[bit]} * field.size;
+        }
+    }
+    places.size = end;
+    return places;
+}
+
+// Every mask of the values and the flag. An absent value has the place where it
+// would go.
 TEST(PlaceOfAValueForEveryMask, Pack)
 {
-    constexpr unsigned fieldCount = 5;
-    constexpr std::array<std::size_t, fieldCount> sizes = {1, 8, 2, 0, 4};
+    constexpr const PackLayout &layout = kPackTestMixedLayoutValue;
+    constexpr std::uint32_t noCounts[64] = {};
     bool good = true;
-    for (PackMask mask = 0; mask < 64; mask += 2)
+    for (PackMask values = 0; values < (PackMask{1} << PackTestMixed::lastValueBit); ++values)
     {
-        std::size_t end = 1;
-        for (unsigned bit = 1; bit <= fieldCount; ++bit)
+        const PackMask mask = values << 1;
+        for (unsigned bit = 1; bit <= PackTestMixed::lastValueBit; ++bit)
         {
-            const std::size_t size = sizes[bit - 1];
-            if (size == 0)
+            if (bit == PackTestMixed::flagBit)
             {
                 continue;
             }
-            std::size_t place = end;
-            while (place % size != 0)
-            {
-                ++place;
-            }
-            good = good && packValueOffset(mask, kPackTestPlainLayout, bit) == place;
-            if ((mask & packBit(bit)) != 0)
-            {
-                end = place + size;
-            }
+            const PackTestPlaces places = packTestReferencePlaces(layout, mask | packBit(bit), noCounts);
+            good = good && packValueOffset(mask, layout, bit) == places.offset[bit];
         }
-        good = good && packValueEnd(mask, kPackTestPlainLayout) == end;
-    }
-    CHECK(good);
-}
-
-TEST(CapacitySteps, Pack)
-{
-    CHECK(packSizeClass(1) == 16);
-    CHECK(packSizeClass(16) == 16);
-    CHECK(packSizeClass(17) == 32);
-    CHECK(packSizeClass(64) == 64);
-    CHECK(packSizeClass(65) == 96);
-    CHECK(packSizeClass(97) == 144);
-    // Where the next step would not fit in a size_t, the size is its own step.
-    constexpr std::size_t huge = std::numeric_limits<std::size_t>::max() - 100;
-    CHECK(packSizeClass(huge) == huge);
-
-    // The first block has the capacity of the hint, and larger ones use the
-    // steps.
-    CHECK(packCapacity(3, kPackTestElementLayoutValue) == 112);
-    CHECK(packCapacity(112, kPackTestElementLayoutValue) == 112);
-    CHECK(packCapacity(113, kPackTestElementLayoutValue) == 144);
-}
-
-// A block does not store its capacity, which is only safe with these two
-// properties. Pack.h explains why, at packCapacity.
-TEST(CapacityCanBeWorkedOutAgain, Pack)
-{
-    constexpr std::array<PackLayout, 8> layouts = {
-        packLayout(kPackTestPlainFields, 0),   packLayout(kPackTestPlainFields, 1),
-        packLayout(kPackTestPlainFields, 40),  packLayout(kPackTestPlainFields, 64),
-        packLayout(kPackTestPlainFields, 100), packLayout(kPackTestPlainFields, 105),
-        packLayout(kPackTestPlainFields, 200), packLayout(kPackTestPlainFields, 1000)};
-    bool good = true;
-    for (const PackLayout &layout : layouts)
-    {
-        std::size_t last = 0;
-        for (std::size_t size = 1; size < 3000; ++size)
-        {
-            const std::size_t capacity = packCapacity(size, layout);
-            good = good && capacity >= size && capacity >= last;
-            good = good && packCapacity(capacity, layout) == capacity;
-            last = capacity;
-        }
+        good = good && packValueEnd(mask, layout) == packTestReferencePlaces(layout, mask, noCounts).valueEnd;
     }
     CHECK(good);
 }
@@ -584,76 +765,102 @@ TEST(StatesOfTheHandle, Pack)
     PackTestLeaf leaf;
     CHECK(leaf.handle().isEmpty());
     CHECK(!leaf.handle().isInline());
-    CHECK(!leaf.handle().isHeap());
-    CHECK(leaf.handle().block() == nullptr);
+    CHECK(!leaf.handle().isOpen());
+    CHECK(!leaf.handle().isPacked());
+    CHECK(!leaf.handle().hasMemory());
     CHECK(!leaf.letter());
     CHECK(!leaf.mark());
 
-    // The mask, the letter, two unused bytes, and the number: 8 bytes. The number
-    // comes first, so the letter has to go in front of it.
+    // A setter opens the element.
     leaf.setNumber(70000);
     leaf.setLetter('a');
     leaf.setMark(true);
-    CHECK(leaf.handle().isInline());
-    CHECK(!leaf.handle().isEmpty());
-    CHECK(!leaf.handle().isHeap());
+    CHECK(leaf.handle().isOpen());
+    CHECK(!leaf.handle().isInline());
+    CHECK(!leaf.handle().isPacked());
     CHECK(leaf.letter() == 'a');
     CHECK(leaf.number() == 70000);
     CHECK(leaf.mark());
 
-    // Removing the last member makes the element empty again.
+    // The mask, the letter, two unused bytes, and the number: 8 bytes, which fit
+    // in the handle.
+    PackParsing::seal(leaf, nullptr);
+    CHECK(leaf.handle().isInline());
+    CHECK(!leaf.handle().isOpen());
+    CHECK(!leaf.handle().hasMemory());
+    CHECK(leaf.letter() == 'a');
+    CHECK(leaf.number() == 70000);
+    CHECK(leaf.mark());
+
+    // Removing a member opens it again. Removing the last one leaves it open,
+    // and packing it then makes it empty.
     leaf.setLetter(std::nullopt);
+    CHECK(leaf.handle().isOpen());
     CHECK(leaf.number() == 70000);
     leaf.setNumber(std::nullopt);
     CHECK(leaf.mark());
     leaf.setMark(false);
-    CHECK(leaf.handle().isEmpty());
+    CHECK(leaf.handle().isOpen());
+    CHECK(packMask(leaf.handle(), kPackTestLeafLayoutValue) == 0);
     CHECK(leaf == PackTestLeaf{});
+    PackParsing::seal(leaf, nullptr);
+    CHECK(leaf.handle().isEmpty());
 }
 
 TEST(InlineElementsDoNotAllocate, Pack)
 {
-    PackTestLeaf leaf;
+    PackTestLeaf leaf = packTestLeaf('a');
+    leaf.setNumber(5);
+    leaf.setMark(true);
+    // Packing gives the open block back, and the inline block is in the handle.
+    const std::int64_t live = packTestLive();
+    CHECK(packTestAllocations([&leaf] { PackParsing::seal(leaf, nullptr); }) == 0);
+    CHECK(packTestLive() == live - 1);
+    CHECK(leaf.handle().isInline());
+
     PackTestLeaf copy;
     const std::int64_t allocations = packTestAllocations([&leaf, &copy] {
-        leaf.setLetter('a');
-        leaf.setNumber(5);
-        leaf.setMark(true);
-        copy = leaf;
-        leaf.setLetter(std::nullopt);
+        copy = PackTestLeaf{kPackPackedCopy, leaf};
+        PackTestLeaf moved = std::move(leaf);
+        leaf = std::move(moved);
     });
     CHECK(allocations == 0);
+    CHECK(copy.handle().isInline());
+    CHECK(copy == leaf);
     CHECK(copy.letter() == 'a');
     CHECK(copy.number() == 5);
-    CHECK(leaf.number() == 5);
+    CHECK(copy.mark());
+
+    // A setter needs an open block, even when the value would fit inline.
+    CHECK(packTestAllocations([&copy] { copy.setLetter('b'); }) == 1);
+    CHECK(copy.handle().isOpen());
+    CHECK(copy.letter() == 'b');
+    CHECK(leaf.letter() == 'a');
 }
 
-TEST(FromInlineToTheHeapAndBack, Pack)
+TEST(FromInlineToAPointerAndBack, Pack)
 {
-    PackTestLeaf leaf;
-    leaf.setLetter('a');
+    PackTestLeaf leaf = packTestLeaf('a');
     leaf.setMark(true);
-    const std::int64_t before = gPackTestLive;
+    PackParsing::seal(leaf, nullptr);
+    CHECK(leaf.handle().isInline());
+    const std::int64_t before = packTestLive();
 
     leaf.setWide(2.5);
-    const std::int64_t onHeap = gPackTestLive - before;
-    CHECK(onHeap == 1);
-    CHECK(leaf.handle().isHeap());
+    PackParsing::seal(leaf, nullptr);
+    CHECK(leaf.handle().isPacked());
+    CHECK(packTestLive() - before == 1);
+    CHECK(!packTestIsInArena(leaf, kPackTestLeafLayoutValue));
     CHECK(leaf.letter() == 'a');
     CHECK(leaf.mark());
     CHECK(leaf.wide() == 2.5);
 
-    // Without the double the block would fit in the handle, but it stays where it
-    // is until the element is handed to a parent or copied.
+    // Without the double the block fits in the handle again.
     leaf.setWide(std::nullopt);
-    CHECK(leaf.handle().isHeap());
-    const PackTestLeaf copy = leaf;
-    CHECK(copy.handle().isInline());
-    CHECK(copy == leaf);
-
-    leaf.packTrimForParent();
+    CHECK(leaf.handle().isOpen());
+    PackParsing::seal(leaf, nullptr);
     CHECK(leaf.handle().isInline());
-    CHECK(leaf == copy);
+    CHECK(packTestLive() == before);
     CHECK(leaf.letter() == 'a');
     CHECK(leaf.mark());
 }
@@ -686,7 +893,7 @@ struct PackTestSmall
     inline static std::int64_t alive = 0;
 };
 
-constexpr PackField kPackTestSmallFields[] = {packValue<char>(), packValue<PackTestSmall>()};
+constexpr auto kPackTestSmallFields = packFields({packValue<char>(), packValue<PackTestSmall>()});
 constexpr PackLayout kPackTestSmallLayoutValue = packLayout(kPackTestSmallFields);
 extern const PackLayout kPackTestSmallLayout;
 const PackLayout kPackTestSmallLayout = kPackTestSmallLayoutValue;
@@ -695,6 +902,7 @@ class PackTestSmallHolder final : public Packed<kPackTestSmallLayout>
 {
   public:
     using Packed::handle;
+    using Packed::Packed;
 };
 
 TEST(ValueThatIsNotTrivialIsNeverInline, Pack)
@@ -706,14 +914,15 @@ TEST(ValueThatIsNotTrivialIsNeverInline, Pack)
             if (letterFirst)
             {
                 packSet<char>(element.handle(), kPackTestSmallLayoutValue, 1, 'a');
+                PackParsing::seal(element, nullptr);
                 CHECK(element.handle().isInline());
             }
             packSet<PackTestSmall>(element.handle(), kPackTestSmallLayoutValue, 2, PackTestSmall{});
-            CHECK(element.handle().isHeap());
-            element.packTrimForParent();
-            CHECK(element.handle().isHeap());
-            const PackTestSmallHolder copy = element;
-            CHECK(copy.handle().isHeap());
+            CHECK(element.handle().isOpen());
+            PackParsing::seal(element, nullptr);
+            CHECK(element.handle().isPacked());
+            const PackTestSmallHolder copy{kPackPackedCopy, element};
+            CHECK(copy.handle().isPacked());
             CHECK(copy == element);
             CHECK(PackTestSmall::alive == 2);
         }
@@ -721,47 +930,174 @@ TEST(ValueThatIsNotTrivialIsNeverInline, Pack)
     }
 }
 
-// Only the flag is left in the heap block, and then nothing.
-TEST(HeapBlockIsFreedWithItsLastMember, Pack)
+TEST(BlockIsFreedWithItsLastMember, Pack)
 {
     PackTestLeaf leaf;
-    const std::int64_t before = gPackTestLive;
+    const std::int64_t before = packTestLive();
     leaf.setWide(2.5);
     leaf.setMark(true);
+    PackParsing::seal(leaf, nullptr);
+    CHECK(leaf.handle().isPacked());
     leaf.setWide(std::nullopt);
-    const bool keptTheFlag = leaf.mark() && leaf.handle().isHeap();
+    const bool keptTheFlag = leaf.mark() && leaf.handle().isOpen();
     leaf.setMark(false);
-    const std::int64_t after = gPackTestLive;
+    PackParsing::seal(leaf, nullptr);
     CHECK(keptTheFlag);
     CHECK(leaf.handle().isEmpty());
-    CHECK(after == before);
+    CHECK(packTestLive() == before);
 }
 
-// --- Growing and trimming ---------------------------------------------------
+// A class with 40 flags has a mask of 8 bytes, and an inline block that only has
+// the mask.
+extern const PackLayout kPackTestFlagsLayout;
 
-TEST(MembersAddedInOrderDoNotMove, Pack)
+class PackTestFlagsOnly final : public Packed<kPackTestFlagsLayout>
+{
+  public:
+    using Packed::handle;
+    using Packed::Packed;
+};
+
+constexpr auto kPackTestFlagsFields = packFields(kPackTestFlags<40>.all);
+const PackLayout kPackTestFlagsLayout = packLayout(kPackTestFlagsFields);
+
+TEST(FlagsFillAnInlineMask, Pack)
+{
+    CHECK(kPackTestFlagsLayout.maskBytes == 8);
+    constexpr PackMask chosen = packBit(1) | packBit(8) | packBit(17) | packBit(33) | packBit(40);
+    PackTestFlagsOnly element;
+    packSetFlags(element.handle(), kPackTestFlagsLayout, chosen, chosen);
+    PackParsing::seal(element, nullptr);
+    CHECK(element.handle().isInline());
+    CHECK(packMask(element.handle(), kPackTestFlagsLayout) == chosen);
+    const PackTestFlagsOnly copy{kPackPackedCopy, element};
+    CHECK(copy.handle().isInline());
+    CHECK(copy == element);
+
+    packSetFlag(element.handle(), kPackTestFlagsLayout, 40, false);
+    CHECK(element != copy);
+    CHECK(packMask(element.handle(), kPackTestFlagsLayout) == (chosen & ~packBit(40)));
+    packSetFlags(element.handle(), kPackTestFlagsLayout, chosen, 0);
+    PackParsing::seal(element, nullptr);
+    CHECK(element.handle().isEmpty());
+}
+
+// --- An open element --------------------------------------------------------
+
+// A reference to a member of an open element stays valid while other members are
+// set, as it would with ordinary data members.
+TEST(ReferencesStayValidWhileOtherMembersChange, Pack)
+{
+    for (const bool withContext : {false, true})
+    {
+        PackContext context;
+        PackTestElement element = withContext ? PackTestElement{context} : PackTestElement{};
+        element.setText(PackTestCounted{1});
+        element.setWeight(std::int16_t{9});
+        element.setChild(packTestWideLeaf(0.5));
+        element.addText(PackTestCounted{2});
+        element.addText(PackTestCounted{3});
+
+        const PackTestCounted &text = *element.text();
+        const OptRef<std::int16_t> weight = element.weight();
+        const OptRef<PackTestLeaf> child = element.child();
+        const std::span<const PackTestCounted> texts = element.texts();
+
+        element.setCount(4);
+        element.setNeeded(packTestLeaf('n'));
+        element.setChord(true);
+        element.setOwner(PackTestOwner{5});
+        element.setKind(3);
+        element.setMargin(Decimal{1.5});
+        for (int i = 0; i < 100; ++i)
+        {
+            element.addLeaf(packTestWideLeaf(i));
+        }
+        element.setLeaves({packTestLeaf('x'), packTestLeaf('y')});
+        element.setOwner(std::nullopt);
+
+        CHECK(&text == &*element.text());
+        CHECK(text.value() == 1);
+        CHECK(&*weight == &*element.weight());
+        CHECK(*weight == 9);
+        CHECK(&*child == &*element.child());
+        CHECK(child->wide() == 0.5);
+        CHECK(texts.data() == element.texts().data());
+        CHECK(texts[1].value() == 3);
+        CHECK(element.leaves()[1].letter() == 'y');
+        CHECK(PackTestCounted::misplaced == 0);
+    }
+}
+
+// The same for values of every alignment and lists of odd sizes.
+TEST(ReferencesToValuesOfEveryAlignmentStayValid, Pack)
+{
+    constexpr const PackLayout &layout = kPackTestMixedLayoutValue;
+    PackTestMixed element;
+    PackHandle &handle = element.handle();
+    packSet<PackTestCounted>(handle, layout, PackTestMixed::countedBit, PackTestCounted{7});
+    packSet<PackTestThree>(handle, layout, PackTestMixed::threeBit, PackTestThree{{1, 2, 3}});
+    packSet<PackTestTwentyFour>(handle, layout, PackTestMixed::twentyFourBit, PackTestTwentyFour{{4, 5, 6}});
+    packAdd<std::uint16_t>(handle, layout, PackTestMixed::halvesBit, std::uint16_t{8});
+    const PackTestCounted &counted = *packOptional<PackTestCounted>(handle, layout, PackTestMixed::countedBit);
+    const PackTestThree &three = *packOptional<PackTestThree>(handle, layout, PackTestMixed::threeBit);
+    const PackTestTwentyFour &twentyFour =
+        *packOptional<PackTestTwentyFour>(handle, layout, PackTestMixed::twentyFourBit);
+    const std::uint16_t &half = packSpan<std::uint16_t>(handle, layout, PackTestMixed::halvesBit)[0];
+
+    packSet<PackTestTwelve>(handle, layout, PackTestMixed::twelveBit, PackTestTwelve{{9, 9, 9}});
+    packSet<std::uint8_t>(handle, layout, PackTestMixed::byteBit, std::uint8_t{1});
+    packSet<PackTestSix>(handle, layout, PackTestMixed::sixBit, PackTestSix{{2, 2, 2}});
+    packSetFlag(handle, layout, PackTestMixed::flagBit, true);
+    packSet<double>(handle, layout, PackTestMixed::realBit, 2.5);
+    packSet<PackTestOwner>(handle, layout, PackTestMixed::ownerBit, PackTestOwner{3});
+    packSet<std::uint16_t>(handle, layout, PackTestMixed::halfBit, std::uint16_t{4});
+    for (std::uint8_t i = 0; i < 50; ++i)
+    {
+        packAdd<PackTestThree>(handle, layout, PackTestMixed::threesBit, PackTestThree{{i, i, i}});
+        packAdd<PackTestCounted>(handle, layout, PackTestMixed::countedsBit, PackTestCounted{i});
+    }
+    packErase(handle, layout, PackTestMixed::twelveBit);
+    packErase(handle, layout, PackTestMixed::threesBit);
+
+    CHECK(&counted == &*packOptional<PackTestCounted>(handle, layout, PackTestMixed::countedBit));
+    CHECK(counted.value() == 7);
+    CHECK(three == PackTestThree{{1, 2, 3}});
+    CHECK(twentyFour == PackTestTwentyFour{{4, 5, 6}});
+    CHECK(half == 8);
+    CHECK(&half == packSpan<std::uint16_t>(handle, layout, PackTestMixed::halvesBit).data());
+    CHECK(PackTestCounted::misplaced == 0);
+}
+
+TEST(SettingValuesOfAnOpenElementDoesNotAllocate, Pack)
 {
     PackTestElement element;
     element.setText(PackTestCounted{1});
-    const std::byte *const block = element.handle().block();
+    const std::byte *const block = element.handle().pointer();
 
-    PackTestLeaf leaf = packTestLeaf('a');
-    const std::int64_t allocations = packTestAllocations([&element, &leaf] {
-        element.setNeeded(leaf);
+    PackTestLeaf needed = packTestSealed(packTestLeaf('a'));
+    PackTestCounted text{2};
+    const std::int64_t allocations = packTestAllocations([&element, &needed, &text] {
+        element.setNeeded(std::move(needed));
         element.setChord(true);
         element.setWeight(std::int16_t{9});
-        element.addLeaf(leaf);
-        element.addLeaf(leaf);
-        element.addLeaf(leaf);
+        element.setCount(3);
+        element.setText(std::move(text));
+        element.setText(std::nullopt);
     });
     CHECK(allocations == 0);
-    CHECK(element.handle().block() == block);
-    CHECK(element.text()->value() == 1);
-    CHECK(element.leaves().size() == 3);
-    CHECK(element.leaves()[2] == leaf);
+    CHECK(element.handle().pointer() == block);
+
+    // A list has memory of its own, and the block stays where it is.
+    element.addLeaf(packTestLeaf('b'));
+    element.addLeaf(packTestLeaf('c'));
+    CHECK(element.handle().pointer() == block);
+    CHECK(element.needed().letter() == 'a');
+    CHECK(element.leaves().size() == 2);
+    CHECK(element.leaves()[1].letter() == 'c');
 }
 
-TEST(BlockGrowsPastTheHint, Pack)
+TEST(ListGrowsInFewSteps, Pack)
 {
     PackTestBytes bytes;
     std::int64_t allocations = 0;
@@ -773,58 +1109,41 @@ TEST(BlockGrowsPastTheHint, Pack)
                bytes.items().back() == static_cast<std::uint8_t>(i);
     }
     CHECK(good);
-    // The capacities are 112, 144, 224, 336, 512, 768 and 1152.
-    CHECK(allocations == 7);
-}
+    // The open block, and memory for the items that doubles each time.
+    CHECK(allocations <= 10);
 
-// A block is replaced with an exact one when that saves 48 bytes. The capacity is
-// 112 here, so that is at a size of 64, which is 48 items.
-TEST(TrimSavesAtLeast48Bytes, Pack)
-{
-    for (const bool worthIt : {true, false})
+    PackParsing::seal(bytes, nullptr);
+    CHECK(bytes.handle().isPacked());
+    good = bytes.items().size() == 1000;
+    for (unsigned i = 0; good && i < 1000; ++i)
     {
-        const std::size_t count = worthIt ? 48 : 49;
-        PackTestBytes bytes;
-        for (std::size_t i = 0; i < count; ++i)
-        {
-            bytes.add(static_cast<std::uint8_t>(i));
-        }
-        CHECK(!packTestIsExact(bytes, kPackTestBytesLayoutValue));
-        const PackTestBytes copy = bytes;
-        const std::byte *const block = bytes.handle().block();
-
-        const std::int64_t allocations = packTestAllocations([&bytes] { bytes.packTrimForParent(); });
-        CHECK(allocations == (worthIt ? 1 : 0));
-        CHECK((bytes.handle().block() != block) == worthIt);
-        CHECK(packTestIsExact(bytes, kPackTestBytesLayoutValue));
-        CHECK(bytes == copy);
-
-        // The block counts as full now, and a second trim does not do anything.
-        CHECK(packTestAllocations([&bytes] { bytes.packTrimForParent(); }) == 0);
-        bytes.add(1);
-        CHECK(!packTestIsExact(bytes, kPackTestBytesLayoutValue));
-        CHECK(bytes.items().size() == count + 1);
+        good = bytes.items()[i] == static_cast<std::uint8_t>(i);
     }
+    CHECK(good);
+    bytes.add(7);
+    CHECK(bytes.items().size() == 1001);
+    CHECK(bytes.items()[999] == static_cast<std::uint8_t>(999));
+    CHECK(bytes.items()[1000] == 7);
 }
 
-TEST(ChildIsTrimmedWhenItGetsAParent, Pack)
+TEST(ChildIsPackedWhenItGetsAParent, Pack)
 {
-    PackTestLeaf leaf;
-    leaf.setWide(2.5);
-    leaf.setLetter('a');
-    leaf.setWide(std::nullopt);
-    CHECK(leaf.handle().isHeap());
+    PackTestLeaf leaf = packTestLeaf('a');
+    CHECK(leaf.handle().isOpen());
 
     PackTestElement element;
     element.setChild(std::move(leaf));
     CHECK(element.child()->handle().isInline());
     CHECK(element.child()->letter() == 'a');
+    element.setNeeded(packTestWideLeaf(1.5));
+    CHECK(element.needed().handle().isPacked());
+    CHECK(!packTestIsInArena(element.needed(), kPackTestLeafLayoutValue));
+    CHECK(element.needed().wide() == 1.5);
 
     for (const bool add : {true, false})
     {
-        PackTestLeaf item;
+        PackTestLeaf item = packTestLeaf('b');
         item.setWide(2.5);
-        item.setLetter('b');
         item.setWide(std::nullopt);
         if (add)
         {
@@ -840,6 +1159,281 @@ TEST(ChildIsTrimmedWhenItGetsAParent, Pack)
         CHECK(element.leaves()[0].handle().isInline());
         CHECK(element.leaves()[0].letter() == 'b');
     }
+    CHECK(packTestMembersAreFinished(element));
+}
+
+// --- Packed blocks ----------------------------------------------------------
+
+// The content of a PackTestMixed, in ordinary members.
+struct PackTestMixedShadow
+{
+    std::optional<PackTestTwelve> twelve;
+    std::optional<std::uint8_t> byte;
+    std::optional<int> counted;
+    std::optional<PackTestThree> three;
+    std::optional<PackTestSix> six;
+    bool flag = false;
+    std::optional<double> real;
+    std::optional<int> owner;
+    std::optional<std::uint16_t> half;
+    std::optional<PackTestTwentyFour> twentyFour;
+    std::vector<PackTestThree> threes;
+    std::vector<int> counteds;
+    std::vector<std::uint16_t> halves;
+};
+
+// Bit b - 1 of `values` says whether the member with bit b is present. `lists`
+// chooses the lengths of the lists.
+PackTestMixedShadow packTestMixedShadow(unsigned values, unsigned lists)
+{
+    const auto has = [values](unsigned bit) { return ((values >> (bit - 1)) & 1u) != 0; };
+    const auto n = static_cast<std::uint8_t>(values * 7 + 1);
+    PackTestMixedShadow shadow;
+    if (has(PackTestMixed::twelveBit))
+    {
+        shadow.twelve = PackTestTwelve{{n, 70000u + n, 3}};
+    }
+    if (has(PackTestMixed::byteBit))
+    {
+        shadow.byte = n;
+    }
+    if (has(PackTestMixed::countedBit))
+    {
+        shadow.counted = 1000 + n;
+    }
+    if (has(PackTestMixed::threeBit))
+    {
+        shadow.three = PackTestThree{{n, 2, static_cast<std::uint8_t>(n + 1)}};
+    }
+    if (has(PackTestMixed::sixBit))
+    {
+        shadow.six = PackTestSix{{n, 600, 7}};
+    }
+    shadow.flag = has(PackTestMixed::flagBit);
+    if (has(PackTestMixed::realBit))
+    {
+        shadow.real = n + 0.25;
+    }
+    if (has(PackTestMixed::ownerBit))
+    {
+        shadow.owner = 2000 + n;
+    }
+    if (has(PackTestMixed::halfBit))
+    {
+        shadow.half = static_cast<std::uint16_t>(40000 + n);
+    }
+    if (has(PackTestMixed::twentyFourBit))
+    {
+        shadow.twentyFour = PackTestTwentyFour{{n, 1ull << 40, 9}};
+    }
+    for (unsigned i = 0; i < lists % 3; ++i)
+    {
+        shadow.threes.push_back(PackTestThree{{static_cast<std::uint8_t>(i), n, 5}});
+    }
+    for (unsigned i = 0; i < lists / 3 % 3; ++i)
+    {
+        shadow.counteds.push_back(static_cast<int>(3000 + i));
+    }
+    for (unsigned i = 0; i < lists / 9 % 3; ++i)
+    {
+        shadow.halves.push_back(static_cast<std::uint16_t>(i + n));
+    }
+    return shadow;
+}
+
+// Sets the members from the last bit to the first.
+void packTestFill(PackTestMixed &element, const PackTestMixedShadow &shadow)
+{
+    constexpr const PackLayout &layout = kPackTestMixedLayoutValue;
+    PackHandle &handle = element.handle();
+    for (const std::uint16_t half : shadow.halves)
+    {
+        packAdd<std::uint16_t>(handle, layout, PackTestMixed::halvesBit, std::uint16_t{half});
+    }
+    for (const int counted : shadow.counteds)
+    {
+        packAdd<PackTestCounted>(handle, layout, PackTestMixed::countedsBit, PackTestCounted{counted});
+    }
+    for (const PackTestThree &three : shadow.threes)
+    {
+        packAdd<PackTestThree>(handle, layout, PackTestMixed::threesBit, PackTestThree{three});
+    }
+    if (shadow.twentyFour)
+    {
+        packSet<PackTestTwentyFour>(handle, layout, PackTestMixed::twentyFourBit,
+                                    PackTestTwentyFour{*shadow.twentyFour});
+    }
+    if (shadow.half)
+    {
+        packSet<std::uint16_t>(handle, layout, PackTestMixed::halfBit, std::uint16_t{*shadow.half});
+    }
+    if (shadow.owner)
+    {
+        packSet<PackTestOwner>(handle, layout, PackTestMixed::ownerBit, PackTestOwner{*shadow.owner});
+    }
+    if (shadow.real)
+    {
+        packSet<double>(handle, layout, PackTestMixed::realBit, double{*shadow.real});
+    }
+    packSetFlag(handle, layout, PackTestMixed::flagBit, shadow.flag);
+    if (shadow.six)
+    {
+        packSet<PackTestSix>(handle, layout, PackTestMixed::sixBit, PackTestSix{*shadow.six});
+    }
+    if (shadow.three)
+    {
+        packSet<PackTestThree>(handle, layout, PackTestMixed::threeBit, PackTestThree{*shadow.three});
+    }
+    if (shadow.counted)
+    {
+        packSet<PackTestCounted>(handle, layout, PackTestMixed::countedBit, PackTestCounted{*shadow.counted});
+    }
+    if (shadow.byte)
+    {
+        packSet<std::uint8_t>(handle, layout, PackTestMixed::byteBit, std::uint8_t{*shadow.byte});
+    }
+    if (shadow.twelve)
+    {
+        packSet<PackTestTwelve>(handle, layout, PackTestMixed::twelveBit, PackTestTwelve{*shadow.twelve});
+    }
+}
+
+bool packTestMatches(const PackTestMixed &element, const PackTestMixedShadow &shadow)
+{
+    constexpr const PackLayout &layout = kPackTestMixedLayoutValue;
+    const PackHandle &handle = element.handle();
+    const OptRef<PackTestCounted> counted = packOptional<PackTestCounted>(handle, layout, PackTestMixed::countedBit);
+    const OptRef<PackTestOwner> owner = packOptional<PackTestOwner>(handle, layout, PackTestMixed::ownerBit);
+    bool good = packOptional<PackTestTwelve>(handle, layout, PackTestMixed::twelveBit) == shadow.twelve &&
+                packOptional<std::uint8_t>(handle, layout, PackTestMixed::byteBit) == shadow.byte &&
+                counted.has_value() == shadow.counted.has_value() &&
+                (!counted || counted->value() == *shadow.counted) &&
+                packOptional<PackTestThree>(handle, layout, PackTestMixed::threeBit) == shadow.three &&
+                packOptional<PackTestSix>(handle, layout, PackTestMixed::sixBit) == shadow.six &&
+                packHas(handle, layout, PackTestMixed::flagBit) == shadow.flag &&
+                packOptional<double>(handle, layout, PackTestMixed::realBit) == shadow.real &&
+                owner.has_value() == shadow.owner.has_value() && (!owner || owner->value() == *shadow.owner) &&
+                packOptional<std::uint16_t>(handle, layout, PackTestMixed::halfBit) == shadow.half &&
+                packOptional<PackTestTwentyFour>(handle, layout, PackTestMixed::twentyFourBit) == shadow.twentyFour &&
+                std::ranges::equal(packSpan<PackTestThree>(handle, layout, PackTestMixed::threesBit), shadow.threes) &&
+                std::ranges::equal(packSpan<std::uint16_t>(handle, layout, PackTestMixed::halvesBit), shadow.halves);
+    const std::span<const PackTestCounted> counteds =
+        packSpan<PackTestCounted>(handle, layout, PackTestMixed::countedsBit);
+    good = good && counteds.size() == shadow.counteds.size();
+    for (std::size_t i = 0; good && i < counteds.size(); ++i)
+    {
+        good = counteds[i].value() == shadow.counteds[i];
+    }
+    return good;
+}
+
+// True when the value `bit` of a packed block is at the place that `places` says.
+template <typename T>
+bool packTestIsAt(const PackHandle &handle, const PackBlock &block, unsigned bit, const PackTestPlaces &places)
+{
+    const T *const value = packFind<T>(handle, kPackTestMixedLayoutValue, bit);
+    return value == nullptr || reinterpret_cast<const std::byte *>(value) == block.at + places.offset[bit];
+}
+
+// True when every member of a packed element is where the top of Pack.h says, and
+// the block is inline exactly when it fits in the handle.
+bool packTestHasTheDescribedLayout(const PackTestMixed &element)
+{
+    constexpr const PackLayout &layout = kPackTestMixedLayoutValue;
+    const PackHandle &handle = element.handle();
+    const PackBlock block = packBlock(handle, layout);
+    if (block.isOpen)
+    {
+        return false;
+    }
+    if (block.at == nullptr)
+    {
+        return handle.isEmpty();
+    }
+    std::uint32_t counts[64] = {};
+    for (const unsigned list : {PackTestMixed::threesBit, PackTestMixed::countedsBit, PackTestMixed::halvesBit})
+    {
+        counts[list] = packItems(handle, layout, list).count;
+    }
+    const PackTestPlaces places = packTestReferencePlaces(layout, block.mask, counts);
+    constexpr PackMask notTrivial = packBit(PackTestMixed::countedBit) | packBit(PackTestMixed::ownerBit) |
+                                    packBit(PackTestMixed::threesBit) | packBit(PackTestMixed::countedsBit) |
+                                    packBit(PackTestMixed::halvesBit);
+    const bool fits = places.size <= kPackHandleBytes && (block.mask & notTrivial) == 0;
+    bool good = handle.isInline() == fits && handle.isPacked() == !fits;
+    good = good && packTestIsAt<PackTestTwelve>(handle, block, PackTestMixed::twelveBit, places) &&
+           packTestIsAt<std::uint8_t>(handle, block, PackTestMixed::byteBit, places) &&
+           packTestIsAt<PackTestCounted>(handle, block, PackTestMixed::countedBit, places) &&
+           packTestIsAt<PackTestThree>(handle, block, PackTestMixed::threeBit, places) &&
+           packTestIsAt<PackTestSix>(handle, block, PackTestMixed::sixBit, places) &&
+           packTestIsAt<double>(handle, block, PackTestMixed::realBit, places) &&
+           packTestIsAt<PackTestOwner>(handle, block, PackTestMixed::ownerBit, places) &&
+           packTestIsAt<std::uint16_t>(handle, block, PackTestMixed::halfBit, places) &&
+           packTestIsAt<PackTestTwentyFour>(handle, block, PackTestMixed::twentyFourBit, places);
+    for (const unsigned list : {PackTestMixed::threesBit, PackTestMixed::countedsBit, PackTestMixed::halvesBit})
+    {
+        const PackItems items = packItems(handle, layout, list);
+        good = good && (items.count == 0 || items.first == block.at + places.offset[list]);
+    }
+    return good;
+}
+
+// Every combination of the values, with lists of several lengths: open, packed
+// into the allocator and into an arena, copied, and opened again.
+TEST(EveryCombinationSurvivesPackingAndOpening, Pack)
+{
+    constexpr const PackLayout &layout = kPackTestMixedLayoutValue;
+    std::string failure;
+    const std::int64_t alive = PackTestCounted::alive;
+    const std::int64_t live = packTestLive();
+    {
+        PackContext context;
+        for (unsigned values = 0; values < (1u << PackTestMixed::lastValueBit) && failure.empty(); ++values)
+        {
+            const PackTestMixedShadow shadow = packTestMixedShadow(values, values % 27);
+            PackTestMixed open;
+            packTestFill(open, shadow);
+            bool good = packTestMatches(open, shadow) && (open.handle().isOpen() || open.handle().isEmpty());
+
+            PackTestMixed packed = open;
+            good = good && packed.handle().isOpen() == open.handle().isOpen();
+            PackParsing::seal(packed, nullptr);
+            good = good && packTestMatches(packed, shadow) && packTestHasTheDescribedLayout(packed);
+            good = good && packed == open && open == packed;
+
+            const PackTestMixed packedCopy{kPackPackedCopy, open};
+            good = good && packTestMatches(packedCopy, shadow) && packTestHasTheDescribedLayout(packedCopy);
+            good = good && packedCopy == packed;
+
+            PackTestMixed inArena = open;
+            PackParsing::seal(inArena, context.arena());
+            good = good && packTestMatches(inArena, shadow) && packTestHasTheDescribedLayout(inArena);
+            good = good && inArena == packed && open == inArena;
+            good = good && (inArena.handle().isPacked() == packTestIsInArena(inArena, layout));
+
+            // The copy of a packed element is open, and does not use the arena.
+            const PackTestMixed openCopy = inArena;
+            good = good && (openCopy.handle().isOpen() || openCopy.handle().isEmpty());
+            good = good && (openCopy.handle().isEmpty() || packArenaOf(openCopy.handle()) == nullptr);
+            good = good && packTestMatches(openCopy, shadow) && openCopy == packed;
+
+            // A setter opens the packed element, and the members move to the open
+            // block.
+            packSetFlag(packed.handle(), layout, PackTestMixed::flagBit, !shadow.flag);
+            packSetFlag(packed.handle(), layout, PackTestMixed::flagBit, shadow.flag);
+            good = good && packed.handle().isOpen() && packTestMatches(packed, shadow) && packed == open;
+            packSetFlag(inArena.handle(), layout, PackTestMixed::flagBit, !shadow.flag);
+            good = good && inArena.handle().isOpen() && inArena != open;
+
+            if (!good || PackTestCounted::misplaced != 0)
+            {
+                failure = "values " + std::to_string(values);
+            }
+        }
+    }
+    CHECK(failure == "");
+    CHECK(PackTestCounted::alive == alive);
+    CHECK(packTestLive() == live);
 }
 
 // --- Members ----------------------------------------------------------------
@@ -849,6 +1443,7 @@ TEST(RequiredMemberWithItsDefaultIsNotStored, Pack)
     PackTestElement element;
     CHECK(element.count() == 0);
     CHECK(element.needed() == PackTestLeaf{});
+    // Nothing is stored, so the element does not even have to be opened.
     element.setCount(0);
     element.setNeeded(PackTestLeaf{});
     CHECK(element.handle().isEmpty());
@@ -860,7 +1455,14 @@ TEST(RequiredMemberWithItsDefaultIsNotStored, Pack)
     element.setCount(0);
     element.setNeeded(PackTestLeaf{});
     CHECK(element.count() == 0);
+    CHECK(packMask(element.handle(), kPackTestElementLayoutValue) == 0);
     CHECK(element == PackTestElement{});
+
+    // A child that is open and has nothing is the default too.
+    PackTestLeaf emptied = packTestLeaf('b');
+    emptied.setLetter(std::nullopt);
+    element.setNeeded(std::move(emptied));
+    CHECK(packMask(element.handle(), kPackTestElementLayoutValue) == 0);
 }
 
 // A Decimal compares by its number, but it also remembers how it was written, and
@@ -883,6 +1485,9 @@ TEST(RequiredDecimalKeepsTheSpellingOfZero, Pack)
         const PackTestElement copy = element;
         CHECK(copy.margin().toString() == zero);
         CHECK(copy.needed().margin().toString() == zero);
+        const PackTestElement packed{kPackPackedCopy, element};
+        CHECK(packed.margin().toString() == zero);
+        CHECK(packed.needed().margin().toString() == zero);
     }
     CHECK(PackTestElement{}.margin().toString() == "0");
 }
@@ -906,6 +1511,8 @@ TEST(AbsentRequiredMemberIsEqualToItsDefault, Pack)
     PackTestElement onlyNeeded;
     onlyNeeded.setNeeded(zeros.needed());
     CHECK(onlyMargin == onlyNeeded);
+    CHECK(packTestSealed(onlyMargin) == onlyNeeded);
+    CHECK(onlyMargin == packTestSealed(onlyNeeded));
 
     // The members after the one that is absent have other places.
     PackTestElement plain;
@@ -918,9 +1525,12 @@ TEST(AbsentRequiredMemberIsEqualToItsDefault, Pack)
     }
     CHECK(zeros == plain);
     CHECK(plain == zeros);
+    CHECK(packTestSealed(zeros) == plain);
+    CHECK(zeros == packTestSealed(plain));
     plain.setTexts({PackTestCounted{6}});
     CHECK(zeros != plain);
     CHECK(plain != zeros);
+    CHECK(packTestSealed(zeros) != packTestSealed(plain));
 
     // Not the default.
     PackTestElement other;
@@ -952,10 +1562,11 @@ TEST(WhatCountsAsTheDefault, Pack)
     CHECK(packIsDefault(0));
     CHECK(!packIsDefault(1));
     CHECK(packIsDefault(PackTestLeaf{}));
-    CHECK(!packIsDefault(packTestLeaf('a')));
-    // A leaf that has lost its content is empty again.
+    CHECK(!packIsDefault(packTestSealed(packTestLeaf('a'))));
+    // A leaf that has lost its content is empty again once it is packed.
     PackTestLeaf leaf = packTestLeaf('a');
     leaf.setLetter(std::nullopt);
+    PackParsing::seal(leaf, nullptr);
     CHECK(packIsDefault(leaf));
 
     static_assert(kPackBytesShowDefault<PackTestElement>);
@@ -967,7 +1578,158 @@ TEST(WhatCountsAsTheDefault, Pack)
     CHECK(!packIsDefault(more));
 }
 
-TEST(KindInFlags, Pack)
+// An element with a list that has at least one item, in front of another list.
+extern const PackLayout kPackTestAtLeastOneLayout;
+
+class PackTestAtLeastOne final : public Packed<kPackTestAtLeastOneLayout>
+{
+  public:
+    using Packed::handle;
+    using Packed::Packed;
+
+    std::span<const Decimal> needed() const noexcept;
+    void addNeeded(Decimal value);
+    void setNeeded(OneOrMore<Decimal> value);
+    std::span<const PackTestCounted> texts() const noexcept;
+    void addText(PackTestCounted value);
+};
+
+constexpr auto kPackTestAtLeastOneFields = packFields({packRequiredList<Decimal>(), packList<PackTestCounted>()});
+constexpr PackLayout kPackTestAtLeastOneLayoutValue = packLayout(kPackTestAtLeastOneFields);
+const PackLayout kPackTestAtLeastOneLayout = kPackTestAtLeastOneLayoutValue;
+static_assert(kPackTestAtLeastOneLayoutValue.requiredBits == packBit(1));
+
+std::span<const Decimal> PackTestAtLeastOne::needed() const noexcept
+{
+    return packRequiredSpan<Decimal>(handle(), kPackTestAtLeastOneLayoutValue, 1);
+}
+
+void PackTestAtLeastOne::addNeeded(Decimal value)
+{
+    packAdd<Decimal>(handle(), kPackTestAtLeastOneLayoutValue, 1, std::move(value));
+}
+
+void PackTestAtLeastOne::setNeeded(OneOrMore<Decimal> value)
+{
+    packSetRequiredList(handle(), kPackTestAtLeastOneLayoutValue, 1, std::move(value));
+}
+
+std::span<const PackTestCounted> PackTestAtLeastOne::texts() const noexcept
+{
+    return packSpan<PackTestCounted>(handle(), kPackTestAtLeastOneLayoutValue, 2);
+}
+
+void PackTestAtLeastOne::addText(PackTestCounted value)
+{
+    packAdd<PackTestCounted>(handle(), kPackTestAtLeastOneLayoutValue, 2, std::move(value));
+}
+
+TEST(RequiredListIsNeverEmpty, Pack)
+{
+    PackTestAtLeastOne element;
+    CHECK(element.needed().size() == 1);
+    CHECK(element.needed()[0] == Decimal{});
+    CHECK(element.handle().isEmpty());
+
+    // The first item that is added takes the place of the default one.
+    element.addNeeded(Decimal{5.0});
+    CHECK(element.needed().size() == 1);
+    CHECK(element.needed()[0] == Decimal{5.0});
+    element.addNeeded(Decimal{6.0});
+    CHECK(element.needed().size() == 2);
+
+    // A OneOrMore with only its placeholder takes the list back to the start.
+    element.setNeeded(OneOrMore<Decimal>{});
+    CHECK(element.needed().size() == 1);
+    CHECK(element.needed()[0] == Decimal{});
+    CHECK(packMask(element.handle(), kPackTestAtLeastOneLayoutValue) == 0);
+    PackParsing::seal(element, nullptr);
+    CHECK(element.handle().isEmpty());
+    element.addNeeded(Decimal{7.0});
+    CHECK(element.needed().size() == 1);
+
+    // An item that has the default value is an item like any other.
+    element.setNeeded(OneOrMore<Decimal>{Decimal::parse("0.00")});
+    CHECK(element.needed()[0].toString() == "0.00");
+    element.addNeeded(Decimal{7.0});
+    CHECK(element.needed().size() == 2);
+    PackParsing::seal(element, nullptr);
+    CHECK(element.needed()[0].toString() == "0.00");
+    CHECK(element.needed()[1] == Decimal{7.0});
+}
+
+TEST(AbsentRequiredListIsEqualToOneDefaultItem, Pack)
+{
+    const PackTestAtLeastOne absent;
+    PackTestAtLeastOne one;
+    one.addNeeded(Decimal{});
+    CHECK(absent == one);
+    CHECK(one == absent);
+    CHECK(absent == packTestSealed(one));
+
+    PackTestAtLeastOne two = one;
+    two.addNeeded(Decimal{});
+    CHECK(absent != two);
+    CHECK(two != absent);
+    CHECK(one != two);
+    CHECK(packTestSealed(one) != packTestSealed(two));
+
+    PackTestAtLeastOne other;
+    other.addNeeded(Decimal{5.0});
+    CHECK(absent != other);
+    CHECK(other != absent);
+
+    // The same with another list in the block.
+    PackTestAtLeastOne absentAndText;
+    absentAndText.addText(PackTestCounted{1});
+    CHECK(absentAndText != one);
+    one.addText(PackTestCounted{1});
+    CHECK(absentAndText == one);
+    CHECK(one == absentAndText);
+    CHECK(packTestSealed(absentAndText) == packTestSealed(one));
+}
+
+// A OneOrMore shows what the list has to do.
+TEST(RandomChangesToARequiredListMatchAOneOrMore, Pack)
+{
+    std::mt19937 random{7};
+    PackTestAtLeastOne elements[2];
+    OneOrMore<Decimal> shadows[2];
+    for (int step = 0; step < 2000; ++step)
+    {
+        const std::size_t which = random() % 2;
+        PackTestAtLeastOne &element = elements[which];
+        OneOrMore<Decimal> &shadow = shadows[which];
+        const Decimal value{static_cast<double>(random() % 2)};
+        switch (random() % 6)
+        {
+        case 0:
+            element.setNeeded(OneOrMore<Decimal>{});
+            shadow = OneOrMore<Decimal>{};
+            break;
+        case 1:
+            element.setNeeded(OneOrMore<Decimal>{value});
+            shadow = OneOrMore<Decimal>{value};
+            break;
+        case 2:
+            element = elements[1 - which];
+            shadow = shadows[1 - which];
+            break;
+        case 3:
+            PackParsing::seal(element, nullptr);
+            break;
+        default:
+            element.addNeeded(value);
+            shadow.add(value);
+            break;
+        }
+        CHECK(std::ranges::equal(element.needed(), shadow.items()));
+        CHECK((elements[0] == elements[1]) == (shadows[0] == shadows[1]));
+    }
+}
+
+// One setter can change several flags, here the two that hold a number.
+TEST(SeveralFlagsAtOnce, Pack)
 {
     PackTestElement element;
     for (const unsigned kind : {3u, 1u, 2u, 0u})
@@ -975,12 +1737,12 @@ TEST(KindInFlags, Pack)
         element.setKind(kind);
         CHECK(element.kind() == kind);
     }
-    CHECK(element.handle().isEmpty());
+    CHECK(packMask(element.handle(), kPackTestElementLayoutValue) == 0);
 
     // The kind does not disturb the flag next to it or the other members.
     element.setText(PackTestCounted{4});
     element.setChord(true);
-    const std::byte *const block = element.handle().block();
+    const std::byte *const block = element.handle().pointer();
     for (const unsigned kind : {1u, 2u, 3u, 0u})
     {
         element.setKind(kind);
@@ -988,10 +1750,24 @@ TEST(KindInFlags, Pack)
         CHECK(element.chord());
         CHECK(element.text()->value() == 4);
     }
-    CHECK(element.handle().block() == block);
+    CHECK(element.handle().pointer() == block);
+
+    // Setting the flags that a packed element has already does not open it.
+    element.setKind(2);
+    PackParsing::seal(element, nullptr);
+    const std::int64_t allocations = packTestAllocations([&element] {
+        element.setKind(2);
+        element.setChord(true);
+    });
+    CHECK(allocations == 0);
+    CHECK(element.handle().isPacked());
+    element.setKind(1);
+    CHECK(element.handle().isOpen());
+    CHECK(element.kind() == 1);
+    CHECK(element.chord());
 }
 
-// The first list changes its length, so the second one has to move both ways.
+// The first list changes its length, and the second one has to keep its items.
 TEST(ReplaceAListBeforeAnotherList, Pack)
 {
     PackTestElement element;
@@ -1000,16 +1776,20 @@ TEST(ReplaceAListBeforeAnotherList, Pack)
     element.addText(PackTestCounted{11});
     for (const std::size_t count : {1u, 5u, 2u, 2u, 40u, 1u, 0u, 3u})
     {
-        element.setLeaves(std::vector<PackTestLeaf>(count, packTestLeaf('x')));
-        CHECK(element.count() == 3);
-        CHECK(element.leaves().size() == count);
+        element.setLeaves(std::vector<PackTestLeaf>(count, packTestSealed(packTestLeaf('x'))));
+        bool good = element.count() == 3 && element.leaves().size() == count;
         for (const PackTestLeaf &leaf : element.leaves())
         {
-            CHECK(leaf.letter() == 'x');
+            good = good && leaf.letter() == 'x';
         }
-        CHECK(element.texts().size() == 2);
-        CHECK(element.texts()[0].value() == 10);
-        CHECK(element.texts()[1].value() == 11);
+        good =
+            good && element.texts().size() == 2 && element.texts()[0].value() == 10 && element.texts()[1].value() == 11;
+        CHECK(good);
+        // Every other time, the element is packed in between.
+        if (count % 2 == 0)
+        {
+            PackParsing::seal(element, nullptr);
+        }
     }
     element.addLeaf(packTestLeaf('y'));
     CHECK(element.leaves().size() == 4);
@@ -1021,6 +1801,7 @@ TEST(ReplaceAListBeforeAnotherList, Pack)
 TEST(EraseSeveralMembers, Pack)
 {
     const std::int64_t alive = PackTestCounted::alive;
+    const std::int64_t live = packTestLive();
     {
         PackTestElement element;
         element.setText(PackTestCounted{1});
@@ -1029,9 +1810,11 @@ TEST(EraseSeveralMembers, Pack)
         element.setChord(true);
         element.addLeaf(packTestLeaf('a'));
         element.addText(PackTestCounted{4});
-        packEraseAll(element.handle(), kPackTestElementLayoutValue,
-                     packBit(PackTestElement::textBit) | packBit(PackTestElement::chordBit) |
-                         packBit(PackTestElement::leavesBit) | packBit(PackTestElement::childBit));
+        for (const unsigned bit : {PackTestElement::textBit, PackTestElement::chordBit, PackTestElement::leavesBit,
+                                   PackTestElement::childBit})
+        {
+            packErase(element.handle(), kPackTestElementLayoutValue, bit);
+        }
         CHECK(!element.text());
         CHECK(!element.chord());
         CHECK(element.leaves().empty());
@@ -1040,10 +1823,23 @@ TEST(EraseSeveralMembers, Pack)
         CHECK(element.texts().size() == 1);
         CHECK(element.texts()[0].value() == 4);
 
-        packEraseAll(element.handle(), kPackTestElementLayoutValue, ~kPackTag);
+        // Erasing from a packed element opens it.
+        PackParsing::seal(element, nullptr);
+        packErase(element.handle(), kPackTestElementLayoutValue, PackTestElement::ownerBit);
+        CHECK(element.handle().isOpen());
+        CHECK(!element.owner());
+        CHECK(element.texts()[0].value() == 4);
+
+        for (unsigned bit = 1; bit <= kPackTestElementLayoutValue.fieldCount; ++bit)
+        {
+            packErase(element.handle(), kPackTestElementLayoutValue, bit);
+        }
+        CHECK(packMask(element.handle(), kPackTestElementLayoutValue) == 0);
+        PackParsing::seal(element, nullptr);
         CHECK(element.handle().isEmpty());
     }
     CHECK(PackTestCounted::alive == alive);
+    CHECK(packTestLive() == live);
 }
 
 // The widest class that a mask allows: 62 values and a list. The list has bit 63,
@@ -1065,15 +1861,17 @@ class PackTestWide final : public Packed<kPackTestWideLayout>
 {
   public:
     using Packed::handle;
+    using Packed::Packed;
 };
 
-constexpr PackTestFields<63> kPackTestWideFields = packTestWideFields();
-constexpr PackLayout kPackTestWideLayoutValue = packLayout(kPackTestWideFields.all);
+constexpr PackTestFields<63> kPackTestWideMembers = packTestWideFields();
+constexpr auto kPackTestWideFields = packFields(kPackTestWideMembers.all);
+constexpr PackLayout kPackTestWideLayoutValue = packLayout(kPackTestWideFields);
 const PackLayout kPackTestWideLayout = kPackTestWideLayoutValue;
 
 TEST(ClassWith63Members, Pack)
 {
-    constexpr const PackLayout &layout = kPackTestWideLayout;
+    constexpr const PackLayout &layout = kPackTestWideLayoutValue;
     constexpr unsigned values = 62;
     constexpr unsigned list = 63;
 
@@ -1087,122 +1885,234 @@ TEST(ClassWith63Members, Pack)
     }
     packAdd<std::uint8_t>(element.handle(), layout, list, std::uint8_t{201});
 
-    bool good = true;
-    for (unsigned bit = 1; bit <= values; ++bit)
+    for (const bool sealed : {false, true})
     {
-        good = good && packOptional<std::uint8_t>(element.handle(), layout, bit) == static_cast<std::uint8_t>(bit);
+        if (sealed)
+        {
+            PackParsing::seal(element, nullptr);
+        }
+        bool good = true;
+        for (unsigned bit = 1; bit <= values; ++bit)
+        {
+            good = good && packOptional<std::uint8_t>(element.handle(), layout, bit) == static_cast<std::uint8_t>(bit);
+        }
+        CHECK(good);
     }
-    CHECK(good);
 
     for (unsigned bit = 1; bit <= values; bit += 2)
     {
         packErase(element.handle(), layout, bit);
     }
-    for (unsigned bit = 1; bit <= values; ++bit)
+    for (const bool sealed : {false, true})
     {
-        const std::uint8_t expected = bit % 2 == 0 ? static_cast<std::uint8_t>(bit) : std::uint8_t{0};
-        good = good && packRequired<std::uint8_t>(element.handle(), layout, bit) == expected;
+        if (sealed)
+        {
+            PackParsing::seal(element, nullptr);
+        }
+        bool good = true;
+        for (unsigned bit = 1; bit <= values; ++bit)
+        {
+            const std::uint8_t expected = bit % 2 == 0 ? static_cast<std::uint8_t>(bit) : std::uint8_t{0};
+            good = good && packRequired<std::uint8_t>(element.handle(), layout, bit) == expected;
+        }
+        CHECK(good);
+        const std::span<const std::uint8_t> items = packSpan<std::uint8_t>(element.handle(), layout, list);
+        CHECK(items.size() == 2);
+        CHECK(items[0] == 200);
+        CHECK(items[1] == 201);
     }
-    CHECK(good);
-    const std::span<const std::uint8_t> items = packSpan<std::uint8_t>(element.handle(), layout, list);
-    CHECK(items.size() == 2);
-    CHECK(items[0] == 200);
-    CHECK(items[1] == 201);
 }
 
-// Values of one byte fill each block to its last byte, so a check for room that is
-// off by one would write past the end.
+// Values of one byte fill a packed block to its last byte, so a mistake in its
+// size by one would read or write past the end.
 TEST(ValuesFillABlockToItsLastByte, Pack)
 {
-    constexpr const PackLayout &layout = kPackTestWideLayout;
+    constexpr const PackLayout &layout = kPackTestWideLayoutValue;
     constexpr unsigned values = 62;
 
     PackTestWide element;
-    const std::int64_t allocations = packTestAllocations([&element] {
-        for (unsigned bit = 1; bit <= values; ++bit)
-        {
-            packSet<std::uint8_t>(element.handle(), layout, bit, static_cast<std::uint8_t>(bit));
-        }
-    });
-    // The mask takes 8 bytes and the values 62. The capacities are 16, 32, 48, 64
-    // and 96.
-    CHECK(allocations == 5);
+    for (unsigned bit = 1; bit <= values; ++bit)
+    {
+        packSet<std::uint8_t>(element.handle(), layout, bit, static_cast<std::uint8_t>(bit));
+    }
+    // The mask takes 8 bytes and the values 62.
+    CHECK(packValueEnd(packMask(element.handle(), layout), layout) == 70);
+    PackParsing::seal(element, nullptr);
+    const PackTestWide copy{kPackPackedCopy, element};
 
     bool good = true;
     for (unsigned bit = 1; bit <= values; ++bit)
     {
-        good = good && packOptional<std::uint8_t>(element.handle(), layout, bit) == static_cast<std::uint8_t>(bit);
+        good = good && packOptional<std::uint8_t>(element.handle(), layout, bit) == static_cast<std::uint8_t>(bit) &&
+               packOptional<std::uint8_t>(copy.handle(), layout, bit) == static_cast<std::uint8_t>(bit);
     }
     CHECK(good);
+    CHECK(copy == element);
 }
 
 // --- Copies, moves and equality ---------------------------------------------
 
 PackTestElement packTestFullElement()
 {
-    PackTestLeaf wideLeaf;
-    wideLeaf.setWide(0.5);
-
     PackTestElement element;
     element.setCount(1);
     element.setText(PackTestCounted{2});
-    element.setChild(wideLeaf);
+    element.setChild(packTestWideLeaf(0.5));
     element.setNeeded(packTestLeaf('n'));
     element.setChord(true);
     element.setOwner(PackTestOwner{3});
     element.setWeight(std::int16_t{4});
     element.setKind(2);
-    element.addLeaf(wideLeaf);
+    element.addLeaf(packTestWideLeaf(0.5));
     element.addLeaf(packTestLeaf('l'));
     element.addText(PackTestCounted{5});
     element.addText(PackTestCounted{6});
     return element;
 }
 
-TEST(CopyIsDeepAndExact, Pack)
+// A copy is open, so that it can be changed, whatever the form of its source.
+TEST(CopyIsOpenAndIndependent, Pack)
 {
-    const PackTestElement original = packTestFullElement();
-    PackTestElement copy = original;
-    CHECK(copy == original);
-    CHECK(packTestIsExact(copy, kPackTestElementLayoutValue));
-    CHECK(copy.handle().block() != original.handle().block());
+    for (const bool sealed : {false, true})
+    {
+        PackTestElement original = packTestFullElement();
+        if (sealed)
+        {
+            PackParsing::seal(original, nullptr);
+        }
+        PackTestElement copy = original;
+        CHECK(copy.handle().isOpen());
+        CHECK(copy == original);
+        CHECK(copy.handle().pointer() != original.handle().pointer());
+        CHECK(original.handle().isOpen() == !sealed);
+        CHECK(packTestMembersAreFinished(copy));
+        // The members are copies too.
+        CHECK(&*copy.text() != &*original.text());
+        CHECK(copy.child()->handle().pointer() != original.child()->handle().pointer());
 
-    copy.addText(PackTestCounted{7});
-    copy.setChild(std::nullopt);
-    CHECK(copy != original);
-    CHECK(original == packTestFullElement());
+        copy.addText(PackTestCounted{7});
+        copy.setChild(std::nullopt);
+        copy.setCount(9);
+        CHECK(copy != original);
+        CHECK(original == packTestFullElement());
+        CHECK(original.handle().isOpen() == !sealed);
+
+        PackTestElement assigned;
+        assigned = original;
+        CHECK(assigned.handle().isOpen());
+        CHECK(assigned == original);
+    }
+
+    // The copy of a packed element in an arena does not use the arena, and its
+    // members are made by the allocator, so it does not need the arena.
+    std::optional<PackTestElement> copy;
+    {
+        PackContext context;
+        PackTestElement inArena = packTestFullElement();
+        PackParsing::seal(inArena, context.arena());
+        CHECK(packTestIsInArena(inArena, kPackTestElementLayoutValue));
+        copy.emplace(inArena);
+        CHECK(copy->handle().isOpen());
+        CHECK(packArenaOf(copy->handle()) == nullptr);
+        CHECK(!packTestIsInArena(*copy->child(), kPackTestLeafLayoutValue));
+    }
+    CHECK(*copy == packTestFullElement());
+
+    // The copy of an inline element is open too. There is nothing to copy in an
+    // empty element.
+    PackTestElement small;
+    small.setCount(5);
+    PackParsing::seal(small, nullptr);
+    CHECK(small.handle().isInline());
+    const PackTestElement smallCopy = small;
+    CHECK(smallCopy.handle().isOpen());
+    CHECK(smallCopy.count() == 5);
+    const PackTestElement empty;
+    const PackTestElement emptyCopy = empty;
+    CHECK(emptyCopy.handle().isEmpty());
+}
+
+TEST(PackedCopyIsPacked, Pack)
+{
+    for (const bool sealed : {false, true})
+    {
+        PackTestElement original = packTestFullElement();
+        if (sealed)
+        {
+            PackParsing::seal(original, nullptr);
+        }
+        const PackTestElement copy{kPackPackedCopy, original};
+        CHECK(copy.handle().isPacked());
+        CHECK(!packTestIsInArena(copy, kPackTestElementLayoutValue));
+        CHECK(copy == original);
+        CHECK(copy.handle().pointer() != original.handle().pointer());
+        CHECK(original.handle().isOpen() == !sealed);
+        CHECK(copy.child()->handle().pointer() != original.child()->handle().pointer());
+        original.setCount(5);
+        CHECK(copy.count() == 1);
+    }
+
+    // A copy that fits in the handle is inline.
+    PackTestElement small;
+    small.setCount(5);
+    small.setWeight(std::int16_t{6});
+    small.setChord(true);
+    const PackTestElement copy{kPackPackedCopy, small};
+    CHECK(copy.handle().isInline());
+    CHECK(copy == small);
 }
 
 TEST(MovedFromElementIsEmpty, Pack)
 {
-    PackTestElement source = packTestFullElement();
-    PackTestElement target = packTestFullElement();
-    const std::byte *const block = source.handle().block();
-    const std::int64_t allocations = packTestAllocations([&source, &target] {
-        PackTestElement between = std::move(source);
-        target = std::move(between);
-    });
-    CHECK(allocations == 0);
-    CHECK(target.handle().block() == block);
-    CHECK(target == packTestFullElement());
-    CHECK(source.handle().isEmpty());
+    for (const bool sealed : {false, true})
+    {
+        PackTestElement source = packTestFullElement();
+        PackTestElement target = packTestFullElement();
+        if (sealed)
+        {
+            PackParsing::seal(source, nullptr);
+        }
+        const std::byte *const block = source.handle().pointer();
+        const std::int64_t allocations = packTestAllocations([&source, &target] {
+            PackTestElement between = std::move(source);
+            target = std::move(between);
+        });
+        CHECK(allocations == 0);
+        CHECK(target.handle().pointer() == block);
+        CHECK(target.handle().isOpen() == !sealed);
+        CHECK(target == packTestFullElement());
+        CHECK(source.handle().isEmpty());
 
-    source.setCount(5);
-    CHECK(source.count() == 5);
+        source.setCount(5);
+        CHECK(source.count() == 5);
+    }
 }
 
 TEST(SelfAssignment, Pack)
 {
-    PackTestElement element = packTestFullElement();
-    // Through a reference, so that compilers do not warn about it.
-    PackTestElement &same = element;
-    element = same;
-    CHECK(element == packTestFullElement());
-    element = std::move(same);
-    CHECK(element == packTestFullElement());
-    // The argument of a setter is a copy, so it can come from the same element.
-    element.setNeeded(*element.child());
-    CHECK(element.needed().wide() == 0.5);
+    for (const bool sealed : {false, true})
+    {
+        PackTestElement element = packTestFullElement();
+        if (sealed)
+        {
+            PackParsing::seal(element, nullptr);
+        }
+        // Through a reference, so that compilers do not warn about it.
+        PackTestElement &same = element;
+        element = same;
+        CHECK(element == packTestFullElement());
+        element = std::move(same);
+        CHECK(element == packTestFullElement());
+        // The argument of a setter is a copy, so it can come from the same
+        // element.
+        element.setNeeded(*element.child());
+        CHECK(element.needed().wide() == 0.5);
+        element.setText(*element.text());
+        CHECK(element.text()->value() == 2);
+        element.addText(element.texts()[0]);
+        CHECK(element.texts().size() == 3);
+        CHECK(element.texts()[2].value() == 5);
+    }
 }
 
 TEST(EqualityLooksAtEveryMember, Pack)
@@ -1222,14 +2132,22 @@ TEST(EqualityLooksAtEveryMember, Pack)
     others[10].setTexts({PackTestCounted{5}, PackTestCounted{9}});
     others[11].setWeight(std::nullopt);
     others[12].setMargin(Decimal{9.0});
+    const PackTestElement packed{kPackPackedCopy, element};
     for (const PackTestElement &other : others)
     {
+        const PackTestElement packedOther{kPackPackedCopy, other};
         CHECK(other != element);
         CHECK(element != other);
+        CHECK(packedOther != element);
+        CHECK(packed != other);
+        CHECK(packedOther != packed);
     }
     CHECK(element == element);
+    CHECK(packed == element);
+    CHECK(element == packed);
     CHECK(PackTestElement{} == PackTestElement{});
     CHECK(PackTestElement{} != element);
+    CHECK(PackTestElement{} != packed);
 }
 
 // --- Random changes ---------------------------------------------------------
@@ -1319,11 +2237,10 @@ std::vector<PackTestCounted> packTestBuild(const std::vector<int> &shadows)
     return texts;
 }
 
-// Builds the element in one go, so a test can compare it with one that was changed
-// many times.
-PackTestElement packTestBuild(const PackTestShadow &shadow)
+// Sets every member of an element that is still empty, so a test can compare it
+// with one that was changed many times.
+void packTestBuildInto(PackTestElement &element, const PackTestShadow &shadow)
 {
-    PackTestElement element;
     element.setCount(shadow.count);
     if (shadow.text)
     {
@@ -1344,6 +2261,12 @@ PackTestElement packTestBuild(const PackTestShadow &shadow)
     element.setMargin(Decimal::parse(shadow.margin));
     element.setLeaves(packTestBuild(shadow.leaves));
     element.setTexts(packTestBuild(shadow.texts));
+}
+
+PackTestElement packTestBuild(const PackTestShadow &shadow)
+{
+    PackTestElement element;
+    packTestBuildInto(element, shadow);
     return element;
 }
 
@@ -1511,7 +2434,7 @@ class PackTestMutator
     {
         PackTestElement &same = element;
         PackTestElement other;
-        switch (pick(6))
+        switch (pick(9))
         {
         case 0:
             element = same;
@@ -1520,7 +2443,6 @@ class PackTestMutator
             element = std::move(same);
             break;
         case 2:
-            // Goes on with a copy, whose block is exact.
             other = element;
             element = std::move(other);
             break;
@@ -1530,8 +2452,27 @@ class PackTestMutator
             break;
         }
         case 4:
-            element.packTrimForParent();
+            // Goes on with a packed element, which the next setter opens.
+            element.packSettle(nullptr);
             break;
+        case 5:
+            element = PackTestElement{kPackPackedCopy, element};
+            break;
+        case 6: {
+            // Goes on with an element whose members are in an arena.
+            PackTestElement rebuilt{m_context};
+            packTestBuildInto(rebuilt, shadow);
+            element = std::move(rebuilt);
+            break;
+        }
+        case 7: {
+            // The element is packed as a member of another one, and a copy of the
+            // member goes on.
+            PackTestOuter outer = pick(2) == 0 ? PackTestOuter{} : PackTestOuter{m_context};
+            outer.setInner(std::move(element));
+            element = *outer.inner();
+            break;
+        }
         default:
             element = std::move(other);
             shadow = PackTestShadow{};
@@ -1539,6 +2480,10 @@ class PackTestMutator
         }
     }
 
+    // The arena of the elements that are rebuilt with a context. It is destroyed
+    // before `element`, which is fine: an open element keeps its arena alive, and
+    // a packed one does not have blocks in it.
+    PackContext m_context;
     std::mt19937 m_random;
 };
 
@@ -1552,7 +2497,7 @@ TEST(RandomChangesMatchOrdinaryMembers, Pack)
     // Counted after the string exists, because in a debug build of the Microsoft
     // library even an empty string allocates.
     const std::int64_t alive = PackTestCounted::alive;
-    const std::int64_t live = gPackTestLive;
+    const std::int64_t live = packTestLive();
     for (unsigned seed = 0; seed < seeds && failure.empty(); ++seed)
     {
         PackTestMutator mutator{seed};
@@ -1562,36 +2507,709 @@ TEST(RandomChangesMatchOrdinaryMembers, Pack)
             const PackTestElement built = packTestBuild(mutator.shadow);
             if (!packTestMatches(mutator.element, mutator.shadow) || mutator.element != built ||
                 !(PackTestElement{mutator.element} == built) ||
-                mutator.element != packTestBuild(packTestRespell(mutator.shadow)) || PackTestCounted::misplaced != 0)
+                !(PackTestElement{kPackPackedCopy, mutator.element} == built) ||
+                mutator.element != packTestBuild(packTestRespell(mutator.shadow)) ||
+                !packTestMembersAreFinished(mutator.element) || PackTestCounted::misplaced != 0)
             {
                 failure = "seed " + std::to_string(seed) + ", step " + std::to_string(step);
             }
         }
     }
-    const std::int64_t leaked = gPackTestLive - live;
+    const std::int64_t leaked = packTestLive() - live;
     CHECK(failure == "");
     CHECK(PackTestCounted::alive == alive);
     CHECK(leaked == 0);
+}
+
+// --- The context and its arena ----------------------------------------------
+
+TEST(ContextMakesItsArenaWhenItIsNeeded, Pack)
+{
+    CHECK(packTestAllocations([] { const PackContext context; }) == 0);
+    PackContext context;
+    CHECK(context.arenaIfAny() == nullptr);
+    CHECK(context.arenaBytes() == 0);
+    PackArena *const arena = context.arena();
+    CHECK(arena != nullptr);
+    CHECK(context.arena() == arena);
+    CHECK(context.arenaIfAny() == arena);
+
+    PackContext moved = std::move(context);
+    CHECK(context.arenaIfAny() == nullptr);
+    CHECK(moved.arenaIfAny() == arena);
+    context = std::move(moved);
+    CHECK(context.arenaIfAny() == arena);
+    CHECK(moved.arenaIfAny() == nullptr);
+}
+
+TEST(MembersOfAnElementWithAContextAreInTheArena, Pack)
+{
+    constexpr int count = 64;
+    const auto makeLeaves = [] {
+        std::vector<PackTestLeaf> leaves;
+        for (int i = 0; i < count; ++i)
+        {
+            leaves.push_back(packTestWideLeaf(i));
+        }
+        return leaves;
+    };
+
+    PackContext context;
+    PackTestElement element{context};
+    CHECK(element.handle().isOpen());
+    CHECK(packArenaOf(element.handle()) == context.arenaIfAny());
+    std::vector<PackTestLeaf> leaves = makeLeaves();
+    const std::int64_t withContext = packTestAllocations([&element, &leaves] { element.setLeaves(std::move(leaves)); });
+
+    PackTestElement plain;
+    std::vector<PackTestLeaf> plainLeaves = makeLeaves();
+    const std::int64_t withoutContext =
+        packTestAllocations([&plain, &plainLeaves] { plain.setLeaves(std::move(plainLeaves)); });
+
+    // Without a context, each leaf needs a block from the allocator. With one,
+    // there are only the memory of the list and the pieces of the arena.
+    CHECK(withoutContext >= count);
+    CHECK(withContext <= 3);
+    CHECK(context.arenaBytes() >= count * 16);
+    bool good = element.leaves().size() == count;
+    for (int i = 0; good && i < count; ++i)
+    {
+        good = packTestIsInArena(element.leaves()[static_cast<std::size_t>(i)], kPackTestLeafLayoutValue) &&
+               element.leaves()[static_cast<std::size_t>(i)].wide() == i;
+    }
+    CHECK(good);
+    CHECK(element == plain);
+
+    // Once the arena has room, a member does not need the allocator at all.
+    element.setChild(packTestWideLeaf(0.5));
+    PackTestLeaf leaf = packTestWideLeaf(1.5);
+    PackTestLeaf child = packTestWideLeaf(2.5);
+    CHECK(packTestAllocations([&element, &leaf, &child] {
+              element.setNeeded(std::move(leaf));
+              element.setChild(std::move(child));
+          }) == 0);
+    CHECK(packTestIsInArena(element.needed(), kPackTestLeafLayoutValue));
+    CHECK(element.needed().wide() == 1.5);
+    CHECK(element.child()->wide() == 2.5);
+}
+
+// The arena lives as long as the context or an open element that uses it, and is
+// freed when the last of them is destroyed.
+TEST(ArenaOutlivesItsContext, Pack)
+{
+    const std::int64_t live = packTestLive();
+    const std::int64_t alive = PackTestCounted::alive;
+    {
+        std::optional<PackTestElement> element;
+        {
+            PackContext context;
+            element.emplace(context);
+            for (int i = 0; i < 100; ++i)
+            {
+                element->addLeaf(packTestWideLeaf(i));
+            }
+            element->setChild(packTestWideLeaf(0.5));
+            element->setText(PackTestCounted{3});
+        }
+        // AddressSanitizer would report these reads if the arena had been freed.
+        bool good = element->leaves().size() == 100 && element->child()->wide() == 0.5;
+        for (int i = 0; good && i < 100; ++i)
+        {
+            good = element->leaves()[static_cast<std::size_t>(i)].wide() == i;
+        }
+        CHECK(good);
+
+        // The copy of an open element is open too. It does not use the arena,
+        // so that the copy can go to another thread.
+        std::optional<PackTestElement> copy{*element};
+        CHECK(copy->handle().isOpen());
+        CHECK(packArenaOf(copy->handle()) == nullptr);
+        element->addLeaf(packTestWideLeaf(100));
+        element.reset();
+        copy->addLeaf(packTestWideLeaf(101));
+        CHECK(copy->leaves().size() == 101);
+        CHECK(copy->leaves()[100].wide() == 101);
+        CHECK(!packTestIsInArena(copy->leaves()[100], kPackTestLeafLayoutValue));
+        CHECK(copy->leaves()[99].wide() == 99);
+        copy.reset();
+    }
+    CHECK(packTestLive() == live);
+    CHECK(PackTestCounted::alive == alive);
+}
+
+// The element that a test hands to a parent: built with `context`, with blocks
+// of its own on two levels.
+PackTestElement packTestElementWith(PackContext &context)
+{
+    PackTestElement element{context};
+    element.setCount(4);
+    element.setText(PackTestCounted{5});
+    element.setChild(packTestWideLeaf(0.25));
+    element.setNeeded(packTestLeaf('n'));
+    for (int i = 0; i < 20; ++i)
+    {
+        element.addLeaf(packTestWideLeaf(i));
+    }
+    element.addText(PackTestCounted{6});
+    return element;
+}
+
+// The same content, without a context.
+PackTestElement packTestElementWithout()
+{
+    PackContext context;
+    return PackTestElement{kPackPackedCopy, packTestElementWith(context)};
+}
+
+// True when no block of the element or of its members is in an arena.
+bool packTestIsOutOfTheArena(const PackTestElement &element)
+{
+    bool good = !packTestIsInArena(element, kPackTestElementLayoutValue) &&
+                !packTestIsInArena(*element.child(), kPackTestLeafLayoutValue);
+    for (const PackTestLeaf &leaf : element.leaves())
+    {
+        good = good && !packTestIsInArena(leaf, kPackTestLeafLayoutValue);
+    }
+    return good;
+}
+
+// A parent without a context takes the blocks of the child out of the arena, so
+// the context can be destroyed before the parent.
+TEST(ParentWithoutAContextTakesBlocksOutOfTheArena, Pack)
+{
+    const PackTestElement expected = packTestElementWithout();
+    const std::int64_t live = packTestLive();
+    {
+        PackTestOuter outer;
+        {
+            PackContext context;
+            outer.setInner(packTestElementWith(context));
+            outer.addInner(packTestElementWith(context));
+            std::vector<PackTestElement> items;
+            items.push_back(packTestElementWith(context));
+            outer.addInner(std::move(items.back()));
+            CHECK(context.arenaBytes() > 0);
+        }
+        CHECK(*outer.inner() == expected);
+        CHECK(outer.inners().size() == 2);
+        CHECK(outer.inners()[0] == expected);
+        CHECK(outer.inners()[1] == expected);
+        CHECK(outer.inner()->handle().isPacked());
+        CHECK(packTestIsOutOfTheArena(*outer.inner()));
+        CHECK(packTestIsOutOfTheArena(outer.inners()[0]));
+        CHECK(packTestIsOutOfTheArena(outer.inners()[1]));
+
+        // The same for a parent that is packed itself.
+        outer.packSettle(nullptr);
+        CHECK(*outer.inner() == expected);
+    }
+    CHECK(packTestLive() == live);
+}
+
+TEST(ParentWithAnotherContextTakesBlocksOutOfTheFirstArena, Pack)
+{
+    const PackTestElement expected = packTestElementWithout();
+    PackContext second;
+    PackTestOuter outer{second};
+    {
+        PackContext first;
+        outer.setInner(packTestElementWith(first));
+    }
+    // The child is in the arena of the parent, and what is below it moved out of
+    // the first arena to the allocator.
+    CHECK(packTestIsInArena(*outer.inner(), kPackTestElementLayoutValue));
+    CHECK(!packTestIsInArena(*outer.inner()->child(), kPackTestLeafLayoutValue));
+    CHECK(!packTestIsInArena(outer.inner()->leaves()[3], kPackTestLeafLayoutValue));
+    CHECK(*outer.inner() == expected);
+}
+
+TEST(ParentWithTheSameContextKeepsTheBlocksInTheArena, Pack)
+{
+    const PackTestElement expected = packTestElementWithout();
+    PackContext context;
+    PackTestOuter outer{context};
+    outer.setInner(packTestElementWith(context));
+    CHECK(packTestIsInArena(*outer.inner(), kPackTestElementLayoutValue));
+    CHECK(packTestIsInArena(*outer.inner()->child(), kPackTestLeafLayoutValue));
+    CHECK(packTestIsInArena(outer.inner()->leaves()[3], kPackTestLeafLayoutValue));
+    CHECK(*outer.inner() == expected);
+
+    // The parent keeps the arena alive while it is open.
+    PackContext gone = std::move(context);
+    {
+        const PackContext destroyed = std::move(gone);
+    }
+    CHECK(*outer.inner() == expected);
+
+    // A parent without a context, and the arena can go.
+    PackTestOuter other;
+    other.setInner(*outer.inner());
+    outer = PackTestOuter{};
+    CHECK(*other.inner() == expected);
+    CHECK(packTestIsOutOfTheArena(*other.inner()));
+}
+
+// --- Building in one step ----------------------------------------------------
+// Puts the members of a leaf in a stage, not in the order of their bits.
+PackTestLeaf packTestStage(PackScratch &scratch, const PackTestLeafShadow &shadow)
+{
+    PackStage stage{scratch, kPackTestLeafLayout};
+    stage.setRequired<Decimal>(PackTestLeaf::marginBit, Decimal::parse(shadow.margin));
+    if (shadow.wide)
+    {
+        stage.set<double>(PackTestLeaf::wideBit, double{*shadow.wide});
+    }
+    if (shadow.mark)
+    {
+        stage.setFlag(PackTestLeaf::markBit);
+    }
+    if (shadow.number)
+    {
+        stage.set<std::int32_t>(PackTestLeaf::numberBit, std::int32_t{*shadow.number});
+    }
+    if (shadow.letter)
+    {
+        stage.set<char>(PackTestLeaf::letterBit, char{*shadow.letter});
+    }
+    PackTestLeaf leaf;
+    PackParsing::build(leaf, stage);
+    return leaf;
+}
+
+// Gathers the members in an order that depends on `seed`. The items of the two lists
+// take turns, so that a list is in several parts.
+void packTestStage(PackStage &stage, PackScratch &scratch, const PackTestShadow &shadow, unsigned seed)
+{
+    std::vector<unsigned> order;
+    for (unsigned bit = PackTestElement::countBit; bit <= PackTestElement::textsBit; ++bit)
+    {
+        const std::size_t items = bit == PackTestElement::leavesBit  ? shadow.leaves.size()
+                                  : bit == PackTestElement::textsBit ? shadow.texts.size()
+                                                                     : 1;
+        order.insert(order.end(), items, bit);
+    }
+    std::mt19937 random{seed};
+    for (std::size_t i = order.size(); i > 1; --i)
+    {
+        std::swap(order[i - 1], order[random() % i]);
+    }
+
+    std::size_t leaves = 0;
+    std::size_t texts = 0;
+    for (const unsigned bit : order)
+    {
+        switch (bit)
+        {
+        case PackTestElement::countBit:
+            stage.setRequired<std::int32_t>(bit, std::int32_t{shadow.count});
+            break;
+        case PackTestElement::textBit:
+            if (shadow.text)
+            {
+                stage.set<PackTestCounted>(bit, PackTestCounted{*shadow.text});
+            }
+            break;
+        case PackTestElement::childBit:
+            if (shadow.child)
+            {
+                stage.set<PackTestLeaf>(bit, packTestStage(scratch, *shadow.child));
+            }
+            break;
+        case PackTestElement::neededBit:
+            stage.setRequired<PackTestLeaf>(bit, packTestStage(scratch, shadow.needed));
+            break;
+        case PackTestElement::chordBit:
+            if (shadow.chord)
+            {
+                stage.setFlag(bit);
+            }
+            break;
+        case PackTestElement::ownerBit:
+            if (shadow.owner)
+            {
+                stage.set<PackTestOwner>(bit, PackTestOwner{*shadow.owner});
+            }
+            break;
+        case PackTestElement::weightBit:
+            if (shadow.weight)
+            {
+                stage.set<std::int16_t>(bit, std::int16_t{*shadow.weight});
+            }
+            break;
+        case PackTestElement::kindBit:
+        case PackTestElement::kindHighBit:
+            if ((shadow.kind >> (bit - PackTestElement::kindBit) & 1) != 0)
+            {
+                stage.setFlag(bit);
+            }
+            break;
+        case PackTestElement::marginBit:
+            stage.setRequired<Decimal>(bit, Decimal::parse(shadow.margin));
+            break;
+        case PackTestElement::leavesBit:
+            stage.add<PackTestLeaf>(bit, packTestStage(scratch, shadow.leaves[leaves++]));
+            break;
+        default:
+            stage.add<PackTestCounted>(bit, PackTestCounted{shadow.texts[texts++]});
+            break;
+        }
+    }
+}
+
+PackTestElement packTestStage(PackScratch &scratch, const PackTestShadow &shadow, unsigned seed)
+{
+    PackStage stage{scratch, kPackTestElementLayout};
+    packTestStage(stage, scratch, shadow, seed);
+    PackTestElement element;
+    PackParsing::build(element, stage);
+    return element;
+}
+
+// Two lists that need several chunks of the scratch.
+PackTestShadow packTestLongShadow()
+{
+    PackTestShadow shadow;
+    shadow.count = 3;
+    shadow.text = 4;
+    for (int i = 0; i < 1500; ++i)
+    {
+        shadow.leaves.push_back({'x', i, std::nullopt, false, "0"});
+        shadow.texts.push_back(i);
+    }
+    shadow.leaves[700].wide = 0.5;
+    return shadow;
+}
+
+TEST(StagedElementIsBuiltOnceInTheArena, Pack)
+{
+    PackContext context;
+    PackScratch scratch{context};
+    PackStage stage{scratch, kPackTestElementLayout};
+    stage.add<PackTestLeaf>(PackTestElement::leavesBit, packTestSealed(packTestLeaf('a')));
+    stage.set<PackTestOwner>(PackTestElement::ownerBit, PackTestOwner{3});
+    stage.add<PackTestLeaf>(PackTestElement::leavesBit, packTestSealed(packTestLeaf('b')));
+    stage.add<PackTestLeaf>(PackTestElement::leavesBit, packTestSealed(packTestLeaf('c')));
+    stage.setRequired<std::int32_t>(PackTestElement::countBit, 2);
+
+    // The first block in the arena needs a piece of it.
+    PackTestElement element;
+    const std::int64_t allocations = packTestAllocations([&] { PackParsing::build(element, stage); });
+    CHECK(allocations == 1);
+    CHECK(packTestIsInArena(element, kPackTestElementLayoutValue));
+
+    PackTestElement expected;
+    expected.setCount(2);
+    expected.setOwner(PackTestOwner{3});
+    expected.setLeaves({packTestLeaf('a'), packTestLeaf('b'), packTestLeaf('c')});
+    CHECK(element == expected);
+
+    // The build empties the stage, so it can be used for another element. That one fits
+    // in the piece that is there.
+    PackTestElement empty;
+    PackParsing::build(empty, stage);
+    CHECK(empty.handle().isEmpty());
+    stage.set<PackTestOwner>(PackTestElement::ownerBit, PackTestOwner{4});
+    PackTestElement second;
+    CHECK(packTestAllocations([&] { PackParsing::build(second, stage); }) == 0);
+    CHECK(packTestIsInArena(second, kPackTestElementLayoutValue));
+    CHECK(second.owner()->value() == 4);
+    stage.setFlag(PackTestElement::chordBit);
+    PackParsing::build(empty, stage);
+    CHECK(empty.chord());
+    CHECK(empty.handle().isInline());
+}
+
+TEST(SmallStagedElementDoesNotAllocate, Pack)
+{
+    PackContext context;
+    PackScratch scratch{context};
+    const std::int64_t allocations = packTestAllocations([&scratch] {
+        PackStage stage{scratch, kPackTestLeafLayout};
+        stage.set<std::int32_t>(PackTestLeaf::numberBit, 7);
+        stage.setFlag(PackTestLeaf::markBit);
+        stage.set<char>(PackTestLeaf::letterBit, 'a');
+        PackTestLeaf leaf;
+        PackParsing::build(leaf, stage);
+        CHECK(leaf.handle().isInline());
+        CHECK(leaf.letter() == 'a');
+        CHECK(leaf.number() == 7);
+        CHECK(leaf.mark());
+        CHECK(leaf.margin() == Decimal{});
+    });
+    CHECK(allocations == 0);
+    // A Decimal remembers how it was written, so a stage keeps one that was set,
+    // even when it is zero.
+    CHECK(packTestStage(scratch, {std::nullopt, std::nullopt, std::nullopt, false, "0.00"}).margin().toString() ==
+          "0.00");
+}
+
+// The parsers do this when a document has the same attribute twice.
+TEST(LastOfTwoStagedValuesCounts, Pack)
+{
+    const std::int64_t alive = PackTestCounted::alive;
+    PackContext context;
+    PackScratch scratch{context};
+    {
+        PackStage stage{scratch, kPackTestElementLayout};
+        stage.setRequired<std::int32_t>(PackTestElement::countBit, 5);
+        stage.set<PackTestCounted>(PackTestElement::textBit, PackTestCounted{1});
+        stage.add<PackTestCounted>(PackTestElement::textsBit, PackTestCounted{8});
+        stage.set<PackTestCounted>(PackTestElement::textBit, PackTestCounted{2});
+        // This is the default value, which is usually left out.
+        stage.setRequired<std::int32_t>(PackTestElement::countBit, 0);
+        PackTestElement element;
+        PackParsing::build(element, stage);
+        CHECK(element.count() == 0);
+        CHECK(element.text()->value() == 2);
+        CHECK(element.texts().size() == 1);
+    }
+    CHECK(PackTestCounted::alive == alive);
+}
+
+TEST(StagedListWithALimit, Pack)
+{
+    PackContext context;
+    PackScratch scratch{context};
+    PackStage stage{scratch, kPackTestElementLayout};
+    CHECK(stage.addUpTo<PackTestLeaf>(2, PackTestElement::leavesBit, packTestSealed(packTestLeaf('a'))));
+    stage.add<PackTestCounted>(PackTestElement::textsBit, PackTestCounted{1});
+    CHECK(stage.addUpTo<PackTestLeaf>(2, PackTestElement::leavesBit, packTestSealed(packTestLeaf('b'))));
+    CHECK(!stage.addUpTo<PackTestLeaf>(2, PackTestElement::leavesBit, packTestSealed(packTestLeaf('c'))));
+    PackTestElement element;
+    PackParsing::build(element, stage);
+    CHECK(element.leaves().size() == 2);
+    CHECK(element.leaves()[1].letter() == 'b');
+}
+
+// The stage counts the items of a list without going through its runs when the
+// list got the latest item, also when another member came between its items.
+TEST(StagedListWithALimitInTwoRuns, Pack)
+{
+    PackContext context;
+    PackScratch scratch{context};
+    PackStage stage{scratch, kPackTestElementLayout};
+    CHECK(stage.addUpTo<PackTestLeaf>(3, PackTestElement::leavesBit, packTestSealed(packTestLeaf('a'))));
+    stage.add<PackTestCounted>(PackTestElement::textsBit, PackTestCounted{1});
+    CHECK(stage.addUpTo<PackTestLeaf>(3, PackTestElement::leavesBit, packTestSealed(packTestLeaf('b'))));
+    CHECK(stage.addUpTo<PackTestLeaf>(3, PackTestElement::leavesBit, packTestSealed(packTestLeaf('c'))));
+    CHECK(!stage.addUpTo<PackTestLeaf>(3, PackTestElement::leavesBit, packTestSealed(packTestLeaf('d'))));
+    stage.add<PackTestCounted>(PackTestElement::textsBit, PackTestCounted{2});
+    CHECK(!stage.addUpTo<PackTestLeaf>(3, PackTestElement::leavesBit, packTestSealed(packTestLeaf('e'))));
+    PackTestElement element;
+    PackParsing::build(element, stage);
+    CHECK(element.leaves().size() == 3);
+    CHECK(element.leaves()[2].letter() == 'c');
+    CHECK(element.texts().size() == 2);
+}
+
+// A build replaces the members that the element had, and destroys them.
+TEST(BuildReplacesTheMembers, Pack)
+{
+    const std::int64_t alive = PackTestCounted::alive;
+    const std::int64_t live = packTestLive();
+    {
+        PackContext context;
+        PackScratch scratch{context};
+        PackTestElement element;
+        element.setText(PackTestCounted{1});
+        element.addText(PackTestCounted{2});
+        PackStage stage{scratch, kPackTestElementLayout};
+        stage.setRequired<std::int32_t>(PackTestElement::countBit, 7);
+        PackParsing::build(element, stage);
+        CHECK(element.count() == 7);
+        CHECK(!element.text().has_value());
+        CHECK(element.texts().empty());
+    }
+    CHECK(packTestLive() == live);
+    CHECK(PackTestCounted::alive == alive);
+}
+
+// An element is only its handle, so a list of them is moved by copying bytes.
+static_assert(kRelocatable<PackTestLeaf>);
+static_assert(kRelocatable<PackTestElement>);
+static_assert(kPackOps<PackTestElement>.isRelocatable);
+
+// The members that have to be destroyed, and those that hold elements.
+static_assert((kPackTestElementLayoutValue.destroyBits & packBit(PackTestElement::countBit)) == 0);
+static_assert((kPackTestElementLayoutValue.destroyBits & packBit(PackTestElement::chordBit)) == 0);
+static_assert((kPackTestElementLayoutValue.destroyBits & packBit(PackTestElement::textsBit)) != 0);
+static_assert((kPackTestElementLayoutValue.settleBits & packBit(PackTestElement::textBit)) == 0);
+static_assert((kPackTestElementLayoutValue.settleBits & packBit(PackTestElement::childBit)) != 0);
+static_assert((kPackTestElementLayoutValue.settleBits & packBit(PackTestElement::leavesBit)) != 0);
+
+TEST(StagedListsThatNeedSeveralChunks, Pack)
+{
+    const std::int64_t alive = PackTestCounted::alive;
+    const std::int64_t live = packTestLive();
+    bool good = true;
+    {
+        const PackTestShadow shadow = packTestLongShadow();
+        const PackTestElement expected = packTestBuild(shadow);
+        PackContext context;
+        PackScratch scratch{context};
+        good = packTestStage(scratch, shadow, 1) == expected;
+        // The chunks are used again. This time there is another element in front, so
+        // the members are at other places.
+        PackStage outer{scratch, kPackTestElementLayout};
+        outer.set<PackTestCounted>(PackTestElement::textBit, PackTestCounted{1});
+        good = good && packTestStage(scratch, shadow, 2) == expected;
+        outer.add<PackTestCounted>(PackTestElement::textsBit, PackTestCounted{2});
+        PackTestElement element;
+        PackParsing::build(element, outer);
+        good = good && element.text()->value() == 1 && element.texts()[0].value() == 2;
+    }
+    CHECK(good);
+    CHECK(packTestLive() == live);
+    CHECK(PackTestCounted::alive == alive);
+    CHECK(PackTestCounted::misplaced == 0);
+}
+
+// This is what happens when a document has an error in the middle.
+TEST(StageThatIsNotBuiltDestroysItsMembers, Pack)
+{
+    const std::int64_t alive = PackTestCounted::alive;
+    PackContext context;
+    PackScratch scratch{context};
+    const std::int64_t live = packTestLive();
+    {
+        PackStage outer{scratch, kPackTestElementLayout};
+        outer.set<PackTestCounted>(PackTestElement::textBit, PackTestCounted{1});
+        outer.set<PackTestLeaf>(PackTestElement::childBit,
+                                packTestStage(scratch, {std::nullopt, std::nullopt, 0.5, false, "0"}));
+        PackStage inner{scratch, kPackTestElementLayout};
+        inner.add<PackTestCounted>(PackTestElement::textsBit, PackTestCounted{2});
+        inner.set<PackTestOwner>(PackTestElement::ownerBit, PackTestOwner{3});
+        inner.add<PackTestCounted>(PackTestElement::textsBit, PackTestCounted{4});
+    }
+    // The block of the child stays in the arena until the arena goes. The piece of
+    // the arena that it is in is the only memory that is left.
+    CHECK(packTestLive() - live == 1);
+    CHECK(PackTestCounted::alive == alive);
+    // The scratch is as good as new.
+    CHECK(packTestStage(scratch, {'a', 1, 0.5, true, "2"}) ==
+          packTestBuild(PackTestLeafShadow{'a', 1, 0.5, true, "2"}));
+}
+
+TEST(RandomStagesMatchOrdinaryMembers, Pack)
+{
+    constexpr unsigned seeds = 400;
+    std::string failure;
+    const std::int64_t alive = PackTestCounted::alive;
+    const std::int64_t live = packTestLive();
+    {
+        PackContext context;
+        PackScratch scratch{context};
+        for (unsigned seed = 0; seed < seeds && failure.empty(); ++seed)
+        {
+            PackTestMutator mutator{seed};
+            for (unsigned step = 0; step < seed % 60; ++step)
+            {
+                mutator.change();
+            }
+            const PackTestElement staged = packTestStage(scratch, mutator.shadow, seed);
+            if (!packTestMatches(staged, mutator.shadow) || staged != packTestBuild(mutator.shadow) ||
+                PackTestCounted::misplaced != 0)
+            {
+                failure = "seed " + std::to_string(seed);
+            }
+        }
+    }
+    CHECK(failure == "");
+    CHECK(PackTestCounted::alive == alive);
+    CHECK(packTestLive() == live);
+}
+
+// A packed block does not say which arena it is in, so a parent always takes it
+// out, even one that uses the same arena.
+TEST(StagedElementIsTakenOutOfTheArena, Pack)
+{
+    PackTestShadow shadow;
+    shadow.child = PackTestLeafShadow{'c', std::nullopt, 0.5, false, "0"};
+    shadow.leaves.push_back({'x', 1, 1.5, false, "0"});
+    shadow.texts.push_back(4);
+    const PackTestElement expected = packTestBuild(shadow);
+
+    PackTestOuter outer;
+    std::optional<PackTestOuter> sameArena;
+    {
+        PackContext context;
+        PackScratch scratch{context};
+        PackTestElement staged = packTestStage(scratch, shadow, 3);
+        CHECK(packTestIsInArena(staged, kPackTestElementLayoutValue));
+        CHECK(packTestIsInArena(*staged.child(), kPackTestLeafLayoutValue));
+        CHECK(packTestIsInArena(staged.leaves()[0], kPackTestLeafLayoutValue));
+        outer.setInner(staged);
+        outer.addInner(std::move(staged));
+
+        sameArena.emplace(context);
+        sameArena->setInner(packTestStage(scratch, shadow, 4));
+    }
+    CHECK(packTestIsOutOfTheArena(*outer.inner()));
+    CHECK(packTestIsOutOfTheArena(outer.inners()[0]));
+    CHECK(packTestIsOutOfTheArena(*sameArena->inner()));
+    CHECK(*outer.inner() == expected);
+    CHECK(outer.inners()[0] == expected);
+    CHECK(*sameArena->inner() == expected);
+}
+
+// An element that a parser built is in the arena, and so are its members. A setter
+// opens it, and the open block does not know that arena. A parent without a
+// context still has to take the members out of the arena, or they are lost with
+// it.
+//
+// Until it is settled, such an open element does not keep the arena alive, so
+// its context has to live until then. This test does not go there.
+TEST(ChangedStagedElementLeavesNoBlockInTheArena, Pack)
+{
+    PackTestShadow shadow;
+    shadow.child = PackTestLeafShadow{'c', std::nullopt, 0.5, false, "0"};
+    shadow.leaves.push_back({'x', 1, 1.5, false, "0"});
+    shadow.leaves.push_back({'y', 2, 2.5, true, "0"});
+    shadow.texts = {4, 5};
+    shadow.count = 9;
+    const PackTestElement expected = packTestBuild(shadow);
+
+    PackTestOuter outer;
+    {
+        PackContext context;
+        PackScratch scratch{context};
+        PackTestShadow staged = shadow;
+        staged.count = 0;
+        PackTestElement element = packTestStage(scratch, staged, 5);
+        CHECK(packTestIsInArena(element, kPackTestElementLayoutValue));
+        CHECK(packTestIsInArena(*element.child(), kPackTestLeafLayoutValue));
+        element.setCount(9);
+        CHECK(element.handle().isOpen());
+        outer.setInner(std::move(element));
+        outer.addInner(*outer.inner());
+    }
+    // The arena is gone. AddressSanitizer reports these reads if a block was
+    // left in it.
+    CHECK(packTestIsOutOfTheArena(*outer.inner()));
+    CHECK(*outer.inner() == expected);
+    CHECK(outer.inners()[0] == expected);
+    CHECK(packTestMatches(*outer.inner(), shadow));
 }
 
 // --- Failing allocations ----------------------------------------------------
 
 TEST(FailedCopyLeavesNothingBehind, Pack)
 {
-    // What a copy of the full element allocates: its block, three objects of
-    // Counted, one Owner, and the blocks of two leaves with a double.
-    constexpr int allocationsOfACopy = 7;
+    // What an open copy of the full element allocates: the open block, the memory
+    // of its two lists, three objects of Counted, one Owner, and the blocks of the
+    // two leaves with a double.
+    constexpr int ofAnOpenCopy = 9;
     const PackTestElement full = packTestFullElement();
 
     const int assigned = packTestFailEach(
         PackTestElement{}, full, [] { return packTestFullElement(); },
         [](PackTestElement &element, const PackTestElement &argument) { element = argument; });
-    CHECK(assigned == allocationsOfACopy);
+    CHECK(assigned == ofAnOpenCopy);
 
     const int constructed = packTestFailEach(
         full, full, [] { return packTestFullElement(); },
-        [](PackTestElement &, const PackTestElement &argument) { PackTestElement copy{argument}; });
-    CHECK(constructed == allocationsOfACopy);
+        [](PackTestElement &, const PackTestElement &argument) { const PackTestElement copy{argument}; });
+    CHECK(constructed == ofAnOpenCopy);
 
     // Assigning over an element that has members already.
     PackTestElement other;
@@ -1599,72 +3217,117 @@ TEST(FailedCopyLeavesNothingBehind, Pack)
     const int replaced = packTestFailEach(
         other, full, [] { return packTestFullElement(); },
         [](PackTestElement &element, const PackTestElement &argument) { element = argument; });
-    CHECK(replaced == allocationsOfACopy);
+    CHECK(replaced == ofAnOpenCopy);
+
+    // A packed copy has one block instead of the open block and the lists.
+    const int packed = packTestFailEach(
+        full, full, [] { return packTestFullElement(); },
+        [](PackTestElement &, const PackTestElement &argument) {
+            const PackTestElement copy{kPackPackedCopy, argument};
+        });
+    CHECK(packed == ofAnOpenCopy - 2);
+
+    // From a packed element, which is read in another way.
+    const int fromPacked = packTestFailEach(
+        full, full, [] { return packTestSealed(packTestFullElement()); },
+        [](PackTestElement &, const PackTestElement &argument) {
+            const PackTestElement open{argument};
+            const PackTestElement packed{kPackPackedCopy, argument};
+        });
+    CHECK(fromPacked == 2 * ofAnOpenCopy - 2);
 }
 
 TEST(FailedSetterDoesNotChangeTheElement, Pack)
 {
-    PackTestElement start = packTestFullElement();
-    start.setText(std::nullopt);
+    PackTestElement withoutText = packTestFullElement();
+    withoutText.setText(std::nullopt);
+    const auto setText = [](PackTestElement &element, std::optional<PackTestCounted> &argument) {
+        packSetOptional<PackTestCounted>(element.handle(), kPackTestElementLayoutValue, PackTestElement::textBit,
+                                         std::move(argument));
+    };
+    const auto makeText = [] { return std::optional{PackTestCounted{2}}; };
 
-    // `start` is copied before each run, and the block of a copy is exact, so
-    // adding a member needs a new block.
-    const int added = packTestFailEach(
-        start, packTestFullElement(), [] { return std::optional{PackTestCounted{2}}; },
-        [](PackTestElement &element, std::optional<PackTestCounted> &argument) {
-            packSetOptional<PackTestCounted>(element.handle(), kPackTestElementLayoutValue, PackTestElement::textBit,
-                                             std::move(argument));
-        });
-    CHECK(added == 1);
+    // An open element has a place for the value already.
+    CHECK(packTestFailEach(withoutText, packTestFullElement(), makeText, setText) == 0);
+    CHECK(packTestFailEach(packTestFullElement(), packTestFullElement(), makeText, setText) == 0);
 
-    // Replacing a value does not allocate.
-    const int replaced = packTestFailEach(
-        packTestFullElement(), packTestFullElement(), [] { return std::optional{PackTestCounted{2}}; },
-        [](PackTestElement &element, std::optional<PackTestCounted> &argument) {
-            packSetOptional<PackTestCounted>(element.handle(), kPackTestElementLayoutValue, PackTestElement::textBit,
-                                             std::move(argument));
-        });
-    CHECK(replaced == 0);
+    // A packed element has to be opened: the open block and the memory of its
+    // two lists.
+    const PackTestElement packed = packTestSealed(withoutText);
+    CHECK(packTestFailEach(packed, packTestFullElement(), makeText, setText) == 3);
 
-    // From an empty element.
+    // An empty element needs an open block.
     PackTestElement onlyText;
     onlyText.setText(PackTestCounted{2});
-    const int first = packTestFailEach(
-        PackTestElement{}, onlyText, [] { return std::optional{PackTestCounted{2}}; },
-        [](PackTestElement &element, std::optional<PackTestCounted> &argument) {
-            packSetOptional<PackTestCounted>(element.handle(), kPackTestElementLayoutValue, PackTestElement::textBit,
-                                             std::move(argument));
-        });
-    CHECK(first == 1);
+    CHECK(packTestFailEach(PackTestElement{}, onlyText, makeText, setText) == 1);
+}
+
+// A failure to open a packed element leaves it as it was, packed.
+TEST(FailedOpeningKeepsThePackedBlock, Pack)
+{
+    for (int works = 0; works < 3; ++works)
+    {
+        PackTestElement element = packTestSealed(packTestFullElement());
+        const std::byte *const block = element.handle().pointer();
+        packReleaseFreeBlocks();
+        bool failed = false;
+        gPackTestFailAfter = works;
+        try
+        {
+            element.setWeight(std::int16_t{8});
+        }
+        catch (const std::bad_alloc &)
+        {
+            failed = true;
+        }
+        gPackTestFailAfter = -1;
+        CHECK(failed);
+        CHECK(element.handle().pointer() == block);
+        CHECK(element == packTestFullElement());
+    }
 }
 
 TEST(FailedAppendDoesNotChangeTheElement, Pack)
 {
     const PackTestElement start = packTestFullElement();
 
-    // The first list, so the second one has to move.
+    // The leaf only has a letter, so it is packed into its handle, and the list
+    // has room for it.
     PackTestElement expected = start;
     expected.addLeaf(packTestLeaf('z'));
-    const int leaf = packTestFailEach(
-        start, expected, [] { return packTestLeaf('z'); },
-        [](PackTestElement &element, PackTestLeaf &argument) {
-            packAdd<PackTestLeaf>(element.handle(), kPackTestElementLayoutValue, PackTestElement::leavesBit,
-                                  std::move(argument));
-        });
-    CHECK(leaf == 1);
+    const auto addLeaf = [](PackTestElement &element, PackTestLeaf &argument) {
+        packAdd<PackTestLeaf>(element.handle(), kPackTestElementLayoutValue, PackTestElement::leavesBit,
+                              std::move(argument));
+    };
+    CHECK(packTestFailEach(start, expected, [] { return packTestLeaf('z'); }, addLeaf) == 0);
+    // This one needs a block of its own.
+    expected = start;
+    expected.addLeaf(packTestWideLeaf(9.5));
+    CHECK(packTestFailEach(start, expected, [] { return packTestWideLeaf(9.5); }, addLeaf) == 1);
 
+    // The texts of the copy fill their memory, so the list has to grow. A text
+    // is smaller with 4-byte pointers, and then there is room for one more.
     expected = start;
     expected.addText(PackTestCounted{8});
-    const int text = packTestFailEach(
-        start, expected, [] { return PackTestCounted{8}; },
-        [](PackTestElement &element, PackTestCounted &argument) {
-            packAdd<PackTestCounted>(element.handle(), kPackTestElementLayoutValue, PackTestElement::textsBit,
-                                     std::move(argument));
-        });
-    CHECK(text == 1);
+    const auto addText = [](PackTestElement &element, PackTestCounted &argument) {
+        packAdd<PackTestCounted>(element.handle(), kPackTestElementLayoutValue, PackTestElement::textsBit,
+                                 std::move(argument));
+    };
+    CHECK(
+        packTestFailEach(start, expected, [] { return PackTestCounted{8}; }, addText) == (sizeof(void *) == 8 ? 1 : 0));
+
+    // A packed element is opened first, which takes the open block and the
+    // memory of the two lists.
+    PackTestElement probe{kPackPackedCopy, start};
+    PackTestCounted text{8};
+    const std::int64_t ofAPackedStart = packTestAllocations([&probe, &text] { probe.addText(std::move(text)); });
+    CHECK(ofAPackedStart >= 3);
+    CHECK(packTestFailEach(
+              packTestSealed(packTestFullElement()), expected, [] { return PackTestCounted{8}; }, addText) ==
+          ofAPackedStart);
 }
 
-// The old items have to survive until the new block is there.
+// The old items have to survive until the new memory is there.
 TEST(FailedReplacementOfAListKeepsTheOldItems, Pack)
 {
     const PackTestElement start = packTestFullElement();
@@ -1680,17 +3343,101 @@ TEST(FailedReplacementOfAListKeepsTheOldItems, Pack)
     CHECK(allocations == 1);
 }
 
-TEST(FailedTrimDoesNotChangeTheElement, Pack)
+TEST(FailedSealLeavesTheElementOpen, Pack)
 {
+    const PackTestElement start = packTestFullElement();
+    const int toTheAllocator = packTestFailEach(
+        start, start, [] { return 0; }, [](PackTestElement &element, int) { PackParsing::seal(element, nullptr); });
+    CHECK(toTheAllocator == 1);
+
+    // The arena itself, and its first piece.
+    const int toAnArena = packTestFailEach(
+        start, start, [] { return PackContext{}; },
+        [](PackTestElement &element, PackContext &context) { PackParsing::seal(element, context.arena()); });
+    CHECK(toAnArena == 2);
+}
+
+// The element that the parent gets is open and has blocks in an arena, which have
+// to be moved to the allocator.
+struct PackTestWithContext
+{
+    PackContext context;
     PackTestElement element;
-    element.setText(PackTestCounted{1});
-    const PackTestElement copy = element;
-    const std::byte *const block = element.handle().block();
+};
+
+TEST(FailedSettleOutOfAnArena, Pack)
+{
+    PackTestOuter expected;
+    expected.setInner(packTestElementWithout());
+    const auto makeArgument = [] {
+        PackTestWithContext argument;
+        argument.element = packTestElementWith(argument.context);
+        return argument;
+    };
+    // The open block of the parent, the blocks of 21 leaves with a double, and the
+    // block of the child.
+    const int intoAnEmptyParent = packTestFailEach(
+        PackTestOuter{}, expected, makeArgument,
+        [](PackTestOuter &outer, PackTestWithContext &argument) { outer.setInner(std::move(argument.element)); });
+    CHECK(intoAnEmptyParent == 23);
+
+    PackTestOuter open;
+    open.setInner(PackTestElement{});
+    const int intoAnOpenParent =
+        packTestFailEach(open, expected, makeArgument, [](PackTestOuter &outer, PackTestWithContext &argument) {
+            outer.setInner(std::move(argument.element));
+        });
+    CHECK(intoAnOpenParent == 22);
+}
+
+// What a staged build needs: a context, and the members.
+struct PackTestStageArgument
+{
+    PackContext context;
+    std::vector<PackTestCounted> texts;
+};
+
+// The arena, the first chunk of the scratch, the second one, and a piece of the
+// arena for the block.
+TEST(FailedStageLeavesNothingBehind, Pack)
+{
+    const std::vector<int> texts(600, 9);
+    PackTestElement expected;
+    expected.setText(PackTestCounted{1});
+    expected.setTexts(packTestBuild(texts));
+    const int allocations = packTestFailEach(
+        PackTestElement{}, expected,
+        [&texts] {
+            PackTestStageArgument argument;
+            argument.texts = packTestBuild(texts);
+            argument.texts.emplace_back(1);
+            return argument;
+        },
+        [](PackTestElement &element, PackTestStageArgument &argument) {
+            PackScratch scratch{argument.context};
+            PackStage stage{scratch, kPackTestElementLayout};
+            for (std::size_t i = 0; i + 1 < argument.texts.size(); ++i)
+            {
+                stage.add<PackTestCounted>(PackTestElement::textsBit, std::move(argument.texts[i]));
+            }
+            stage.set<PackTestCounted>(PackTestElement::textBit, std::move(argument.texts.back()));
+            PackParsing::build(element, stage);
+        });
+    CHECK(allocations == 4);
+}
+
+TEST(FailedBuildKeepsTheStage, Pack)
+{
+    PackContext context;
+    PackScratch scratch{context};
+    PackStage stage{scratch, kPackTestElementLayout};
+    stage.set<PackTestCounted>(PackTestElement::textBit, PackTestCounted{1});
+    PackTestElement element;
     bool failed = false;
     gPackTestFailAfter = 0;
     try
     {
-        element.packTrimForParent();
+        PackParsing::build(element, stage);
     }
     catch (const std::bad_alloc &)
     {
@@ -1698,19 +3445,17 @@ TEST(FailedTrimDoesNotChangeTheElement, Pack)
     }
     gPackTestFailAfter = -1;
     CHECK(failed);
-    CHECK(element.handle().block() == block);
-    CHECK(element == copy);
-
-    element.packTrimForParent();
-    CHECK(element.handle().block() != block);
-    CHECK(element == copy);
+    CHECK(element.handle().isEmpty());
+    PackParsing::build(element, stage);
+    CHECK(element.text()->value() == 1);
 }
 
 // A list that cannot exist is refused before anything is allocated or changed.
 TEST(ListThatIsTooLong, Pack)
 {
     PackTestElement element = packTestFullElement();
-    CHECK_THROWS_AS((void)packReplaceList(element.handle(), kPackTestElementLayoutValue, PackTestElement::textsBit,
+    PackOpenHeader *const open = packOpened(element.handle(), kPackTestElementLayoutValue);
+    CHECK_THROWS_AS((void)packReplaceList(open, kPackTestElementLayoutValue, PackTestElement::textsBit,
                                           std::numeric_limits<std::size_t>::max()),
                     std::bad_alloc);
     CHECK(element == packTestFullElement());

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Divisions.h"
 #include "mx/core/generated/Empty.h"
 
@@ -16,6 +17,9 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+/// The layout of the attributes that Release adds to its base class.
+extern const PackLayout kReleaseLayout;
+
 /// The release type indicates that a bend is a release rather than a normal bend or pre-bend. The
 /// offset attribute specifies where the release starts in terms of divisions relative to the current
 /// note. The first-beat and last-beat attributes of the parent bend element are relative to the
@@ -25,16 +29,60 @@ class ParseContext;
 class Release : public Empty
 {
   public:
+    Release() = default;
+
+    /// See Packed.
+    explicit Release(PackContext &context) : Empty{packMakeWith<Empty>(context)}, m_added{context}
+    {
+    }
+
+    /// See Packed.
+    Release(PackPackedCopy, const Release &other)
+        : Empty{packPackedCopyOf<Empty>(other)}, m_added{kPackPackedCopy, other.m_added}
+    {
+    }
+
     OptRef<Divisions> offset() const noexcept MX_LIFETIMEBOUND;
     void setOffset(std::optional<Divisions> value);
     bool operator==(const Release &other) const = default;
 
+    /// See Packed. A class that has two handles has to do this for both.
+    void packSettle(PackArena *arena);
+
   private:
-    std::optional<Divisions> m_offset;
+    friend struct PackParsing;
+
+    /// See PackParsing::seal.
+    void packSeal(PackArena *arena);
+
+    // The handle in the base class only has the members of the base class. The
+    // attributes that are added here have a handle of their own.
+    class Added final : public Packed<kReleaseLayout>
+    {
+      public:
+        using Packed::handle;
+        using Packed::Packed;
+    };
+
+    // These hide the functions of the base class, which return the first handle.
+    const PackHandle &handle() const noexcept
+    {
+        return m_added.handle();
+    }
+
+    PackHandle &handle() noexcept
+    {
+        return m_added.handle();
+    }
+
+    Added m_added;
 };
 
+/// Both handles can be moved by copying their bytes. See PackHandle.
+template <> inline constexpr bool kRelocatable<Release> = true;
+
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Release parseRelease(Cursor &in, const ParseContext &context);
 
 void serializeRelease(const Release &v, Emitter &out, const char *tag);

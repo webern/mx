@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,42 +14,61 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GraceNormalNoteGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        fullNote,
+        tie,
+    };
+};
+
+constexpr auto kGraceNormalNoteGroupFields = packFields({
+    packRequiredValue<FullNoteGroup>(),
+    packList<Tie>(),
+});
+constinit const PackLayout kGraceNormalNoteGroupLayout = packLayout(kGraceNormalNoteGroupFields);
+
 const FullNoteGroup &GraceNormalNoteGroup::fullNote() const noexcept
 {
-    return m_fullNote;
+    return packRequired<FullNoteGroup>(handle(), kGraceNormalNoteGroupLayout, GraceNormalNoteGroupBit::fullNote);
 }
 
 void GraceNormalNoteGroup::setFullNote(FullNoteGroup value)
 {
-    m_fullNote = std::move(value);
+    packSetRequired<FullNoteGroup>(handle(), kGraceNormalNoteGroupLayout, GraceNormalNoteGroupBit::fullNote,
+                                   std::move(value));
 }
 
 std::span<const Tie> GraceNormalNoteGroup::tie() const noexcept
 {
-    return m_tie;
+    return packSpan<Tie>(handle(), kGraceNormalNoteGroupLayout, GraceNormalNoteGroupBit::tie);
 }
 
 Result<void> GraceNormalNoteGroup::addTie(Tie value)
 {
-    if (m_tie.size() >= 2)
+    if (tie().size() >= 2)
     {
         return Error{ErrorCode::tooManyElements, {}, "at most 2 tie occurrences"};
     }
-    m_tie.push_back(std::move(value));
+    packAdd<Tie>(handle(), kGraceNormalNoteGroupLayout, GraceNormalNoteGroupBit::tie, std::move(value));
     return {};
 }
 
-void GraceNormalNoteGroup::clearTie() noexcept
+void GraceNormalNoteGroup::clearTie()
 {
-    m_tie.clear();
+    packErase(handle(), kGraceNormalNoteGroupLayout, GraceNormalNoteGroupBit::tie);
 }
 
 GraceNormalNoteGroup parseGraceNormalNoteGroup(Cursor &in, const ParseContext &context)
 {
-    GraceNormalNoteGroup out;
+    PackStage stage{in.scratch(), kGraceNormalNoteGroupLayout};
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setFullNote(parseFullNoteGroup(in, context));
+        stage.setRequired<FullNoteGroup>(GraceNormalNoteGroupBit::fullNote, parseFullNoteGroup(in, context));
     }
     else
     {
@@ -56,12 +76,14 @@ GraceNormalNoteGroup parseGraceNormalNoteGroup(Cursor &in, const ParseContext &c
     }
     while (in.is("tie"))
     {
-        if (!out.addTie(parseTie(in, context)))
+        if (!stage.addUpTo<Tie>(2, GraceNormalNoteGroupBit::tie, parseTie(in, context)))
         {
             throwTooManyElements(in);
         }
         in.next();
     }
+    GraceNormalNoteGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

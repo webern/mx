@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Tenths.h"
 
 #include <optional>
@@ -18,25 +18,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPageLayoutGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class PageLayoutGroup final
+class PageLayoutGroup final : public Packed<kPageLayoutGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const Tenths &pageHeight() const noexcept;
     void setPageHeight(Tenths value);
     const Tenths &pageWidth() const noexcept;
     void setPageWidth(Tenths value);
-    bool operator==(const PageLayoutGroup &other) const = default;
-
-  private:
-    Tenths m_pageHeight{};
-    Tenths m_pageWidth{};
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 PageLayoutGroup parsePageLayoutGroup(Cursor &in, const ParseContext &context);
 
 void serializePageLayoutGroup(const PageLayoutGroup &v, Emitter &out);

@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/PartwiseMeasure.h"
 
@@ -21,29 +21,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPartwisePartLayout;
+
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class PartwisePart final
+class PartwisePart final : public Packed<kPartwisePartLayout>
 {
   public:
+    using Packed::Packed;
+
     const Token &id() const noexcept;
     void setID(Token value);
     std::span<const PartwiseMeasure> measure() const noexcept;
     void addMeasure(PartwiseMeasure value);
     void setMeasure(OneOrMore<PartwiseMeasure> value);
-    bool operator==(const PartwisePart &other) const = default;
-
-  private:
-    Token m_id{};
-    OneOrMore<PartwiseMeasure> m_measure;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PartwisePart parsePartwisePart(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parsePartwisePartContent(PartwisePart &out, Cursor &in, const ParseContext &context);
 
 void serializePartwisePart(const PartwisePart &v, Emitter &out, const char *tag);
 

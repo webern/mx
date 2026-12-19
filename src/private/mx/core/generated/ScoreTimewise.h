@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/ScoreHeaderGroup.h"
 #include "mx/core/generated/TimewiseMeasure.h"
 
@@ -21,11 +21,15 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kScoreTimewiseLayout;
+
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class ScoreTimewise final
+class ScoreTimewise final : public Packed<kScoreTimewiseLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> version() const noexcept MX_LIFETIMEBOUND;
     void setVersion(std::optional<CompactString> value);
     const ScoreHeaderGroup &scoreHeader() const noexcept;
@@ -33,20 +37,11 @@ class ScoreTimewise final
     std::span<const TimewiseMeasure> measure() const noexcept;
     void addMeasure(TimewiseMeasure value);
     void setMeasure(OneOrMore<TimewiseMeasure> value);
-    bool operator==(const ScoreTimewise &other) const = default;
-
-  private:
-    std::optional<CompactString> m_version;
-    ScoreHeaderGroup m_scoreHeader{};
-    OneOrMore<TimewiseMeasure> m_measure;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 ScoreTimewise parseScoreTimewise(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseScoreTimewiseContent(ScoreTimewise &out, Cursor &in, const ParseContext &context);
 
 void serializeScoreTimewise(const ScoreTimewise &v, Emitter &out, const char *tag);
 

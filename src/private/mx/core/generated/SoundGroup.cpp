@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,89 +14,113 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SoundGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        instrumentChange,
+        midiDevice,
+        midiInstrument,
+        play,
+    };
+};
+
+constexpr auto kSoundGroupFields = packFields({
+    packValue<InstrumentChange>(),
+    packValue<MIDIDevice>(),
+    packValue<MIDIInstrument>(),
+    packValue<Play>(),
+});
+constinit const PackLayout kSoundGroupLayout = packLayout(kSoundGroupFields);
+
 OptRef<InstrumentChange> SoundGroup::instrumentChange() const noexcept
 {
-    return OptRef<InstrumentChange>::of(m_instrumentChange);
+    return packOptional<InstrumentChange>(handle(), kSoundGroupLayout, SoundGroupBit::instrumentChange);
 }
 
 void SoundGroup::setInstrumentChange(std::optional<InstrumentChange> value)
 {
-    m_instrumentChange = std::move(value);
+    packSetOptional(handle(), kSoundGroupLayout, SoundGroupBit::instrumentChange, std::move(value));
 }
 
 OptRef<MIDIDevice> SoundGroup::midiDevice() const noexcept
 {
-    return OptRef<MIDIDevice>::of(m_midiDevice);
+    return packOptional<MIDIDevice>(handle(), kSoundGroupLayout, SoundGroupBit::midiDevice);
 }
 
 void SoundGroup::setMIDIDevice(std::optional<MIDIDevice> value)
 {
-    m_midiDevice = std::move(value);
+    packSetOptional(handle(), kSoundGroupLayout, SoundGroupBit::midiDevice, std::move(value));
 }
 
 OptRef<MIDIInstrument> SoundGroup::midiInstrument() const noexcept
 {
-    return OptRef<MIDIInstrument>::of(m_midiInstrument);
+    return packOptional<MIDIInstrument>(handle(), kSoundGroupLayout, SoundGroupBit::midiInstrument);
 }
 
 void SoundGroup::setMIDIInstrument(std::optional<MIDIInstrument> value)
 {
-    m_midiInstrument = std::move(value);
+    packSetOptional(handle(), kSoundGroupLayout, SoundGroupBit::midiInstrument, std::move(value));
 }
 
 OptRef<Play> SoundGroup::play() const noexcept
 {
-    return OptRef<Play>::of(m_play);
+    return packOptional<Play>(handle(), kSoundGroupLayout, SoundGroupBit::play);
 }
 
 void SoundGroup::setPlay(std::optional<Play> value)
 {
-    m_play = std::move(value);
+    packSetOptional(handle(), kSoundGroupLayout, SoundGroupBit::play, std::move(value));
 }
 
 SoundGroup parseSoundGroup(Cursor &in, const ParseContext &context)
 {
-    SoundGroup out;
+    PackStage stage{in.scratch(), kSoundGroupLayout};
     if (in.is("instrument-change"))
     {
-        out.setInstrumentChange(parseInstrumentChange(in, context));
+        stage.set<InstrumentChange>(SoundGroupBit::instrumentChange, parseInstrumentChange(in, context));
         in.next();
     }
     if (in.is("midi-device"))
     {
-        out.setMIDIDevice(parseMIDIDevice(in, context));
+        stage.set<MIDIDevice>(SoundGroupBit::midiDevice, parseMIDIDevice(in, context));
         in.next();
     }
     if (in.is("midi-instrument"))
     {
-        out.setMIDIInstrument(parseMIDIInstrument(in, context));
+        stage.set<MIDIInstrument>(SoundGroupBit::midiInstrument, parseMIDIInstrument(in, context));
         in.next();
     }
     if (in.is("play"))
     {
-        out.setPlay(parsePlay(in, context));
+        stage.set<Play>(SoundGroupBit::play, parsePlay(in, context));
         in.next();
     }
+    SoundGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
 void serializeSoundGroup(const SoundGroup &v, Emitter &out)
 {
-    if (v.instrumentChange())
+    if (const auto present = v.instrumentChange())
     {
-        serializeInstrumentChange(*v.instrumentChange(), out, "instrument-change");
+        serializeInstrumentChange(*present, out, "instrument-change");
     }
-    if (v.midiDevice())
+    if (const auto present = v.midiDevice())
     {
-        serializeMIDIDevice(*v.midiDevice(), out, "midi-device");
+        serializeMIDIDevice(*present, out, "midi-device");
     }
-    if (v.midiInstrument())
+    if (const auto present = v.midiInstrument())
     {
-        serializeMIDIInstrument(*v.midiInstrument(), out, "midi-instrument");
+        serializeMIDIInstrument(*present, out, "midi-instrument");
     }
-    if (v.play())
+    if (const auto present = v.play())
     {
-        serializePlay(*v.play(), out, "play");
+        serializePlay(*present, out, "play");
     }
 }
 

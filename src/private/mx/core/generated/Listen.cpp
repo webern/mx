@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,24 +14,40 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ListenBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        choice,
+    };
+};
+
+constexpr auto kListenFields = packFields({
+    packRequiredList<ListenChoice>(),
+});
+constinit const PackLayout kListenLayout = packLayout(kListenFields);
+
 std::span<const ListenChoice> Listen::choice() const noexcept
 {
-    return m_choice.items();
+    return packRequiredSpan<ListenChoice>(handle(), kListenLayout, ListenBit::choice);
 }
 
 void Listen::addChoice(ListenChoice value)
 {
-    m_choice.add(std::move(value));
+    packAdd<ListenChoice>(handle(), kListenLayout, ListenBit::choice, std::move(value));
 }
 
 void Listen::setChoice(OneOrMore<ListenChoice> value)
 {
-    m_choice = std::move(value);
+    packSetRequiredList(handle(), kListenLayout, ListenBit::choice, std::move(value));
 }
 
 Listen parseListen(Cursor &in, const ParseContext &context)
 {
-    Listen out;
+    PackStage stage{in.scratch(), kListenLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -39,22 +56,15 @@ Listen parseListen(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseListenContent(out, in, context);
-    return out;
-}
-
-void parseListenContent(Listen &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!((in.is("assess") || in.is("wait") || in.is("other-listen"))))
     {
         throwMissingElement(in, "assess");
     }
-    out.setChoice(OneOrMore<ListenChoice>{parseListenChoice(in, context)});
-    while ((in.is("assess") || in.is("wait") || in.is("other-listen")))
+    do
     {
-        out.addChoice(parseListenChoice(in, context));
-    }
+        stage.add<ListenChoice>(ListenBit::choice, parseListenChoice(in, context));
+    } while ((in.is("assess") || in.is("wait") || in.is("other-listen")));
     if (in.atElement())
     {
         if (in.is("assess") || in.is("wait") || in.is("other-listen"))
@@ -64,6 +74,9 @@ void parseListenContent(Listen &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Listen out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeListen(const Listen &v, Emitter &out, const char *tag)

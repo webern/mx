@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MetalBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr auto kMetalFields = packFields({
+    packValue<SmuflPictogramGlyphName>(),
+    packRequiredValue<MetalValue>(),
+});
+constinit const PackLayout kMetalLayout = packLayout(kMetalFields);
+
 OptRef<SmuflPictogramGlyphName> Metal::smufl() const noexcept
 {
-    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
+    return packOptional<SmuflPictogramGlyphName>(handle(), kMetalLayout, MetalBit::smufl);
 }
 
 void Metal::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kMetalLayout, MetalBit::smufl, std::move(value));
 }
 
 const MetalValue &Metal::value() const noexcept
 {
-    return m_value;
+    return packRequired<MetalValue>(handle(), kMetalLayout, MetalBit::value);
 }
 
 void Metal::setValue(MetalValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<MetalValue>(handle(), kMetalLayout, MetalBit::value, std::move(value));
 }
 
 Metal parseMetal(Cursor &in, const ParseContext &context)
 {
-    Metal out;
+    PackStage stage{in.scratch(), kMetalLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,32 @@ Metal parseMetal(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflPictogramGlyphName>(MetalBit::smufl,
+                                               parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseMetalContent(out, in, context);
-    return out;
-}
-
-void parseMetalContent(Metal &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<MetalValue>(in.text(), context, in, nullptr));
+    stage.setRequired<MetalValue>(MetalBit::value, parseValue<MetalValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Metal out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeMetal(const Metal &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeMetalContent(v, out);
     out.end();

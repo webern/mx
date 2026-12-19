@@ -2,14 +2,16 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/Assess.h"
 #include "mx/core/generated/OtherListening.h"
 #include "mx/core/generated/Wait.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -19,11 +21,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kListenChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class ListenChoice final
+class ListenChoice final : public PackedChoice<kListenChoiceLayout>
 {
   public:
     enum class Kind
@@ -42,59 +46,53 @@ class ListenChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isAssess() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::assess;
     }
 
-    /// Precondition: isAssess().
+    /// The default value of its type when the choice has another alternative.
     const Assess &asAssess() const noexcept
     {
-        assert(isAssess());
-        return *std::get_if<0>(&m_value);
+        return packGet<Assess>(0);
     }
 
     bool isWait() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::wait;
     }
 
-    /// Precondition: isWait().
+    /// The default value of its type when the choice has another alternative.
     const Wait &asWait() const noexcept
     {
-        assert(isWait());
-        return *std::get_if<1>(&m_value);
+        return packGet<Wait>(1);
     }
 
     bool isOtherListen() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::otherListen;
     }
 
-    /// Precondition: isOtherListen().
+    /// The default value of its type when the choice has another alternative.
     const OtherListening &asOtherListen() const noexcept
     {
-        assert(isOtherListen());
-        return *std::get_if<2>(&m_value);
+        return packGet<OtherListening>(2);
     }
-
-    bool operator==(const ListenChoice &other) const = default;
 
   private:
-    using Storage = std::variant<Assess, Wait, OtherListening>;
-
-    explicit ListenChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    ListenChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 ListenChoice parseListenChoice(Cursor &in, const ParseContext &context);
 
 void serializeListenChoice(const ListenChoice &v, Emitter &out);

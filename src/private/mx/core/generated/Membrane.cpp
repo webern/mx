@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MembraneBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr auto kMembraneFields = packFields({
+    packValue<SmuflPictogramGlyphName>(),
+    packRequiredValue<MembraneValue>(),
+});
+constinit const PackLayout kMembraneLayout = packLayout(kMembraneFields);
+
 OptRef<SmuflPictogramGlyphName> Membrane::smufl() const noexcept
 {
-    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
+    return packOptional<SmuflPictogramGlyphName>(handle(), kMembraneLayout, MembraneBit::smufl);
 }
 
 void Membrane::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kMembraneLayout, MembraneBit::smufl, std::move(value));
 }
 
 const MembraneValue &Membrane::value() const noexcept
 {
-    return m_value;
+    return packRequired<MembraneValue>(handle(), kMembraneLayout, MembraneBit::value);
 }
 
 void Membrane::setValue(MembraneValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<MembraneValue>(handle(), kMembraneLayout, MembraneBit::value, std::move(value));
 }
 
 Membrane parseMembrane(Cursor &in, const ParseContext &context)
 {
-    Membrane out;
+    PackStage stage{in.scratch(), kMembraneLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,32 @@ Membrane parseMembrane(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflPictogramGlyphName>(MembraneBit::smufl,
+                                               parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseMembraneContent(out, in, context);
-    return out;
-}
-
-void parseMembraneContent(Membrane &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<MembraneValue>(in.text(), context, in, nullptr));
+    stage.setRequired<MembraneValue>(MembraneBit::value, parseValue<MembraneValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Membrane out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeMembrane(const Membrane &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializeMembraneContent(v, out);
     out.end();

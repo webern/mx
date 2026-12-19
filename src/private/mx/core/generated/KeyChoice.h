@@ -2,13 +2,15 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/NonTraditionalKeyGroup.h"
 #include "mx/core/generated/TraditionalKeyGroup.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kKeyChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class KeyChoice final
+class KeyChoice final : public PackedChoice<kKeyChoiceLayout>
 {
   public:
     enum class Kind
@@ -40,47 +44,46 @@ class KeyChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isTraditionalKey() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::traditionalKey;
     }
 
-    /// Precondition: isTraditionalKey().
+    /// The default value of its type when the choice has another alternative.
     const TraditionalKeyGroup &asTraditionalKey() const noexcept
     {
-        assert(isTraditionalKey());
-        return *std::get_if<0>(&m_value);
+        return packGet<TraditionalKeyGroup>(0);
     }
 
     bool isNonTraditionalKey() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::nonTraditionalKey;
     }
 
-    /// Precondition: isNonTraditionalKey().
+    /// The default value of its type when the choice has another alternative.
     std::span<const NonTraditionalKeyGroup> asNonTraditionalKey() const noexcept
     {
-        assert(isNonTraditionalKey());
-        return *std::get_if<1>(&m_value);
+        return packGetList<NonTraditionalKeyGroup>(1);
     }
-
-    bool operator==(const KeyChoice &other) const = default;
 
   private:
-    using Storage = std::variant<TraditionalKeyGroup, std::vector<NonTraditionalKeyGroup>>;
+    // The parser makes a list in the form in which it is stored, without a
+    // std::vector in between.
+    friend KeyChoice parseKeyChoice(Cursor &in, const ParseContext &context);
 
-    explicit KeyChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    KeyChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 KeyChoice parseKeyChoice(Cursor &in, const ParseContext &context);
 
 void serializeKeyChoice(const KeyChoice &v, Emitter &out);

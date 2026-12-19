@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/StaffLine.h"
 #include "mx/core/generated/TuningGroup.h"
 
@@ -19,29 +19,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kStaffTuningLayout;
+
 /// The staff-tuning type specifies the open, non-capo tuning of the lines on a tablature staff.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class StaffTuning final
+class StaffTuning final : public Packed<kStaffTuningLayout>
 {
   public:
+    using Packed::Packed;
+
     const StaffLine &line() const noexcept;
     void setLine(StaffLine value);
     const TuningGroup &tuning() const noexcept;
     void setTuning(TuningGroup value);
-    bool operator==(const StaffTuning &other) const = default;
-
-  private:
-    StaffLine m_line{};
-    TuningGroup m_tuning{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 StaffTuning parseStaffTuning(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseStaffTuningContent(StaffTuning &out, Cursor &in, const ParseContext &context);
 
 void serializeStaffTuning(const StaffTuning &v, Emitter &out, const char *tag);
 

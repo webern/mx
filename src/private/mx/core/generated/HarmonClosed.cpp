@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HarmonClosedBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        location,
+        value,
+    };
+};
+
+constexpr auto kHarmonClosedFields = packFields({
+    packValue<HarmonClosedLocation>(),
+    packRequiredValue<HarmonClosedValue>(),
+});
+constinit const PackLayout kHarmonClosedLayout = packLayout(kHarmonClosedFields);
+
 OptRef<HarmonClosedLocation> HarmonClosed::location() const noexcept
 {
-    return OptRef<HarmonClosedLocation>::of(m_location);
+    return packOptional<HarmonClosedLocation>(handle(), kHarmonClosedLayout, HarmonClosedBit::location);
 }
 
 void HarmonClosed::setLocation(std::optional<HarmonClosedLocation> value)
 {
-    m_location = std::move(value);
+    packSetOptional(handle(), kHarmonClosedLayout, HarmonClosedBit::location, std::move(value));
 }
 
 const HarmonClosedValue &HarmonClosed::value() const noexcept
 {
-    return m_value;
+    return packRequired<HarmonClosedValue>(handle(), kHarmonClosedLayout, HarmonClosedBit::value);
 }
 
 void HarmonClosed::setValue(HarmonClosedValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<HarmonClosedValue>(handle(), kHarmonClosedLayout, HarmonClosedBit::value, std::move(value));
 }
 
 HarmonClosed parseHarmonClosed(Cursor &in, const ParseContext &context)
 {
-    HarmonClosed out;
+    PackStage stage{in.scratch(), kHarmonClosedLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,33 @@ HarmonClosed parseHarmonClosed(Cursor &in, const ParseContext &context)
         }
         if (a.name == "location")
         {
-            out.setLocation(parseValue<HarmonClosedLocation>(a.value, context, in, "location"));
+            stage.set<HarmonClosedLocation>(HarmonClosedBit::location,
+                                            parseValue<HarmonClosedLocation>(a.value, context, in, "location"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseHarmonClosedContent(out, in, context);
-    return out;
-}
-
-void parseHarmonClosedContent(HarmonClosed &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<HarmonClosedValue>(in.text(), context, in, nullptr));
+    stage.setRequired<HarmonClosedValue>(HarmonClosedBit::value,
+                                         parseValue<HarmonClosedValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    HarmonClosed out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeHarmonClosed(const HarmonClosed &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.location())
+    if (const auto present = v.location())
     {
-        setAttribute(out, "location", v.location()->toString());
+        setAttribute(out, "location", present->toString());
     }
     serializeHarmonClosedContent(v, out);
     out.end();

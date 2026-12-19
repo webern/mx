@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/StartStop.h"
 
 #include <optional>
@@ -15,26 +16,23 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMetronomeTiedLayout;
+
 /// The metronome-tied indicates the presence of a tie within a metric relationship mark. As with the
 /// tied element, both the start and stop of the tie should be specified, in this case within
 /// separate metronome-note elements.
-class MetronomeTied final
+class MetronomeTied final : public Packed<kMetronomeTiedLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
-    bool operator==(const MetronomeTied &other) const = default;
-
-  private:
-    StartStop m_type{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 MetronomeTied parseMetronomeTied(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseMetronomeTiedContent(MetronomeTied &out, Cursor &in, const ParseContext &context);
 
 void serializeMetronomeTied(const MetronomeTied &v, Emitter &out, const char *tag);
 

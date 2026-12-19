@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/ClefGroup.h"
 
 #include <optional>
@@ -18,27 +18,24 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPartClefLayout;
+
 /// The child elements of the part-clef type have the same meaning as for the clef type. However that
 /// meaning applies to a transposed part created from the existing score file.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class PartClef final
+class PartClef final : public Packed<kPartClefLayout>
 {
   public:
+    using Packed::Packed;
+
     const ClefGroup &clef() const noexcept;
     void setClef(ClefGroup value);
-    bool operator==(const PartClef &other) const = default;
-
-  private:
-    ClefGroup m_clef{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PartClef parsePartClef(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parsePartClefContent(PartClef &out, Cursor &in, const ParseContext &context);
 
 void serializePartClef(const PartClef &v, Emitter &out, const char *tag);
 

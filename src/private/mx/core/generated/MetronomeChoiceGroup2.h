@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OneOrMore.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/MetronomeChoiceGroup2Group.h"
 #include "mx/core/generated/MetronomeNote.h"
@@ -21,29 +21,28 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMetronomeChoiceGroup2Layout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class MetronomeChoiceGroup2 final
+class MetronomeChoiceGroup2 final : public Packed<kMetronomeChoiceGroup2Layout>
 {
   public:
+    using Packed::Packed;
+
     bool metronomeArrows() const noexcept;
-    void setMetronomeArrows(bool value) noexcept;
+    void setMetronomeArrows(bool value);
     std::span<const MetronomeNote> metronomeNote() const noexcept;
     void addMetronomeNote(MetronomeNote value);
     void setMetronomeNote(OneOrMore<MetronomeNote> value);
     OptRef<MetronomeChoiceGroup2Group> group() const noexcept MX_LIFETIMEBOUND;
     void setGroup(std::optional<MetronomeChoiceGroup2Group> value);
-    bool operator==(const MetronomeChoiceGroup2 &other) const = default;
-
-  private:
-    bool m_metronomeArrows{false};
-    OneOrMore<MetronomeNote> m_metronomeNote;
-    BoxedOptional<MetronomeChoiceGroup2Group> m_group;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 MetronomeChoiceGroup2 parseMetronomeChoiceGroup2(Cursor &in, const ParseContext &context);
 
 void serializeMetronomeChoiceGroup2(const MetronomeChoiceGroup2 &v, Emitter &out);

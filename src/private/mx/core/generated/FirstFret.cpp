@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,39 +14,59 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FirstFretBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        text,
+        location,
+        value,
+    };
+};
+
+constexpr auto kFirstFretFields = packFields({
+    packValue<CompactString>(),
+    packValue<LeftRight>(),
+    packRequiredValue<PositiveInteger>(),
+});
+constinit const PackLayout kFirstFretLayout = packLayout(kFirstFretFields);
+
 OptRef<CompactString> FirstFret::text() const noexcept
 {
-    return OptRef<CompactString>::of(m_text);
+    return packOptional<CompactString>(handle(), kFirstFretLayout, FirstFretBit::text);
 }
 
 void FirstFret::setText(std::optional<CompactString> value)
 {
-    m_text = std::move(value);
+    packSetOptional(handle(), kFirstFretLayout, FirstFretBit::text, std::move(value));
 }
 
 OptRef<LeftRight> FirstFret::location() const noexcept
 {
-    return OptRef<LeftRight>::of(m_location);
+    return packOptional<LeftRight>(handle(), kFirstFretLayout, FirstFretBit::location);
 }
 
 void FirstFret::setLocation(std::optional<LeftRight> value)
 {
-    m_location = std::move(value);
+    packSetOptional(handle(), kFirstFretLayout, FirstFretBit::location, std::move(value));
 }
 
 const PositiveInteger &FirstFret::value() const noexcept
 {
-    return m_value;
+    return packRequired<PositiveInteger>(handle(), kFirstFretLayout, FirstFretBit::value);
 }
 
 void FirstFret::setValue(PositiveInteger value)
 {
-    m_value = std::move(value);
+    packSetRequired<PositiveInteger>(handle(), kFirstFretLayout, FirstFretBit::value, std::move(value));
 }
 
 FirstFret parseFirstFret(Cursor &in, const ParseContext &context)
 {
-    FirstFret out;
+    PackStage stage{in.scratch(), kFirstFretLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -54,42 +75,40 @@ FirstFret parseFirstFret(Cursor &in, const ParseContext &context)
         }
         if (a.name == "text")
         {
-            out.setText(a.value);
+            stage.set<CompactString>(FirstFretBit::text, a.value);
         }
         else if (a.name == "location")
         {
-            out.setLocation(parseValue<LeftRight>(a.value, context, in, "location"));
+            stage.set<LeftRight>(FirstFretBit::location, parseValue<LeftRight>(a.value, context, in, "location"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseFirstFretContent(out, in, context);
-    return out;
-}
-
-void parseFirstFretContent(FirstFret &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+    stage.setRequired<PositiveInteger>(FirstFretBit::value,
+                                       parseValue<PositiveInteger>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    FirstFret out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeFirstFret(const FirstFret &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.text())
+    if (const auto present = v.text())
     {
-        setAttribute(out, "text", *v.text());
+        setAttribute(out, "text", *present);
     }
-    if (v.location())
+    if (const auto present = v.location())
     {
-        setAttribute(out, "location", v.location()->toString());
+        setAttribute(out, "location", present->toString());
     }
     serializeFirstFretContent(v, out);
     out.end();

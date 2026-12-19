@@ -2,13 +2,15 @@
 
 #pragma once
 
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/PartGroup.h"
 #include "mx/core/generated/ScorePart.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -18,11 +20,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kPartListChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class PartListChoice final
+class PartListChoice final : public PackedChoice<kPartListChoiceLayout>
 {
   public:
     enum class Kind
@@ -39,47 +43,42 @@ class PartListChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isPartGroup() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::partGroup;
     }
 
-    /// Precondition: isPartGroup().
+    /// The default value of its type when the choice has another alternative.
     const PartGroup &asPartGroup() const noexcept
     {
-        assert(isPartGroup());
-        return *std::get_if<0>(&m_value);
+        return packGet<PartGroup>(0);
     }
 
     bool isScorePart() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::scorePart;
     }
 
-    /// Precondition: isScorePart().
+    /// The default value of its type when the choice has another alternative.
     const ScorePart &asScorePart() const noexcept
     {
-        assert(isScorePart());
-        return *std::get_if<1>(&m_value);
+        return packGet<ScorePart>(1);
     }
-
-    bool operator==(const PartListChoice &other) const = default;
 
   private:
-    using Storage = std::variant<PartGroup, ScorePart>;
-
-    explicit PartListChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    PartListChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 PartListChoice parsePartListChoice(Cursor &in, const ParseContext &context);
 
 void serializePartListChoice(const PartListChoice &v, Emitter &out);

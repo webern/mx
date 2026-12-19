@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,19 +14,35 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PartTransposeBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        transpose,
+    };
+};
+
+constexpr auto kPartTransposeFields = packFields({
+    packRequiredValue<TransposeGroup>(),
+});
+constinit const PackLayout kPartTransposeLayout = packLayout(kPartTransposeFields);
+
 const TransposeGroup &PartTranspose::transpose() const noexcept
 {
-    return m_transpose;
+    return packRequired<TransposeGroup>(handle(), kPartTransposeLayout, PartTransposeBit::transpose);
 }
 
 void PartTranspose::setTranspose(TransposeGroup value)
 {
-    m_transpose = std::move(value);
+    packSetRequired<TransposeGroup>(handle(), kPartTransposeLayout, PartTransposeBit::transpose, std::move(value));
 }
 
 PartTranspose parsePartTranspose(Cursor &in, const ParseContext &context)
 {
-    PartTranspose out;
+    PackStage stage{in.scratch(), kPartTransposeLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -34,16 +51,10 @@ PartTranspose parsePartTranspose(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parsePartTransposeContent(out, in, context);
-    return out;
-}
-
-void parsePartTransposeContent(PartTranspose &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("diatonic") || in.is("chromatic")))
     {
-        out.setTranspose(parseTransposeGroup(in, context));
+        stage.setRequired<TransposeGroup>(PartTransposeBit::transpose, parseTransposeGroup(in, context));
     }
     else
     {
@@ -58,6 +69,9 @@ void parsePartTransposeContent(PartTranspose &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    PartTranspose out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePartTranspose(const PartTranspose &v, Emitter &out, const char *tag)

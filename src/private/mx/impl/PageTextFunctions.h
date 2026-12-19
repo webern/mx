@@ -16,8 +16,9 @@ class ScoreData;
 
 namespace core
 {
+class PackContext;
 class ScoreHeaderGroup;
-}
+} // namespace core
 
 namespace impl
 {
@@ -29,6 +30,6 @@ void createCredits(const core::ScoreHeaderGroup &inHeader, api::ScoreData &outSc
 // Writes the score's pageTextItems and pageImageItems back out as
 // `<credit>` elements on the header.
 void createCredits(const api::ScoreData &inScoreData, core::ScoreHeaderGroup &outHeader,
-                   const DiagnosticsContext &diagnostics);
+                   const DiagnosticsContext &diagnostics, core::PackContext &packContext);
 } // namespace impl
 } // namespace mx

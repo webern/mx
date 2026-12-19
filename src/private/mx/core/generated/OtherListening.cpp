@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,49 +14,71 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OtherListeningBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        player,
+        timeOnly,
+        value,
+    };
+};
+
+constexpr auto kOtherListeningFields = packFields({
+    packRequiredValue<CompactString>(),
+    packValue<Token>(),
+    packValue<TimeOnly>(),
+    packRequiredValue<CompactString>(),
+});
+constinit const PackLayout kOtherListeningLayout = packLayout(kOtherListeningFields);
+
 std::string_view OtherListening::type() const noexcept
 {
-    return m_type;
+    return packRequired<CompactString>(handle(), kOtherListeningLayout, OtherListeningBit::type);
 }
 
 void OtherListening::setType(CompactString value)
 {
-    m_type = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherListeningLayout, OtherListeningBit::type, std::move(value));
 }
 
 OptRef<Token> OtherListening::player() const noexcept
 {
-    return OptRef<Token>::of(m_player);
+    return packOptional<Token>(handle(), kOtherListeningLayout, OtherListeningBit::player);
 }
 
 void OtherListening::setPlayer(std::optional<Token> value)
 {
-    m_player = std::move(value);
+    packSetOptional(handle(), kOtherListeningLayout, OtherListeningBit::player, std::move(value));
 }
 
 OptRef<TimeOnly> OtherListening::timeOnly() const noexcept
 {
-    return OptRef<TimeOnly>::of(m_timeOnly);
+    return packOptional<TimeOnly>(handle(), kOtherListeningLayout, OtherListeningBit::timeOnly);
 }
 
 void OtherListening::setTimeOnly(std::optional<TimeOnly> value)
 {
-    m_timeOnly = std::move(value);
+    packSetOptional(handle(), kOtherListeningLayout, OtherListeningBit::timeOnly, std::move(value));
 }
 
 std::string_view OtherListening::value() const noexcept
 {
-    return m_value;
+    return packRequired<CompactString>(handle(), kOtherListeningLayout, OtherListeningBit::value);
 }
 
 void OtherListening::setValue(CompactString value)
 {
-    m_value = std::move(value);
+    packSetRequired<CompactString>(handle(), kOtherListeningLayout, OtherListeningBit::value, std::move(value));
 }
 
 OtherListening parseOtherListening(Cursor &in, const ParseContext &context)
 {
-    OtherListening out;
+    PackStage stage{in.scratch(), kOtherListeningLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -66,15 +89,15 @@ OtherListening parseOtherListening(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(a.value);
+            stage.setRequired<CompactString>(OtherListeningBit::type, a.value);
         }
         else if (a.name == "player")
         {
-            out.setPlayer(parseValue<Token>(a.value, context, in, "player"));
+            stage.set<Token>(OtherListeningBit::player, parseValue<Token>(a.value, context, in, "player"));
         }
         else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
+            stage.set<TimeOnly>(OtherListeningBit::timeOnly, parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else
         {
@@ -85,32 +108,29 @@ OtherListening parseOtherListening(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseOtherListeningContent(out, in, context);
-    return out;
-}
-
-void parseOtherListeningContent(OtherListening &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(in.text());
+    stage.setRequired<CompactString>(OtherListeningBit::value, in.text());
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    OtherListening out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeOtherListening(const OtherListening &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type());
-    if (v.player())
+    if (const auto present = v.player())
     {
-        setAttribute(out, "player", v.player()->toString());
+        setAttribute(out, "player", present->toString());
     }
-    if (v.timeOnly())
+    if (const auto present = v.timeOnly())
     {
-        setAttribute(out, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", present->toString());
     }
     serializeOtherListeningContent(v, out);
     out.end();

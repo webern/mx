@@ -5,6 +5,7 @@
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/MIDI16.h"
 
@@ -18,15 +19,19 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMIDIDeviceLayout;
+
 /// The midi-device type corresponds to the DeviceName meta event in Standard MIDI Files. The
 /// optional port attribute is a number from 1 to 16 that can be used with the unofficial MIDI 1.0
 /// port (or cable) meta event. Unlike the DeviceName meta event, there can be multiple midi-device
 /// elements per MusicXML part. The optional id attribute refers to the score-instrument assigned to
 /// this device. If missing, the device assignment affects all score-instrument elements in the
 /// score-part.
-class MIDIDevice final
+class MIDIDevice final : public Packed<kMIDIDeviceLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<MIDI16> port() const noexcept MX_LIFETIMEBOUND;
     void setPort(std::optional<MIDI16> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
@@ -34,20 +39,11 @@ class MIDIDevice final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const MIDIDevice &other) const = default;
-
-  private:
-    std::optional<MIDI16> m_port;
-    std::optional<Token> m_id;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 MIDIDevice parseMIDIDevice(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseMIDIDeviceContent(MIDIDevice &out, Cursor &in, const ParseContext &context);
 
 void serializeMIDIDevice(const MIDIDevice &v, Emitter &out, const char *tag);
 

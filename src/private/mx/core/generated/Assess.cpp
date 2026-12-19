@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,39 +14,59 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct AssessBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        player,
+        timeOnly,
+    };
+};
+
+constexpr auto kAssessFields = packFields({
+    packRequiredValue<YesNo>(),
+    packValue<Token>(),
+    packValue<TimeOnly>(),
+});
+constinit const PackLayout kAssessLayout = packLayout(kAssessFields);
+
 const YesNo &Assess::type() const noexcept
 {
-    return m_type;
+    return packRequired<YesNo>(handle(), kAssessLayout, AssessBit::type);
 }
 
 void Assess::setType(YesNo value)
 {
-    m_type = std::move(value);
+    packSetRequired<YesNo>(handle(), kAssessLayout, AssessBit::type, std::move(value));
 }
 
 OptRef<Token> Assess::player() const noexcept
 {
-    return OptRef<Token>::of(m_player);
+    return packOptional<Token>(handle(), kAssessLayout, AssessBit::player);
 }
 
 void Assess::setPlayer(std::optional<Token> value)
 {
-    m_player = std::move(value);
+    packSetOptional(handle(), kAssessLayout, AssessBit::player, std::move(value));
 }
 
 OptRef<TimeOnly> Assess::timeOnly() const noexcept
 {
-    return OptRef<TimeOnly>::of(m_timeOnly);
+    return packOptional<TimeOnly>(handle(), kAssessLayout, AssessBit::timeOnly);
 }
 
 void Assess::setTimeOnly(std::optional<TimeOnly> value)
 {
-    m_timeOnly = std::move(value);
+    packSetOptional(handle(), kAssessLayout, AssessBit::timeOnly, std::move(value));
 }
 
 Assess parseAssess(Cursor &in, const ParseContext &context)
 {
-    Assess out;
+    PackStage stage{in.scratch(), kAssessLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -56,15 +77,15 @@ Assess parseAssess(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<YesNo>(a.value, context, in, "type"));
+            stage.setRequired<YesNo>(AssessBit::type, parseValue<YesNo>(a.value, context, in, "type"));
         }
         else if (a.name == "player")
         {
-            out.setPlayer(parseValue<Token>(a.value, context, in, "player"));
+            stage.set<Token>(AssessBit::player, parseValue<Token>(a.value, context, in, "player"));
         }
         else if (a.name == "time-only")
         {
-            out.setTimeOnly(parseValue<TimeOnly>(a.value, context, in, "time-only"));
+            stage.set<TimeOnly>(AssessBit::timeOnly, parseValue<TimeOnly>(a.value, context, in, "time-only"));
         }
         else
         {
@@ -75,33 +96,28 @@ Assess parseAssess(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseAssessContent(out, in, context);
-    return out;
-}
-
-void parseAssessContent(Assess &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Assess out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeAssess(const Assess &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.player())
+    if (const auto present = v.player())
     {
-        setAttribute(out, "player", v.player()->toString());
+        setAttribute(out, "player", present->toString());
     }
-    if (v.timeOnly())
+    if (const auto present = v.timeOnly())
     {
-        setAttribute(out, "time-only", v.timeOnly()->toString());
+        setAttribute(out, "time-only", present->toString());
     }
     serializeAssessContent(v, out);
     out.end();

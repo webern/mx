@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/Relocatable.h"
 
 #include <string>
 #include <string_view>
@@ -73,7 +74,6 @@ class FontFamily final
 };
 
 /// The only member is a CompactString, so this can be moved as one can.
-template <> inline constexpr bool kAttributeRelocatable<FontFamily> = true;
-static_assert(kAttributeInPlace<FontFamily>);
+template <> inline constexpr bool kRelocatable<FontFamily> = true;
 
 } // namespace mx::core

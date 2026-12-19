@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,24 +14,40 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NoteheadTextBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        choice,
+    };
+};
+
+constexpr auto kNoteheadTextFields = packFields({
+    packRequiredList<NoteheadTextChoice>(),
+});
+constinit const PackLayout kNoteheadTextLayout = packLayout(kNoteheadTextFields);
+
 std::span<const NoteheadTextChoice> NoteheadText::choice() const noexcept
 {
-    return m_choice.items();
+    return packRequiredSpan<NoteheadTextChoice>(handle(), kNoteheadTextLayout, NoteheadTextBit::choice);
 }
 
 void NoteheadText::addChoice(NoteheadTextChoice value)
 {
-    m_choice.add(std::move(value));
+    packAdd<NoteheadTextChoice>(handle(), kNoteheadTextLayout, NoteheadTextBit::choice, std::move(value));
 }
 
 void NoteheadText::setChoice(OneOrMore<NoteheadTextChoice> value)
 {
-    m_choice = std::move(value);
+    packSetRequiredList(handle(), kNoteheadTextLayout, NoteheadTextBit::choice, std::move(value));
 }
 
 NoteheadText parseNoteheadText(Cursor &in, const ParseContext &context)
 {
-    NoteheadText out;
+    PackStage stage{in.scratch(), kNoteheadTextLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -39,22 +56,15 @@ NoteheadText parseNoteheadText(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseNoteheadTextContent(out, in, context);
-    return out;
-}
-
-void parseNoteheadTextContent(NoteheadText &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (!((in.is("display-text") || in.is("accidental-text"))))
     {
         throwMissingElement(in, "display-text");
     }
-    out.setChoice(OneOrMore<NoteheadTextChoice>{parseNoteheadTextChoice(in, context)});
-    while ((in.is("display-text") || in.is("accidental-text")))
+    do
     {
-        out.addChoice(parseNoteheadTextChoice(in, context));
-    }
+        stage.add<NoteheadTextChoice>(NoteheadTextBit::choice, parseNoteheadTextChoice(in, context));
+    } while ((in.is("display-text") || in.is("accidental-text")));
     if (in.atElement())
     {
         if (in.is("display-text") || in.is("accidental-text"))
@@ -64,6 +74,9 @@ void parseNoteheadTextContent(NoteheadText &out, Cursor &in, const ParseContext 
         throwUnknownElement(in);
     }
     in.ascend();
+    NoteheadText out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeNoteheadText(const NoteheadText &v, Emitter &out, const char *tag)

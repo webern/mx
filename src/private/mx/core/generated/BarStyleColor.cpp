@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BarStyleColorBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        color,
+        value,
+    };
+};
+
+constexpr auto kBarStyleColorFields = packFields({
+    packValue<Color>(),
+    packRequiredValue<BarStyle>(),
+});
+constinit const PackLayout kBarStyleColorLayout = packLayout(kBarStyleColorFields);
+
 OptRef<Color> BarStyleColor::color() const noexcept
 {
-    return OptRef<Color>::of(m_color);
+    return packOptional<Color>(handle(), kBarStyleColorLayout, BarStyleColorBit::color);
 }
 
 void BarStyleColor::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    packSetOptional(handle(), kBarStyleColorLayout, BarStyleColorBit::color, std::move(value));
 }
 
 const BarStyle &BarStyleColor::value() const noexcept
 {
-    return m_value;
+    return packRequired<BarStyle>(handle(), kBarStyleColorLayout, BarStyleColorBit::value);
 }
 
 void BarStyleColor::setValue(BarStyle value)
 {
-    m_value = std::move(value);
+    packSetRequired<BarStyle>(handle(), kBarStyleColorLayout, BarStyleColorBit::value, std::move(value));
 }
 
 BarStyleColor parseBarStyleColor(Cursor &in, const ParseContext &context)
 {
-    BarStyleColor out;
+    PackStage stage{in.scratch(), kBarStyleColorLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,31 @@ BarStyleColor parseBarStyleColor(Cursor &in, const ParseContext &context)
         }
         if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(BarStyleColorBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseBarStyleColorContent(out, in, context);
-    return out;
-}
-
-void parseBarStyleColorContent(BarStyleColor &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<BarStyle>(in.text(), context, in, nullptr));
+    stage.setRequired<BarStyle>(BarStyleColorBit::value, parseValue<BarStyle>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    BarStyleColor out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeBarStyleColor(const BarStyleColor &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeBarStyleColorContent(v, out);
     out.end();

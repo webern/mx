@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,177 +14,189 @@
 namespace mx::core
 {
 
-// The optional attributes of Barline, numbered in schema order.
-enum class BarlineAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BarlineBit
 {
-    location,
-    segnoSound,
-    codaSound,
-    divisions,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        location,
+        segnoSound,
+        codaSound,
+        divisions,
+        id,
+        barStyle,
+        editorial,
+        wavyLine,
+        segno,
+        coda,
+        ending,
+        repeat,
+        fermata,
+    };
 };
 
-bool attributeOpsBarline(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<BarlineAttr>(bit))
-    {
-    case BarlineAttr::location:
-        return attributeSlotOp<RightLeftMiddle>(op, to, from);
-    case BarlineAttr::segnoSound:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case BarlineAttr::codaSound:
-        return attributeSlotOp<CompactString>(op, to, from);
-    case BarlineAttr::divisions:
-        return attributeSlotOp<Divisions>(op, to, from);
-    case BarlineAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kBarlineFields = packFields({
+    packValue<RightLeftMiddle>(),
+    packValue<CompactString>(),
+    packValue<CompactString>(),
+    packValue<Divisions>(),
+    packValue<Token>(),
+    packValue<BarStyleColor>(),
+    packRequiredValue<EditorialGroup>(),
+    packValue<WavyLine>(),
+    packValue<Segno>(),
+    packValue<Coda>(),
+    packValue<Ending>(),
+    packValue<Repeat>(),
+    packList<Fermata>(),
+});
+constinit const PackLayout kBarlineLayout = packLayout(kBarlineFields);
 
 OptRef<RightLeftMiddle> Barline::location() const noexcept
 {
-    return m_attributes.get<RightLeftMiddle>(BarlineAttr::location);
+    return packOptional<RightLeftMiddle>(handle(), kBarlineLayout, BarlineBit::location);
 }
 
 void Barline::setLocation(std::optional<RightLeftMiddle> value)
 {
-    m_attributes.set(BarlineAttr::location, std::move(value));
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::location, std::move(value));
 }
 
 OptRef<CompactString> Barline::segnoSound() const noexcept
 {
-    return m_attributes.get<CompactString>(BarlineAttr::segnoSound);
+    return packOptional<CompactString>(handle(), kBarlineLayout, BarlineBit::segnoSound);
 }
 
 void Barline::setSegnoSound(std::optional<CompactString> value)
 {
-    m_attributes.set(BarlineAttr::segnoSound, std::move(value));
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::segnoSound, std::move(value));
 }
 
 OptRef<CompactString> Barline::codaSound() const noexcept
 {
-    return m_attributes.get<CompactString>(BarlineAttr::codaSound);
+    return packOptional<CompactString>(handle(), kBarlineLayout, BarlineBit::codaSound);
 }
 
 void Barline::setCodaSound(std::optional<CompactString> value)
 {
-    m_attributes.set(BarlineAttr::codaSound, std::move(value));
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::codaSound, std::move(value));
 }
 
 OptRef<Divisions> Barline::divisions() const noexcept
 {
-    return m_attributes.get<Divisions>(BarlineAttr::divisions);
+    return packOptional<Divisions>(handle(), kBarlineLayout, BarlineBit::divisions);
 }
 
 void Barline::setDivisions(std::optional<Divisions> value)
 {
-    m_attributes.set(BarlineAttr::divisions, std::move(value));
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::divisions, std::move(value));
 }
 
 OptRef<Token> Barline::id() const noexcept
 {
-    return m_attributes.get<Token>(BarlineAttr::id);
+    return packOptional<Token>(handle(), kBarlineLayout, BarlineBit::id);
 }
 
 void Barline::setID(std::optional<Token> value)
 {
-    m_attributes.set(BarlineAttr::id, std::move(value));
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::id, std::move(value));
 }
 
 OptRef<BarStyleColor> Barline::barStyle() const noexcept
 {
-    return OptRef<BarStyleColor>::of(m_barStyle);
+    return packOptional<BarStyleColor>(handle(), kBarlineLayout, BarlineBit::barStyle);
 }
 
 void Barline::setBarStyle(std::optional<BarStyleColor> value)
 {
-    m_barStyle = std::move(value);
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::barStyle, std::move(value));
 }
 
 const EditorialGroup &Barline::editorial() const noexcept
 {
-    return m_editorial;
+    return packRequired<EditorialGroup>(handle(), kBarlineLayout, BarlineBit::editorial);
 }
 
 void Barline::setEditorial(EditorialGroup value)
 {
-    m_editorial = std::move(value);
+    packSetRequired<EditorialGroup>(handle(), kBarlineLayout, BarlineBit::editorial, std::move(value));
 }
 
 OptRef<WavyLine> Barline::wavyLine() const noexcept
 {
-    return OptRef<WavyLine>::of(m_wavyLine);
+    return packOptional<WavyLine>(handle(), kBarlineLayout, BarlineBit::wavyLine);
 }
 
 void Barline::setWavyLine(std::optional<WavyLine> value)
 {
-    m_wavyLine = std::move(value);
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::wavyLine, std::move(value));
 }
 
 OptRef<Segno> Barline::segno() const noexcept
 {
-    return OptRef<Segno>::of(m_segno);
+    return packOptional<Segno>(handle(), kBarlineLayout, BarlineBit::segno);
 }
 
 void Barline::setSegno(std::optional<Segno> value)
 {
-    m_segno = std::move(value);
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::segno, std::move(value));
 }
 
 OptRef<Coda> Barline::coda() const noexcept
 {
-    return OptRef<Coda>::of(m_coda);
+    return packOptional<Coda>(handle(), kBarlineLayout, BarlineBit::coda);
 }
 
 void Barline::setCoda(std::optional<Coda> value)
 {
-    m_coda = std::move(value);
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::coda, std::move(value));
 }
 
 std::span<const Fermata> Barline::fermata() const noexcept
 {
-    return m_fermata;
+    return packSpan<Fermata>(handle(), kBarlineLayout, BarlineBit::fermata);
 }
 
 Result<void> Barline::addFermata(Fermata value)
 {
-    if (m_fermata.size() >= 2)
+    if (fermata().size() >= 2)
     {
         return Error{ErrorCode::tooManyElements, {}, "at most 2 fermata occurrences"};
     }
-    m_fermata.push_back(std::move(value));
+    packAdd<Fermata>(handle(), kBarlineLayout, BarlineBit::fermata, std::move(value));
     return {};
 }
 
-void Barline::clearFermata() noexcept
+void Barline::clearFermata()
 {
-    m_fermata.clear();
+    packErase(handle(), kBarlineLayout, BarlineBit::fermata);
 }
 
 OptRef<Ending> Barline::ending() const noexcept
 {
-    return OptRef<Ending>::of(m_ending);
+    return packOptional<Ending>(handle(), kBarlineLayout, BarlineBit::ending);
 }
 
 void Barline::setEnding(std::optional<Ending> value)
 {
-    m_ending = std::move(value);
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::ending, std::move(value));
 }
 
 OptRef<Repeat> Barline::repeat() const noexcept
 {
-    return OptRef<Repeat>::of(m_repeat);
+    return packOptional<Repeat>(handle(), kBarlineLayout, BarlineBit::repeat);
 }
 
 void Barline::setRepeat(std::optional<Repeat> value)
 {
-    m_repeat = std::move(value);
+    packSetOptional(handle(), kBarlineLayout, BarlineBit::repeat, std::move(value));
 }
 
 Barline parseBarline(Cursor &in, const ParseContext &context)
 {
-    Barline out;
+    PackStage stage{in.scratch(), kBarlineLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -192,63 +205,58 @@ Barline parseBarline(Cursor &in, const ParseContext &context)
         }
         if (a.name == "location")
         {
-            out.setLocation(parseValue<RightLeftMiddle>(a.value, context, in, "location"));
+            stage.set<RightLeftMiddle>(BarlineBit::location,
+                                       parseValue<RightLeftMiddle>(a.value, context, in, "location"));
         }
         else if (a.name == "segno")
         {
-            out.setSegnoSound(a.value);
+            stage.set<CompactString>(BarlineBit::segnoSound, a.value);
         }
         else if (a.name == "coda")
         {
-            out.setCodaSound(a.value);
+            stage.set<CompactString>(BarlineBit::codaSound, a.value);
         }
         else if (a.name == "divisions")
         {
-            out.setDivisions(parseValue<Divisions>(a.value, context, in, "divisions"));
+            stage.set<Divisions>(BarlineBit::divisions, parseValue<Divisions>(a.value, context, in, "divisions"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(BarlineBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseBarlineContent(out, in, context);
-    return out;
-}
-
-void parseBarlineContent(Barline &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("bar-style"))
     {
-        out.setBarStyle(parseBarStyleColor(in, context));
+        stage.set<BarStyleColor>(BarlineBit::barStyle, parseBarStyleColor(in, context));
         in.next();
     }
     if ((in.is("footnote") || in.is("level")))
     {
-        out.setEditorial(parseEditorialGroup(in, context));
+        stage.setRequired<EditorialGroup>(BarlineBit::editorial, parseEditorialGroup(in, context));
     }
     if (in.is("wavy-line"))
     {
-        out.setWavyLine(parseWavyLine(in, context));
+        stage.set<WavyLine>(BarlineBit::wavyLine, parseWavyLine(in, context));
         in.next();
     }
     if (in.is("segno"))
     {
-        out.setSegno(parseSegno(in, context));
+        stage.set<Segno>(BarlineBit::segno, parseSegno(in, context));
         in.next();
     }
     if (in.is("coda"))
     {
-        out.setCoda(parseCoda(in, context));
+        stage.set<Coda>(BarlineBit::coda, parseCoda(in, context));
         in.next();
     }
     while (in.is("fermata"))
     {
-        if (!out.addFermata(parseFermata(in, context)))
+        if (!stage.addUpTo<Fermata>(2, BarlineBit::fermata, parseFermata(in, context)))
         {
             throwTooManyElements(in);
         }
@@ -256,12 +264,12 @@ void parseBarlineContent(Barline &out, Cursor &in, const ParseContext &context)
     }
     if (in.is("ending"))
     {
-        out.setEnding(parseEnding(in, context));
+        stage.set<Ending>(BarlineBit::ending, parseEnding(in, context));
         in.next();
     }
     if (in.is("repeat"))
     {
-        out.setRepeat(parseRepeat(in, context));
+        stage.set<Repeat>(BarlineBit::repeat, parseRepeat(in, context));
         in.next();
     }
     if (in.atElement())
@@ -274,30 +282,33 @@ void parseBarlineContent(Barline &out, Cursor &in, const ParseContext &context)
         throwUnknownElement(in);
     }
     in.ascend();
+    Barline out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeBarline(const Barline &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.location())
+    if (const auto present = v.location())
     {
-        setAttribute(out, "location", v.location()->toString());
+        setAttribute(out, "location", present->toString());
     }
-    if (v.segnoSound())
+    if (const auto present = v.segnoSound())
     {
-        setAttribute(out, "segno", *v.segnoSound());
+        setAttribute(out, "segno", *present);
     }
-    if (v.codaSound())
+    if (const auto present = v.codaSound())
     {
-        setAttribute(out, "coda", *v.codaSound());
+        setAttribute(out, "coda", *present);
     }
-    if (v.divisions())
+    if (const auto present = v.divisions())
     {
-        setAttribute(out, "divisions", v.divisions()->toString());
+        setAttribute(out, "divisions", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeBarlineContent(v, out);
     out.end();
@@ -305,34 +316,34 @@ void serializeBarline(const Barline &v, Emitter &out, const char *tag)
 
 void serializeBarlineContent(const Barline &v, Emitter &out)
 {
-    if (v.barStyle())
+    if (const auto present = v.barStyle())
     {
-        serializeBarStyleColor(*v.barStyle(), out, "bar-style");
+        serializeBarStyleColor(*present, out, "bar-style");
     }
     serializeEditorialGroup(v.editorial(), out);
-    if (v.wavyLine())
+    if (const auto present = v.wavyLine())
     {
-        serializeWavyLine(*v.wavyLine(), out, "wavy-line");
+        serializeWavyLine(*present, out, "wavy-line");
     }
-    if (v.segno())
+    if (const auto present = v.segno())
     {
-        serializeSegno(*v.segno(), out, "segno");
+        serializeSegno(*present, out, "segno");
     }
-    if (v.coda())
+    if (const auto present = v.coda())
     {
-        serializeCoda(*v.coda(), out, "coda");
+        serializeCoda(*present, out, "coda");
     }
     for (const auto &item : v.fermata())
     {
         serializeFermata(item, out, "fermata");
     }
-    if (v.ending())
+    if (const auto present = v.ending())
     {
-        serializeEnding(*v.ending(), out, "ending");
+        serializeEnding(*present, out, "ending");
     }
-    if (v.repeat())
+    if (const auto present = v.repeat())
     {
-        serializeRepeat(*v.repeat(), out, "repeat");
+        serializeRepeat(*present, out, "repeat");
     }
 }
 

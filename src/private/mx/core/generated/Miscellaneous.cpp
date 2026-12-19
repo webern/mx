@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,24 +14,40 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MiscellaneousBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        miscellaneousField,
+    };
+};
+
+constexpr auto kMiscellaneousFields = packFields({
+    packList<MiscellaneousField>(),
+});
+constinit const PackLayout kMiscellaneousLayout = packLayout(kMiscellaneousFields);
+
 std::span<const MiscellaneousField> Miscellaneous::miscellaneousField() const noexcept
 {
-    return m_miscellaneousField;
+    return packSpan<MiscellaneousField>(handle(), kMiscellaneousLayout, MiscellaneousBit::miscellaneousField);
 }
 
 void Miscellaneous::addMiscellaneousField(MiscellaneousField value)
 {
-    m_miscellaneousField.push_back(std::move(value));
+    packAdd<MiscellaneousField>(handle(), kMiscellaneousLayout, MiscellaneousBit::miscellaneousField, std::move(value));
 }
 
 void Miscellaneous::setMiscellaneousField(std::vector<MiscellaneousField> value)
 {
-    m_miscellaneousField = std::move(value);
+    packSetList(handle(), kMiscellaneousLayout, MiscellaneousBit::miscellaneousField, std::move(value));
 }
 
 Miscellaneous parseMiscellaneous(Cursor &in, const ParseContext &context)
 {
-    Miscellaneous out;
+    PackStage stage{in.scratch(), kMiscellaneousLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -39,16 +56,10 @@ Miscellaneous parseMiscellaneous(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseMiscellaneousContent(out, in, context);
-    return out;
-}
-
-void parseMiscellaneousContent(Miscellaneous &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     while (in.is("miscellaneous-field"))
     {
-        out.addMiscellaneousField(parseMiscellaneousField(in, context));
+        stage.add<MiscellaneousField>(MiscellaneousBit::miscellaneousField, parseMiscellaneousField(in, context));
         in.next();
     }
     if (in.atElement())
@@ -60,6 +71,9 @@ void parseMiscellaneousContent(Miscellaneous &out, Cursor &in, const ParseContex
         throwUnknownElement(in);
     }
     in.ascend();
+    Miscellaneous out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeMiscellaneous(const Miscellaneous &v, Emitter &out, const char *tag)

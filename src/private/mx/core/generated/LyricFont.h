@@ -2,17 +2,16 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
 #include "mx/core/generated/FontStyle.h"
 #include "mx/core/generated/FontWeight.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -23,13 +22,14 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class LyricFontAttr : std::uint32_t;
-bool attributeOpsLyricFont(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kLyricFontLayout;
 
 /// The lyric-font type specifies the default font for a particular name and number of lyric.
-class LyricFont final
+class LyricFont final : public Packed<kLyricFontLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<NameToken> number() const noexcept MX_LIFETIMEBOUND;
     void setNumber(std::optional<NameToken> value);
     OptRef<CompactString> name() const noexcept MX_LIFETIMEBOUND;
@@ -42,18 +42,11 @@ class LyricFont final
     void setFontSize(std::optional<FontSize> value);
     OptRef<FontWeight> fontWeight() const noexcept MX_LIFETIMEBOUND;
     void setFontWeight(std::optional<FontWeight> value);
-    bool operator==(const LyricFont &other) const = default;
-
-  private:
-    AttributeSet<LyricFontAttr, &attributeOpsLyricFont> m_attributes;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 LyricFont parseLyricFont(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseLyricFontContent(LyricFont &out, Cursor &in, const ParseContext &context);
 
 void serializeLyricFont(const LyricFont &v, Emitter &out, const char *tag);
 

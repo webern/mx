@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,49 +14,74 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ScoreInstrumentBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        id,
+        instrumentName,
+        instrumentAbbreviation,
+        virtualInstrumentData,
+    };
+};
+
+constexpr auto kScoreInstrumentFields = packFields({
+    packRequiredValue<Token>(),
+    packRequiredValue<CompactString>(),
+    packValue<CompactString>(),
+    packRequiredValue<VirtualInstrumentDataGroup>(),
+});
+constinit const PackLayout kScoreInstrumentLayout = packLayout(kScoreInstrumentFields);
+
 const Token &ScoreInstrument::id() const noexcept
 {
-    return m_id;
+    return packRequired<Token>(handle(), kScoreInstrumentLayout, ScoreInstrumentBit::id);
 }
 
 void ScoreInstrument::setID(Token value)
 {
-    m_id = std::move(value);
+    packSetRequired<Token>(handle(), kScoreInstrumentLayout, ScoreInstrumentBit::id, std::move(value));
 }
 
 std::string_view ScoreInstrument::instrumentName() const noexcept
 {
-    return m_instrumentName;
+    return packRequired<CompactString>(handle(), kScoreInstrumentLayout, ScoreInstrumentBit::instrumentName);
 }
 
 void ScoreInstrument::setInstrumentName(CompactString value)
 {
-    m_instrumentName = std::move(value);
+    packSetRequired<CompactString>(handle(), kScoreInstrumentLayout, ScoreInstrumentBit::instrumentName,
+                                   std::move(value));
 }
 
 OptRef<CompactString> ScoreInstrument::instrumentAbbreviation() const noexcept
 {
-    return OptRef<CompactString>::of(m_instrumentAbbreviation);
+    return packOptional<CompactString>(handle(), kScoreInstrumentLayout, ScoreInstrumentBit::instrumentAbbreviation);
 }
 
 void ScoreInstrument::setInstrumentAbbreviation(std::optional<CompactString> value)
 {
-    m_instrumentAbbreviation = std::move(value);
+    packSetOptional(handle(), kScoreInstrumentLayout, ScoreInstrumentBit::instrumentAbbreviation, std::move(value));
 }
 
 const VirtualInstrumentDataGroup &ScoreInstrument::virtualInstrumentData() const noexcept
 {
-    return m_virtualInstrumentData;
+    return packRequired<VirtualInstrumentDataGroup>(handle(), kScoreInstrumentLayout,
+                                                    ScoreInstrumentBit::virtualInstrumentData);
 }
 
 void ScoreInstrument::setVirtualInstrumentData(VirtualInstrumentDataGroup value)
 {
-    m_virtualInstrumentData = std::move(value);
+    packSetRequired<VirtualInstrumentDataGroup>(handle(), kScoreInstrumentLayout,
+                                                ScoreInstrumentBit::virtualInstrumentData, std::move(value));
 }
 
 ScoreInstrument parseScoreInstrument(Cursor &in, const ParseContext &context)
 {
-    ScoreInstrument out;
+    PackStage stage{in.scratch(), kScoreInstrumentLayout};
     bool seen_id = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -66,7 +92,7 @@ ScoreInstrument parseScoreInstrument(Cursor &in, const ParseContext &context)
         if (a.name == "id")
         {
             seen_id = true;
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.setRequired<Token>(ScoreInstrumentBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -77,16 +103,10 @@ ScoreInstrument parseScoreInstrument(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "id");
     }
-    parseScoreInstrumentContent(out, in, context);
-    return out;
-}
-
-void parseScoreInstrumentContent(ScoreInstrument &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("instrument-name"))
     {
-        out.setInstrumentName(in.text());
+        stage.setRequired<CompactString>(ScoreInstrumentBit::instrumentName, in.text());
         in.next();
     }
     else
@@ -95,12 +115,13 @@ void parseScoreInstrumentContent(ScoreInstrument &out, Cursor &in, const ParseCo
     }
     if (in.is("instrument-abbreviation"))
     {
-        out.setInstrumentAbbreviation(in.text());
+        stage.set<CompactString>(ScoreInstrumentBit::instrumentAbbreviation, in.text());
         in.next();
     }
     if ((in.is("instrument-sound") || in.is("solo") || in.is("ensemble") || in.is("virtual-instrument")))
     {
-        out.setVirtualInstrumentData(parseVirtualInstrumentDataGroup(in, context));
+        stage.setRequired<VirtualInstrumentDataGroup>(ScoreInstrumentBit::virtualInstrumentData,
+                                                      parseVirtualInstrumentDataGroup(in, context));
     }
     if (in.atElement())
     {
@@ -112,6 +133,9 @@ void parseScoreInstrumentContent(ScoreInstrument &out, Cursor &in, const ParseCo
         throwUnknownElement(in);
     }
     in.ascend();
+    ScoreInstrument out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeScoreInstrument(const ScoreInstrument &v, Emitter &out, const char *tag)
@@ -125,9 +149,9 @@ void serializeScoreInstrument(const ScoreInstrument &v, Emitter &out, const char
 void serializeScoreInstrumentContent(const ScoreInstrument &v, Emitter &out)
 {
     writeTextElement(out, "instrument-name", v.instrumentName());
-    if (v.instrumentAbbreviation())
+    if (const auto present = v.instrumentAbbreviation())
     {
-        writeTextElement(out, "instrument-abbreviation", *v.instrumentAbbreviation());
+        writeTextElement(out, "instrument-abbreviation", *present);
     }
     serializeVirtualInstrumentDataGroup(v.virtualInstrumentData(), out);
 }

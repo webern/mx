@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,152 +14,143 @@
 namespace mx::core
 {
 
-// The optional attributes of Arpeggiate, numbered in schema order.
-enum class ArpeggiateAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct ArpeggiateBit
 {
-    number,
-    direction,
-    unbroken,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    placement,
-    color,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        number,
+        direction,
+        unbroken,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        placement,
+        color,
+        id,
+    };
 };
 
-bool attributeOpsArpeggiate(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<ArpeggiateAttr>(bit))
-    {
-    case ArpeggiateAttr::number:
-        return attributeSlotOp<NumberLevel>(op, to, from);
-    case ArpeggiateAttr::direction:
-        return attributeSlotOp<UpDown>(op, to, from);
-    case ArpeggiateAttr::unbroken:
-        return attributeSlotOp<YesNo>(op, to, from);
-    case ArpeggiateAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ArpeggiateAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ArpeggiateAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ArpeggiateAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case ArpeggiateAttr::placement:
-        return attributeSlotOp<AboveBelow>(op, to, from);
-    case ArpeggiateAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case ArpeggiateAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kArpeggiateFields = packFields({
+    packValue<NumberLevel>(),
+    packValue<UpDown>(),
+    packValue<YesNo>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<AboveBelow>(),
+    packValue<Color>(),
+    packValue<Token>(),
+});
+constinit const PackLayout kArpeggiateLayout = packLayout(kArpeggiateFields);
 
 OptRef<NumberLevel> Arpeggiate::number() const noexcept
 {
-    return m_attributes.get<NumberLevel>(ArpeggiateAttr::number);
+    return packOptional<NumberLevel>(handle(), kArpeggiateLayout, ArpeggiateBit::number);
 }
 
 void Arpeggiate::setNumber(std::optional<NumberLevel> value)
 {
-    m_attributes.set(ArpeggiateAttr::number, std::move(value));
+    packSetOptional(handle(), kArpeggiateLayout, ArpeggiateBit::number, std::move(value));
 }
 
 OptRef<UpDown> Arpeggiate::direction() const noexcept
 {
-    return m_attributes.get<UpDown>(ArpeggiateAttr::direction);
+    return packOptional<UpDown>(handle(), kArpeggiateLayout, ArpeggiateBit::direction);
 }
 
 void Arpeggiate::setDirection(std::optional<UpDown> value)
 {
-    m_attributes.set(ArpeggiateAttr::direction, std::move(value));
+    packSetOptional(handle(), kArpeggiateLayout, ArpeggiateBit::direction, std::move(value));
 }
 
 OptRef<YesNo> Arpeggiate::unbroken() const noexcept
 {
-    return m_attributes.get<YesNo>(ArpeggiateAttr::unbroken);
+    return packOptional<YesNo>(handle(), kArpeggiateLayout, ArpeggiateBit::unbroken);
 }
 
 void Arpeggiate::setUnbroken(std::optional<YesNo> value)
 {
-    m_attributes.set(ArpeggiateAttr::unbroken, std::move(value));
+    packSetOptional(handle(), kArpeggiateLayout, ArpeggiateBit::unbroken, std::move(value));
 }
 
 OptRef<Tenths> Arpeggiate::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(ArpeggiateAttr::defaultX);
+    return packOptional<Tenths>(handle(), kArpeggiateLayout, ArpeggiateBit::defaultX);
 }
 
 void Arpeggiate::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(ArpeggiateAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kArpeggiateLayout, ArpeggiateBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> Arpeggiate::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(ArpeggiateAttr::defaultY);
+    return packOptional<Tenths>(handle(), kArpeggiateLayout, ArpeggiateBit::defaultY);
 }
 
 void Arpeggiate::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(ArpeggiateAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kArpeggiateLayout, ArpeggiateBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> Arpeggiate::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(ArpeggiateAttr::relativeX);
+    return packOptional<Tenths>(handle(), kArpeggiateLayout, ArpeggiateBit::relativeX);
 }
 
 void Arpeggiate::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(ArpeggiateAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kArpeggiateLayout, ArpeggiateBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> Arpeggiate::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(ArpeggiateAttr::relativeY);
+    return packOptional<Tenths>(handle(), kArpeggiateLayout, ArpeggiateBit::relativeY);
 }
 
 void Arpeggiate::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(ArpeggiateAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kArpeggiateLayout, ArpeggiateBit::relativeY, std::move(value));
 }
 
 OptRef<AboveBelow> Arpeggiate::placement() const noexcept
 {
-    return m_attributes.get<AboveBelow>(ArpeggiateAttr::placement);
+    return packOptional<AboveBelow>(handle(), kArpeggiateLayout, ArpeggiateBit::placement);
 }
 
 void Arpeggiate::setPlacement(std::optional<AboveBelow> value)
 {
-    m_attributes.set(ArpeggiateAttr::placement, std::move(value));
+    packSetOptional(handle(), kArpeggiateLayout, ArpeggiateBit::placement, std::move(value));
 }
 
 OptRef<Color> Arpeggiate::color() const noexcept
 {
-    return m_attributes.get<Color>(ArpeggiateAttr::color);
+    return packOptional<Color>(handle(), kArpeggiateLayout, ArpeggiateBit::color);
 }
 
 void Arpeggiate::setColor(std::optional<Color> value)
 {
-    m_attributes.set(ArpeggiateAttr::color, std::move(value));
+    packSetOptional(handle(), kArpeggiateLayout, ArpeggiateBit::color, std::move(value));
 }
 
 OptRef<Token> Arpeggiate::id() const noexcept
 {
-    return m_attributes.get<Token>(ArpeggiateAttr::id);
+    return packOptional<Token>(handle(), kArpeggiateLayout, ArpeggiateBit::id);
 }
 
 void Arpeggiate::setID(std::optional<Token> value)
 {
-    m_attributes.set(ArpeggiateAttr::id, std::move(value));
+    packSetOptional(handle(), kArpeggiateLayout, ArpeggiateBit::id, std::move(value));
 }
 
 Arpeggiate parseArpeggiate(Cursor &in, const ParseContext &context)
 {
-    Arpeggiate out;
+    PackStage stage{in.scratch(), kArpeggiateLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -167,107 +159,102 @@ Arpeggiate parseArpeggiate(Cursor &in, const ParseContext &context)
         }
         if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
+            stage.set<NumberLevel>(ArpeggiateBit::number, parseValue<NumberLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "direction")
         {
-            out.setDirection(parseValue<UpDown>(a.value, context, in, "direction"));
+            stage.set<UpDown>(ArpeggiateBit::direction, parseValue<UpDown>(a.value, context, in, "direction"));
         }
         else if (a.name == "unbroken")
         {
-            out.setUnbroken(parseValue<YesNo>(a.value, context, in, "unbroken"));
+            stage.set<YesNo>(ArpeggiateBit::unbroken, parseValue<YesNo>(a.value, context, in, "unbroken"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(ArpeggiateBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(ArpeggiateBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(ArpeggiateBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(ArpeggiateBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "placement")
         {
-            out.setPlacement(parseValue<AboveBelow>(a.value, context, in, "placement"));
+            stage.set<AboveBelow>(ArpeggiateBit::placement, parseValue<AboveBelow>(a.value, context, in, "placement"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(ArpeggiateBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(ArpeggiateBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseArpeggiateContent(out, in, context);
-    return out;
-}
-
-void parseArpeggiateContent(Arpeggiate &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Arpeggiate out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeArpeggiate(const Arpeggiate &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.direction())
+    if (const auto present = v.direction())
     {
-        setAttribute(out, "direction", v.direction()->toString());
+        setAttribute(out, "direction", present->toString());
     }
-    if (v.unbroken())
+    if (const auto present = v.unbroken())
     {
-        setAttribute(out, "unbroken", v.unbroken()->toString());
+        setAttribute(out, "unbroken", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.placement())
+    if (const auto present = v.placement())
     {
-        setAttribute(out, "placement", v.placement()->toString());
+        setAttribute(out, "placement", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeArpeggiateContent(v, out);
     out.end();

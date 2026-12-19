@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MultipleRestBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        useSymbols,
+        value,
+    };
+};
+
+constexpr auto kMultipleRestFields = packFields({
+    packValue<YesNo>(),
+    packRequiredValue<PositiveInteger>(),
+});
+constinit const PackLayout kMultipleRestLayout = packLayout(kMultipleRestFields);
+
 OptRef<YesNo> MultipleRest::useSymbols() const noexcept
 {
-    return OptRef<YesNo>::of(m_useSymbols);
+    return packOptional<YesNo>(handle(), kMultipleRestLayout, MultipleRestBit::useSymbols);
 }
 
 void MultipleRest::setUseSymbols(std::optional<YesNo> value)
 {
-    m_useSymbols = std::move(value);
+    packSetOptional(handle(), kMultipleRestLayout, MultipleRestBit::useSymbols, std::move(value));
 }
 
 const PositiveInteger &MultipleRest::value() const noexcept
 {
-    return m_value;
+    return packRequired<PositiveInteger>(handle(), kMultipleRestLayout, MultipleRestBit::value);
 }
 
 void MultipleRest::setValue(PositiveInteger value)
 {
-    m_value = std::move(value);
+    packSetRequired<PositiveInteger>(handle(), kMultipleRestLayout, MultipleRestBit::value, std::move(value));
 }
 
 MultipleRest parseMultipleRest(Cursor &in, const ParseContext &context)
 {
-    MultipleRest out;
+    PackStage stage{in.scratch(), kMultipleRestLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,32 @@ MultipleRest parseMultipleRest(Cursor &in, const ParseContext &context)
         }
         if (a.name == "use-symbols")
         {
-            out.setUseSymbols(parseValue<YesNo>(a.value, context, in, "use-symbols"));
+            stage.set<YesNo>(MultipleRestBit::useSymbols, parseValue<YesNo>(a.value, context, in, "use-symbols"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseMultipleRestContent(out, in, context);
-    return out;
-}
-
-void parseMultipleRestContent(MultipleRest &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<PositiveInteger>(in.text(), context, in, nullptr));
+    stage.setRequired<PositiveInteger>(MultipleRestBit::value,
+                                       parseValue<PositiveInteger>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    MultipleRest out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeMultipleRest(const MultipleRest &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.useSymbols())
+    if (const auto present = v.useSymbols())
     {
-        setAttribute(out, "use-symbols", v.useSymbols()->toString());
+        setAttribute(out, "use-symbols", present->toString());
     }
     serializeMultipleRestContent(v, out);
     out.end();

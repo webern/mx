@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/NonNegativeInteger.h"
 #include "mx/core/generated/TimeModificationGroup.h"
 
@@ -19,6 +19,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTimeModificationLayout;
+
 /// Time modification indicates tuplets, double-note tremolos, and other durational changes. A
 /// time-modification element shows how the cumulative, sounding effect of tuplets and double-note
 /// tremolos compare to the written note type represented by the type and dot elements. Nested
@@ -26,28 +28,25 @@ class ParseContext;
 /// and tuplet elements to be represented accurately.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class TimeModification
+class TimeModification : public Packed<kTimeModificationLayout>
 {
   public:
+    using Packed::Packed;
+
     const NonNegativeInteger &actualNotes() const noexcept;
     void setActualNotes(NonNegativeInteger value);
     const NonNegativeInteger &normalNotes() const noexcept;
     void setNormalNotes(NonNegativeInteger value);
     OptRef<TimeModificationGroup> group() const noexcept MX_LIFETIMEBOUND;
     void setGroup(std::optional<TimeModificationGroup> value);
-    bool operator==(const TimeModification &other) const = default;
-
-  private:
-    NonNegativeInteger m_actualNotes{};
-    NonNegativeInteger m_normalNotes{};
-    BoxedOptional<TimeModificationGroup> m_group;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 TimeModification parseTimeModification(Cursor &in, const ParseContext &context);
 
-/// Parses what is inside the element, after its attributes.
+/// Parses what is inside the element, after its attributes. The parser of a class
+/// that derives from this one calls it.
 void parseTimeModificationContent(TimeModification &out, Cursor &in, const ParseContext &context);
 
 void serializeTimeModification(const TimeModification &v, Emitter &out, const char *tag);

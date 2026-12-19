@@ -3,14 +3,16 @@
 #pragma once
 
 #include "mx/core/CompactString.h"
+#include "mx/core/OptRef.h"
+#include "mx/core/PackChoice.h"
 #include "mx/core/generated/Mute.h"
 #include "mx/core/generated/OtherPlay.h"
 #include "mx/core/generated/SemiPitched.h"
 
-#include <cassert>
 #include <span>
-#include <string>
-#include <variant>
+#include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace mx::core
@@ -20,11 +22,13 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackChoiceLayout kPlayChoiceLayout;
+
 /// A schema choice (synthesized from an anonymous particle
 /// of the schema): exactly one alternative by construction.
 /// Alternatives are positional; dispatch is by Kind/index, never by type
 /// (alternative types may repeat).
-class PlayChoice final
+class PlayChoice final : public PackedChoice<kPlayChoiceLayout>
 {
   public:
     enum class Kind
@@ -45,72 +49,65 @@ class PlayChoice final
 
     Kind kind() const noexcept
     {
-        return static_cast<Kind>(m_value.index());
+        return static_cast<Kind>(packIndex());
     }
 
     bool isIpa() const noexcept
     {
-        return m_value.index() == 0;
+        return kind() == Kind::ipa;
     }
 
-    /// Precondition: isIpa().
+    /// The default value of its type when the choice has another alternative.
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view asIpa() const noexcept MX_LIFETIMEBOUND
     {
-        assert(isIpa());
-        return *std::get_if<0>(&m_value);
+        return packGet<CompactString>(0);
     }
 
     bool isMute() const noexcept
     {
-        return m_value.index() == 1;
+        return kind() == Kind::mute;
     }
 
-    /// Precondition: isMute().
+    /// The default value of its type when the choice has another alternative.
     const Mute &asMute() const noexcept
     {
-        assert(isMute());
-        return *std::get_if<1>(&m_value);
+        return packGet<Mute>(1);
     }
 
     bool isSemiPitched() const noexcept
     {
-        return m_value.index() == 2;
+        return kind() == Kind::semiPitched;
     }
 
-    /// Precondition: isSemiPitched().
+    /// The default value of its type when the choice has another alternative.
     const SemiPitched &asSemiPitched() const noexcept
     {
-        assert(isSemiPitched());
-        return *std::get_if<2>(&m_value);
+        return packGet<SemiPitched>(2);
     }
 
     bool isOtherPlay() const noexcept
     {
-        return m_value.index() == 3;
+        return kind() == Kind::otherPlay;
     }
 
-    /// Precondition: isOtherPlay().
+    /// The default value of its type when the choice has another alternative.
     const OtherPlay &asOtherPlay() const noexcept
     {
-        assert(isOtherPlay());
-        return *std::get_if<3>(&m_value);
+        return packGet<OtherPlay>(3);
     }
-
-    bool operator==(const PlayChoice &other) const = default;
 
   private:
-    using Storage = std::variant<CompactString, Mute, SemiPitched, OtherPlay>;
-
-    explicit PlayChoice(Storage value) : m_value{std::move(value)}
+    template <typename T>
+        requires(!std::is_reference_v<T>)
+    PlayChoice(Kind kind, T &&value) : PackedChoice{static_cast<unsigned>(kind), std::move(value)}
     {
     }
-
-    Storage m_value;
 };
 
 /// Consumes one alternative. `in` starts on its first element, and ends on the
-/// first sibling after it, or at the end.
+/// first sibling after it, or at the end. The result is in the arena of `in`. See
+/// Cursor::pack.
 PlayChoice parsePlayChoice(Cursor &in, const ParseContext &context);
 
 void serializePlayChoice(const PlayChoice &v, Emitter &out);

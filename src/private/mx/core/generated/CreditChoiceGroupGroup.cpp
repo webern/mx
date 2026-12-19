@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,67 +14,92 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct CreditChoiceGroupGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        choice,
+        link,
+        bookmark,
+    };
+};
+
+constexpr auto kCreditChoiceGroupGroupFields = packFields({
+    packRequiredValue<CreditChoiceGroupGroupChoice>(),
+    packList<Link>(),
+    packList<Bookmark>(),
+});
+constinit const PackLayout kCreditChoiceGroupGroupLayout = packLayout(kCreditChoiceGroupGroupFields);
+
 std::span<const Link> CreditChoiceGroupGroup::link() const noexcept
 {
-    return m_link;
+    return packSpan<Link>(handle(), kCreditChoiceGroupGroupLayout, CreditChoiceGroupGroupBit::link);
 }
 
 void CreditChoiceGroupGroup::addLink(Link value)
 {
-    m_link.push_back(std::move(value));
+    packAdd<Link>(handle(), kCreditChoiceGroupGroupLayout, CreditChoiceGroupGroupBit::link, std::move(value));
 }
 
 void CreditChoiceGroupGroup::setLink(std::vector<Link> value)
 {
-    m_link = std::move(value);
+    packSetList(handle(), kCreditChoiceGroupGroupLayout, CreditChoiceGroupGroupBit::link, std::move(value));
 }
 
 std::span<const Bookmark> CreditChoiceGroupGroup::bookmark() const noexcept
 {
-    return m_bookmark;
+    return packSpan<Bookmark>(handle(), kCreditChoiceGroupGroupLayout, CreditChoiceGroupGroupBit::bookmark);
 }
 
 void CreditChoiceGroupGroup::addBookmark(Bookmark value)
 {
-    m_bookmark.push_back(std::move(value));
+    packAdd<Bookmark>(handle(), kCreditChoiceGroupGroupLayout, CreditChoiceGroupGroupBit::bookmark, std::move(value));
 }
 
 void CreditChoiceGroupGroup::setBookmark(std::vector<Bookmark> value)
 {
-    m_bookmark = std::move(value);
+    packSetList(handle(), kCreditChoiceGroupGroupLayout, CreditChoiceGroupGroupBit::bookmark, std::move(value));
 }
 
 const CreditChoiceGroupGroupChoice &CreditChoiceGroupGroup::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<CreditChoiceGroupGroupChoice>(handle(), kCreditChoiceGroupGroupLayout,
+                                                      CreditChoiceGroupGroupBit::choice);
 }
 
 void CreditChoiceGroupGroup::setChoice(CreditChoiceGroupGroupChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<CreditChoiceGroupGroupChoice>(handle(), kCreditChoiceGroupGroupLayout,
+                                                  CreditChoiceGroupGroupBit::choice, std::move(value));
 }
 
 CreditChoiceGroupGroup parseCreditChoiceGroupGroup(Cursor &in, const ParseContext &context)
 {
-    CreditChoiceGroupGroup out;
+    PackStage stage{in.scratch(), kCreditChoiceGroupGroupLayout};
     while (in.is("link"))
     {
-        out.addLink(parseLink(in, context));
+        stage.add<Link>(CreditChoiceGroupGroupBit::link, parseLink(in, context));
         in.next();
     }
     while (in.is("bookmark"))
     {
-        out.addBookmark(parseBookmark(in, context));
+        stage.add<Bookmark>(CreditChoiceGroupGroupBit::bookmark, parseBookmark(in, context));
         in.next();
     }
     if ((in.is("credit-words") || in.is("credit-symbol")))
     {
-        out.setChoice(parseCreditChoiceGroupGroupChoice(in, context));
+        stage.setRequired<CreditChoiceGroupGroupChoice>(CreditChoiceGroupGroupBit::choice,
+                                                        parseCreditChoiceGroupGroupChoice(in, context));
     }
     else
     {
         throwMissingElement(in, "credit-words");
     }
+    CreditChoiceGroupGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

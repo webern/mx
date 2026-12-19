@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/GroupBarlineValue.h"
 
@@ -16,27 +17,23 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kGroupBarlineLayout;
+
 /// The group-barline type indicates if the group should have common barlines.
-class GroupBarline final
+class GroupBarline final : public Packed<kGroupBarlineLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Color> color() const noexcept MX_LIFETIMEBOUND;
     void setColor(std::optional<Color> value);
     const GroupBarlineValue &value() const noexcept;
     void setValue(GroupBarlineValue value);
-    bool operator==(const GroupBarline &other) const = default;
-
-  private:
-    std::optional<Color> m_color;
-    GroupBarlineValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 GroupBarline parseGroupBarline(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseGroupBarlineContent(GroupBarline &out, Cursor &in, const ParseContext &context);
 
 void serializeGroupBarline(const GroupBarline &v, Emitter &out, const char *tag);
 

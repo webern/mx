@@ -44,7 +44,7 @@ namespace impl
 {
 ScoreWriter::ScoreWriter(api::ScoreData inScoreData, DiagnosticsContext diagnostics)
     : myScoreData{std::move(inScoreData)}, myDiagnostics{diagnostics}, mySpannerResolver{}, myPrintLayouts{}, myMutex{},
-      myOutScorePartwise{}
+      myPackContext{}, myOutScorePartwise{}
 {
     myScoreData.sort();
     myPrintLayouts = PrintLayouts{myScoreData, myDiagnostics};
@@ -59,10 +59,12 @@ ScoreWriter::ScoreWriter(api::ScoreData inScoreData, DiagnosticsContext diagnost
     }
 }
 
-core::ScorePartwise ScoreWriter::getScorePartwise() const
+BuiltScore ScoreWriter::buildScore() const
 {
     std::lock_guard<std::mutex> lock{myMutex};
-    myOutScorePartwise = core::ScorePartwise{};
+    // A score from an earlier call keeps the arena that it was built in.
+    myPackContext = core::PackContext{};
+    myOutScorePartwise = core::ScorePartwise{myPackContext};
 
     switch (this->myScoreData.musicXmlVersion)
     {
@@ -85,11 +87,11 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
     break;
     }
 
-    core::ScoreHeaderGroup header{};
+    core::ScoreHeaderGroup header{myPackContext};
 
     if (!myScoreData.workTitle.empty() || !myScoreData.workNumber.empty())
     {
-        core::Work work{};
+        core::Work work{myPackContext};
         if (!myScoreData.workTitle.empty())
         {
             work.setWorkTitle(myScoreData.workTitle);
@@ -111,12 +113,12 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
         header.setMovementNumber(myScoreData.movementNumber);
     }
 
-    core::Identification identification{};
+    core::Identification identification{myPackContext};
     bool hasIdentification = false;
 
     if (!myScoreData.composer.empty())
     {
-        core::TypedText composer{};
+        core::TypedText composer{myPackContext};
         composer.setType(std::string{"composer"});
         composer.setValue(myScoreData.composer);
         identification.addCreator(std::move(composer));
@@ -125,7 +127,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
 
     if (!myScoreData.lyricist.empty())
     {
-        core::TypedText lyricist{};
+        core::TypedText lyricist{myPackContext};
         lyricist.setType(std::string{"lyricist"});
         lyricist.setValue(myScoreData.lyricist);
         identification.addCreator(std::move(lyricist));
@@ -134,7 +136,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
 
     if (!myScoreData.arranger.empty())
     {
-        core::TypedText arranger{};
+        core::TypedText arranger{myPackContext};
         arranger.setType(std::string{"arranger"});
         arranger.setValue(myScoreData.arranger);
         identification.addCreator(std::move(arranger));
@@ -143,7 +145,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
 
     if (!myScoreData.publisher.empty())
     {
-        core::TypedText publisher{};
+        core::TypedText publisher{myPackContext};
         publisher.setType(std::string{"publisher"});
         publisher.setValue(myScoreData.publisher);
         identification.addCreator(std::move(publisher));
@@ -152,7 +154,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
 
     for (const auto &entry : myScoreData.additionalCreators)
     {
-        core::TypedText creator{};
+        core::TypedText creator{myPackContext};
         creator.setType(entry.type);
         creator.setValue(entry.name);
         identification.addCreator(std::move(creator));
@@ -161,7 +163,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
 
     if (!myScoreData.copyright.empty())
     {
-        core::TypedText copyright{};
+        core::TypedText copyright{myPackContext};
         copyright.setType(myScoreData.copyrightType);
         copyright.setValue(myScoreData.copyright);
         identification.addRights(std::move(copyright));
@@ -170,7 +172,7 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
 
     for (const auto &entry : myScoreData.additionalRights)
     {
-        core::TypedText rights{};
+        core::TypedText rights{myPackContext};
         rights.setType(entry.type);
         rights.setValue(entry.text);
         identification.addRights(std::move(rights));
@@ -188,8 +190,8 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
         header.setIdentification(std::move(identification));
     }
 
-    createEncoding(myScoreData.encoding, header, myDiagnostics);
-    addDefaultsData(myScoreData.defaults, header, myDiagnostics);
+    createEncoding(myScoreData.encoding, header, myDiagnostics, myPackContext);
+    addDefaultsData(myScoreData.defaults, header, myDiagnostics, myPackContext);
 
     // <for-part> is only allowed in a concert score, so a score that uses one is written as a
     // concert score even when concertScore is not set.
@@ -214,11 +216,11 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
 
     if (isConcertScore)
     {
-        auto defaults = header.defaults().value_or(core::Defaults{});
+        auto defaults = header.defaults().value_or(core::Defaults{myPackContext});
         defaults.setConcertScore(true);
         header.setDefaults(std::move(defaults));
     }
-    createCredits(myScoreData, header, myDiagnostics);
+    createCredits(myScoreData, header, myDiagnostics, myPackContext);
 
     using PartPair = std::pair<core::ScorePart, core::PartwisePart>;
     using PartPairs = std::vector<PartPair>;
@@ -297,7 +299,9 @@ core::ScorePartwise ScoreWriter::getScorePartwise() const
         ++partIndex;
     }
 
-    return std::move(myOutScorePartwise);
+    // The members of a braced list are made in their order, so the score is moved out before the
+    // context that it was built with.
+    return BuiltScore{std::move(myOutScorePartwise), std::move(myPackContext)};
 }
 
 const api::PartData &ScoreWriter::getPart(int inPartIndex) const
@@ -417,7 +421,7 @@ std::vector<api::PartGroupData> ScoreWriter::findPartGroupsByStopIndex(int partI
 
 core::PartGroup ScoreWriter::makePartGroupStart(const api::PartGroupData &apiGrp) const
 {
-    core::PartGroup mxGrp{};
+    core::PartGroup mxGrp{myPackContext};
     mxGrp.setType(core::StartStop::start());
 
     if (apiGrp.number >= 0)
@@ -427,7 +431,7 @@ core::PartGroup ScoreWriter::makePartGroupStart(const api::PartGroupData &apiGrp
 
     if (apiGrp.name.size() > 0)
     {
-        core::GroupName groupName{};
+        core::GroupName groupName{myPackContext};
         groupName.setValue(apiGrp.name);
         mxGrp.setGroupName(std::move(groupName));
     }
@@ -435,27 +439,27 @@ core::PartGroup ScoreWriter::makePartGroupStart(const api::PartGroupData &apiGrp
     if (apiGrp.displayName.has_value())
     {
         mxGrp.setGroupNameDisplay(
-            makeNameDisplay(*apiGrp.displayName, myDiagnostics, partLocation(apiGrp.firstPartIndex)));
+            makeNameDisplay(*apiGrp.displayName, myDiagnostics, partLocation(apiGrp.firstPartIndex), myPackContext));
     }
 
     if (apiGrp.abbreviation.size() > 0)
     {
-        core::GroupName groupAbbreviation{};
+        core::GroupName groupAbbreviation{myPackContext};
         groupAbbreviation.setValue(apiGrp.abbreviation);
         mxGrp.setGroupAbbreviation(std::move(groupAbbreviation));
     }
 
     if (apiGrp.displayAbbreviation.has_value())
     {
-        mxGrp.setGroupAbbreviationDisplay(
-            makeNameDisplay(*apiGrp.displayAbbreviation, myDiagnostics, partLocation(apiGrp.firstPartIndex)));
+        mxGrp.setGroupAbbreviationDisplay(makeNameDisplay(*apiGrp.displayAbbreviation, myDiagnostics,
+                                                          partLocation(apiGrp.firstPartIndex), myPackContext));
     }
 
     Converter converter;
     if (apiGrp.bracketType != api::BracketType::unspecified)
     {
         const auto symbolValue = converter.convert(apiGrp.bracketType);
-        core::GroupSymbol groupSymbol{};
+        core::GroupSymbol groupSymbol{myPackContext};
         groupSymbol.setValue(symbolValue);
 
         // <group-symbol> has the position attributes but not placement, halign or valign, so
@@ -482,7 +486,7 @@ core::PartGroup ScoreWriter::makePartGroupStart(const api::PartGroupData &apiGrp
     // longer fabricates a constant "yes" (see issue #219).
     if (apiGrp.groupBarline != api::GroupBarline::unspecified)
     {
-        core::GroupBarline groupBarline{};
+        core::GroupBarline groupBarline{myPackContext};
         groupBarline.setValue(converter.convert(apiGrp.groupBarline));
         mxGrp.setGroupBarline(std::move(groupBarline));
     }
@@ -496,7 +500,7 @@ core::PartGroup ScoreWriter::makePartGroupStart(const api::PartGroupData &apiGrp
 
 core::PartGroup ScoreWriter::makePartGroupStop(const api::PartGroupData &apiGrp) const
 {
-    core::PartGroup mxGrp{};
+    core::PartGroup mxGrp{myPackContext};
     mxGrp.setType(core::StartStop::stop());
     if (apiGrp.number >= 0)
     {

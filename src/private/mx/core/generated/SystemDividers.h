@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/EmptyPrintObjectStyleAlign.h"
 
 #include <optional>
@@ -18,6 +18,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kSystemDividersLayout;
+
 /// The system-dividers element indicates the presence or absence of system dividers (also known as
 /// system separation marks) between systems displayed on the same page. Dividers on the left and
 /// right side of the page are controlled by the left-divider and right-divider elements
@@ -27,26 +29,20 @@ class ParseContext;
 /// dividers that would appear between the current system and the previous system.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class SystemDividers final
+class SystemDividers final : public Packed<kSystemDividersLayout>
 {
   public:
+    using Packed::Packed;
+
     const EmptyPrintObjectStyleAlign &leftDivider() const noexcept;
     void setLeftDivider(EmptyPrintObjectStyleAlign value);
     const EmptyPrintObjectStyleAlign &rightDivider() const noexcept;
     void setRightDivider(EmptyPrintObjectStyleAlign value);
-    bool operator==(const SystemDividers &other) const = default;
-
-  private:
-    EmptyPrintObjectStyleAlign m_leftDivider{};
-    EmptyPrintObjectStyleAlign m_rightDivider{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 SystemDividers parseSystemDividers(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseSystemDividersContent(SystemDividers &out, Cursor &in, const ParseContext &context);
 
 void serializeSystemDividers(const SystemDividers &v, Emitter &out, const char *tag);
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,42 +14,66 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NonTraditionalKeyGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        keyStep,
+        keyAlter,
+        keyAccidental,
+    };
+};
+
+constexpr auto kNonTraditionalKeyGroupFields = packFields({
+    packRequiredValue<Step>(),
+    packRequiredValue<Semitones>(),
+    packValue<KeyAccidental>(),
+});
+constinit const PackLayout kNonTraditionalKeyGroupLayout = packLayout(kNonTraditionalKeyGroupFields);
+
 const Step &NonTraditionalKeyGroup::keyStep() const noexcept
 {
-    return m_keyStep;
+    return packRequired<Step>(handle(), kNonTraditionalKeyGroupLayout, NonTraditionalKeyGroupBit::keyStep);
 }
 
 void NonTraditionalKeyGroup::setKeyStep(Step value)
 {
-    m_keyStep = std::move(value);
+    packSetRequired<Step>(handle(), kNonTraditionalKeyGroupLayout, NonTraditionalKeyGroupBit::keyStep,
+                          std::move(value));
 }
 
 const Semitones &NonTraditionalKeyGroup::keyAlter() const noexcept
 {
-    return m_keyAlter;
+    return packRequired<Semitones>(handle(), kNonTraditionalKeyGroupLayout, NonTraditionalKeyGroupBit::keyAlter);
 }
 
 void NonTraditionalKeyGroup::setKeyAlter(Semitones value)
 {
-    m_keyAlter = std::move(value);
+    packSetRequired<Semitones>(handle(), kNonTraditionalKeyGroupLayout, NonTraditionalKeyGroupBit::keyAlter,
+                               std::move(value));
 }
 
 OptRef<KeyAccidental> NonTraditionalKeyGroup::keyAccidental() const noexcept
 {
-    return OptRef<KeyAccidental>::of(m_keyAccidental);
+    return packOptional<KeyAccidental>(handle(), kNonTraditionalKeyGroupLayout,
+                                       NonTraditionalKeyGroupBit::keyAccidental);
 }
 
 void NonTraditionalKeyGroup::setKeyAccidental(std::optional<KeyAccidental> value)
 {
-    m_keyAccidental = std::move(value);
+    packSetOptional(handle(), kNonTraditionalKeyGroupLayout, NonTraditionalKeyGroupBit::keyAccidental,
+                    std::move(value));
 }
 
 NonTraditionalKeyGroup parseNonTraditionalKeyGroup(Cursor &in, const ParseContext &context)
 {
-    NonTraditionalKeyGroup out;
+    PackStage stage{in.scratch(), kNonTraditionalKeyGroupLayout};
     if (in.is("key-step"))
     {
-        out.setKeyStep(parseValue<Step>(in.text(), context, in, nullptr));
+        stage.setRequired<Step>(NonTraditionalKeyGroupBit::keyStep, parseValue<Step>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -57,7 +82,8 @@ NonTraditionalKeyGroup parseNonTraditionalKeyGroup(Cursor &in, const ParseContex
     }
     if (in.is("key-alter"))
     {
-        out.setKeyAlter(parseValue<Semitones>(in.text(), context, in, nullptr));
+        stage.setRequired<Semitones>(NonTraditionalKeyGroupBit::keyAlter,
+                                     parseValue<Semitones>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -66,9 +92,11 @@ NonTraditionalKeyGroup parseNonTraditionalKeyGroup(Cursor &in, const ParseContex
     }
     if (in.is("key-accidental"))
     {
-        out.setKeyAccidental(parseKeyAccidental(in, context));
+        stage.set<KeyAccidental>(NonTraditionalKeyGroupBit::keyAccidental, parseKeyAccidental(in, context));
         in.next();
     }
+    NonTraditionalKeyGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
@@ -76,9 +104,9 @@ void serializeNonTraditionalKeyGroup(const NonTraditionalKeyGroup &v, Emitter &o
 {
     writeTextElement(out, "key-step", v.keyStep().toString());
     writeTextElement(out, "key-alter", v.keyAlter().toString());
-    if (v.keyAccidental())
+    if (const auto present = v.keyAccidental())
     {
-        serializeKeyAccidental(*v.keyAccidental(), out, "key-accidental");
+        serializeKeyAccidental(*present, out, "key-accidental");
     }
 }
 

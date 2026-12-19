@@ -13,94 +13,102 @@
 namespace mx::core
 {
 
-ArticulationsChoice::ArticulationsChoice()
-{
-    *this = ArticulationsChoice::accent(EmptyPlacement{});
-}
+// In the order of ArticulationsChoice::Kind.
+constexpr PackAlternative kArticulationsChoiceAlternatives[] = {
+    packAlternative<EmptyPlacement>(), packAlternative<StrongAccent>(),       packAlternative<EmptyPlacement>(),
+    packAlternative<EmptyPlacement>(), packAlternative<EmptyPlacement>(),     packAlternative<EmptyPlacement>(),
+    packAlternative<EmptyPlacement>(), packAlternative<EmptyLine>(),          packAlternative<EmptyLine>(),
+    packAlternative<EmptyLine>(),      packAlternative<EmptyLine>(),          packAlternative<BreathMark>(),
+    packAlternative<Caesura>(),        packAlternative<EmptyPlacement>(),     packAlternative<EmptyPlacement>(),
+    packAlternative<EmptyPlacement>(), packAlternative<OtherPlacementText>(),
+};
+constinit const PackChoiceLayout kArticulationsChoiceLayout = packChoiceLayout(kArticulationsChoiceAlternatives, 0);
+
+ArticulationsChoice::ArticulationsChoice() = default;
 
 ArticulationsChoice ArticulationsChoice::accent(EmptyPlacement value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return ArticulationsChoice{Kind::accent, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::strongAccent(StrongAccent value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return ArticulationsChoice{Kind::strongAccent, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::staccato(EmptyPlacement value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<2>, std::move(value)}};
+    return ArticulationsChoice{Kind::staccato, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::tenuto(EmptyPlacement value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<3>, std::move(value)}};
+    return ArticulationsChoice{Kind::tenuto, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::detachedLegato(EmptyPlacement value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<4>, std::move(value)}};
+    return ArticulationsChoice{Kind::detachedLegato, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::staccatissimo(EmptyPlacement value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<5>, std::move(value)}};
+    return ArticulationsChoice{Kind::staccatissimo, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::spiccato(EmptyPlacement value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<6>, std::move(value)}};
+    return ArticulationsChoice{Kind::spiccato, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::scoop(EmptyLine value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<7>, std::move(value)}};
+    return ArticulationsChoice{Kind::scoop, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::plop(EmptyLine value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<8>, std::move(value)}};
+    return ArticulationsChoice{Kind::plop, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::doit(EmptyLine value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<9>, std::move(value)}};
+    return ArticulationsChoice{Kind::doit, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::falloff(EmptyLine value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<10>, std::move(value)}};
+    return ArticulationsChoice{Kind::falloff, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::breathMark(BreathMark value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<11>, std::move(value)}};
+    return ArticulationsChoice{Kind::breathMark, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::caesura(Caesura value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<12>, std::move(value)}};
+    return ArticulationsChoice{Kind::caesura, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::stress(EmptyPlacement value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<13>, std::move(value)}};
+    return ArticulationsChoice{Kind::stress, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::unstress(EmptyPlacement value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<14>, std::move(value)}};
+    return ArticulationsChoice{Kind::unstress, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::softAccent(EmptyPlacement value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<15>, std::move(value)}};
+    return ArticulationsChoice{Kind::softAccent, std::move(value)};
 }
 
 ArticulationsChoice ArticulationsChoice::otherArticulation(OtherPlacementText value)
 {
-    return ArticulationsChoice{Storage{std::in_place_index<16>, std::move(value)}};
+    return ArticulationsChoice{Kind::otherArticulation, std::move(value)};
 }
 
 ArticulationsChoice parseArticulationsChoice(Cursor &in, const ParseContext &context)

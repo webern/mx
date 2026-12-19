@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,42 +14,50 @@
 namespace mx::core
 {
 
-AttributesChoice::AttributesChoice()
-{
-    *this = AttributesChoice::transpose(std::vector<Transpose>{});
-}
+// In the order of AttributesChoice::Kind.
+constexpr PackAlternative kAttributesChoiceAlternatives[] = {
+    packAlternative<std::vector<Transpose>>(),
+    packAlternative<std::vector<ForPart>>(),
+};
+constinit const PackChoiceLayout kAttributesChoiceLayout = packChoiceLayout(kAttributesChoiceAlternatives, 0);
+
+AttributesChoice::AttributesChoice() = default;
 
 AttributesChoice AttributesChoice::transpose(std::vector<Transpose> value)
 {
-    return AttributesChoice{Storage{std::in_place_index<0>, std::move(value)}};
+    return AttributesChoice{Kind::transpose, std::move(value)};
 }
 
 AttributesChoice AttributesChoice::forPart(std::vector<ForPart> value)
 {
-    return AttributesChoice{Storage{std::in_place_index<1>, std::move(value)}};
+    return AttributesChoice{Kind::forPart, std::move(value)};
 }
 
 AttributesChoice parseAttributesChoice(Cursor &in, const ParseContext &context)
 {
     if ((in.is("transpose")))
     {
-        std::vector<Transpose> items;
-        while ((in.is("transpose")))
+        PackStage items{in.scratch(), kPackListBoxLayout<Transpose>};
+        do
         {
-            items.push_back(parseTranspose(in, context));
+            items.add<Transpose>(kPackBoxBit, parseTranspose(in, context));
             in.next();
-        }
-        return AttributesChoice::transpose(std::move(items));
+        } while ((in.is("transpose")));
+        PackListBox<Transpose> list;
+        PackParsing::build(list, items);
+        return AttributesChoice{AttributesChoice::Kind::transpose, std::move(list)};
     }
     if ((in.is("for-part")))
     {
-        std::vector<ForPart> items;
-        while ((in.is("for-part")))
+        PackStage items{in.scratch(), kPackListBoxLayout<ForPart>};
+        do
         {
-            items.push_back(parseForPart(in, context));
+            items.add<ForPart>(kPackBoxBit, parseForPart(in, context));
             in.next();
-        }
-        return AttributesChoice::forPart(std::move(items));
+        } while ((in.is("for-part")));
+        PackListBox<ForPart> list;
+        PackParsing::build(list, items);
+        return AttributesChoice{AttributesChoice::Kind::forPart, std::move(list)};
     }
     if (in.atElement())
     {

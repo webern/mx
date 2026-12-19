@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/SlashGroup.h"
 #include "mx/core/generated/StartStop.h"
 #include "mx/core/generated/YesNo.h"
@@ -21,6 +21,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kSlashLayout;
+
 /// The slash type is used to indicate that slash notation is to be used. If the slash is on every
 /// beat, use-stems is no (the default). To indicate rhythms but not pitches, use-stems is set to
 /// yes. The type attribute indicates whether this is the start or stop of a slash notation style.
@@ -28,9 +30,11 @@ class ParseContext;
 /// no.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Slash final
+class Slash final : public Packed<kSlashLayout>
 {
   public:
+    using Packed::Packed;
+
     const StartStop &type() const noexcept;
     void setType(StartStop value);
     OptRef<YesNo> useDots() const noexcept MX_LIFETIMEBOUND;
@@ -39,21 +43,11 @@ class Slash final
     void setUseStems(std::optional<YesNo> value);
     OptRef<SlashGroup> slash() const noexcept MX_LIFETIMEBOUND;
     void setSlash(std::optional<SlashGroup> value);
-    bool operator==(const Slash &other) const = default;
-
-  private:
-    StartStop m_type{};
-    std::optional<YesNo> m_useDots;
-    std::optional<YesNo> m_useStems;
-    BoxedOptional<SlashGroup> m_slash;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Slash parseSlash(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseSlashContent(Slash &out, Cursor &in, const ParseContext &context);
 
 void serializeSlash(const Slash &v, Emitter &out, const char *tag);
 

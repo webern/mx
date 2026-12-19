@@ -7,6 +7,7 @@
 #pragma once
 
 #include "mx/core/Error.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/xml/Backend.h"
 
@@ -165,6 +166,24 @@ class Cursor
         return m_context;
     }
 
+    /// Where the parsers keep the members of the elements that are not finished yet.
+    PackScratch &scratch() noexcept
+    {
+        return m_scratch;
+    }
+
+    /// The context of the elements that are parsed. Their blocks are in its
+    /// arena. The document takes it over when the root is parsed.
+    ///
+    /// What a parser returns does not keep this arena alive. A packed element
+    /// does not know which arena its blocks are in. So an element that a parser
+    /// returned must not be used after the cursor is gone, unless the context
+    /// went with it, as it does to the document in parse(Cursor &).
+    PackContext &pack() noexcept
+    {
+        return m_pack;
+    }
+
     /// Only with the root current: goes to the end of the document, past
     /// everything that is left. The parser calls this before it rejects the root,
     /// so that a file that is not XML at all is reported as that, and not as a
@@ -241,6 +260,8 @@ class Cursor
     [[noreturn]] void throwReaderError() const;
 
     const ParseContext m_context;
+    PackContext m_pack;
+    PackScratch m_scratch{m_pack};
     xml::Reader m_reader;
     Place m_place = Place::notOpened;
 

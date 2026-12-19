@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct NoteTypeBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        size,
+        value,
+    };
+};
+
+constexpr auto kNoteTypeFields = packFields({
+    packValue<SymbolSize>(),
+    packRequiredValue<NoteTypeValue>(),
+});
+constinit const PackLayout kNoteTypeLayout = packLayout(kNoteTypeFields);
+
 OptRef<SymbolSize> NoteType::size() const noexcept
 {
-    return OptRef<SymbolSize>::of(m_size);
+    return packOptional<SymbolSize>(handle(), kNoteTypeLayout, NoteTypeBit::size);
 }
 
 void NoteType::setSize(std::optional<SymbolSize> value)
 {
-    m_size = std::move(value);
+    packSetOptional(handle(), kNoteTypeLayout, NoteTypeBit::size, std::move(value));
 }
 
 const NoteTypeValue &NoteType::value() const noexcept
 {
-    return m_value;
+    return packRequired<NoteTypeValue>(handle(), kNoteTypeLayout, NoteTypeBit::value);
 }
 
 void NoteType::setValue(NoteTypeValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<NoteTypeValue>(handle(), kNoteTypeLayout, NoteTypeBit::value, std::move(value));
 }
 
 NoteType parseNoteType(Cursor &in, const ParseContext &context)
 {
-    NoteType out;
+    PackStage stage{in.scratch(), kNoteTypeLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,31 @@ NoteType parseNoteType(Cursor &in, const ParseContext &context)
         }
         if (a.name == "size")
         {
-            out.setSize(parseValue<SymbolSize>(a.value, context, in, "size"));
+            stage.set<SymbolSize>(NoteTypeBit::size, parseValue<SymbolSize>(a.value, context, in, "size"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseNoteTypeContent(out, in, context);
-    return out;
-}
-
-void parseNoteTypeContent(NoteType &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+    stage.setRequired<NoteTypeValue>(NoteTypeBit::value, parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    NoteType out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeNoteType(const NoteType &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.size())
+    if (const auto present = v.size())
     {
-        setAttribute(out, "size", v.size()->toString());
+        setAttribute(out, "size", present->toString());
     }
     serializeNoteTypeContent(v, out);
     out.end();

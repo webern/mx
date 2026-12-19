@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,37 +14,56 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct SlashGroupGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        slashType,
+        slashDot,
+    };
+};
+
+constexpr auto kSlashGroupGroupFields = packFields({
+    packRequiredValue<NoteTypeValue>(),
+    packList<Empty>(),
+});
+constinit const PackLayout kSlashGroupGroupLayout = packLayout(kSlashGroupGroupFields);
+
 const NoteTypeValue &SlashGroupGroup::slashType() const noexcept
 {
-    return m_slashType;
+    return packRequired<NoteTypeValue>(handle(), kSlashGroupGroupLayout, SlashGroupGroupBit::slashType);
 }
 
 void SlashGroupGroup::setSlashType(NoteTypeValue value)
 {
-    m_slashType = std::move(value);
+    packSetRequired<NoteTypeValue>(handle(), kSlashGroupGroupLayout, SlashGroupGroupBit::slashType, std::move(value));
 }
 
 std::span<const Empty> SlashGroupGroup::slashDot() const noexcept
 {
-    return m_slashDot;
+    return packSpan<Empty>(handle(), kSlashGroupGroupLayout, SlashGroupGroupBit::slashDot);
 }
 
 void SlashGroupGroup::addSlashDot(Empty value)
 {
-    m_slashDot.push_back(std::move(value));
+    packAdd<Empty>(handle(), kSlashGroupGroupLayout, SlashGroupGroupBit::slashDot, std::move(value));
 }
 
 void SlashGroupGroup::setSlashDot(std::vector<Empty> value)
 {
-    m_slashDot = std::move(value);
+    packSetList(handle(), kSlashGroupGroupLayout, SlashGroupGroupBit::slashDot, std::move(value));
 }
 
 SlashGroupGroup parseSlashGroupGroup(Cursor &in, const ParseContext &context)
 {
-    SlashGroupGroup out;
+    PackStage stage{in.scratch(), kSlashGroupGroupLayout};
     if (in.is("slash-type"))
     {
-        out.setSlashType(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+        stage.setRequired<NoteTypeValue>(SlashGroupGroupBit::slashType,
+                                         parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -52,9 +72,11 @@ SlashGroupGroup parseSlashGroupGroup(Cursor &in, const ParseContext &context)
     }
     while (in.is("slash-dot"))
     {
-        out.addSlashDot(parseEmpty(in, context));
+        stage.add<Empty>(SlashGroupGroupBit::slashDot, parseEmpty(in, context));
         in.next();
     }
+    SlashGroupGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

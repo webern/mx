@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Result.h"
 #include "mx/core/generated/PageLayoutGroup.h"
 #include "mx/core/generated/PageMargins.h"
@@ -20,6 +20,8 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPageLayoutLayout;
+
 /// Page layout can be defined both in score-wide defaults and in the print element. Page margins are
 /// specified either for both even and odd pages, or via separate odd and even page number values.
 /// The type is not needed when used as part of a print element. If omitted when used in the defaults
@@ -31,29 +33,23 @@ class ParseContext;
 /// there as well.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class PageLayout final
+class PageLayout final : public Packed<kPageLayoutLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<PageLayoutGroup> group() const noexcept MX_LIFETIMEBOUND;
     void setGroup(std::optional<PageLayoutGroup> value);
     std::span<const PageMargins> pageMargins() const noexcept;
     /// Bounded by the schema: at most 2 occurrences. An over-cap
     /// append is rejected.
     [[nodiscard]] Result<void> addPageMargins(PageMargins value);
-    void clearPageMargins() noexcept;
-    bool operator==(const PageLayout &other) const = default;
-
-  private:
-    BoxedOptional<PageLayoutGroup> m_group;
-    std::vector<PageMargins> m_pageMargins;
+    void clearPageMargins();
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PageLayout parsePageLayout(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parsePageLayoutContent(PageLayout &out, Cursor &in, const ParseContext &context);
 
 void serializePageLayout(const PageLayout &v, Emitter &out, const char *tag);
 

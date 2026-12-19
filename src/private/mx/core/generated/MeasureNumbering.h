@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -17,7 +17,6 @@
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -28,8 +27,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class MeasureNumberingAttr : std::uint32_t;
-bool attributeOpsMeasureNumbering(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kMeasureNumberingLayout;
 
 /// The measure-numbering type describes how frequently measure numbers are displayed on this part.
 /// The text attribute from the measure element is used for display, or the number attribute if the
@@ -44,9 +42,11 @@ bool attributeOpsMeasureNumbering(AttributeSlotOp op, std::uint32_t bit, Attribu
 /// level. The multiple-rest-range attribute is set to yes when measure numbers on multiple rests
 /// display the range of numbers for the first and last measure, rather than just the number of the
 /// first measure.
-class MeasureNumbering final
+class MeasureNumbering final : public Packed<kMeasureNumberingLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SystemRelationNumber> system() const noexcept MX_LIFETIMEBOUND;
     void setSystem(std::optional<SystemRelationNumber> value);
     OptRef<StaffNumber> staff() const noexcept MX_LIFETIMEBOUND;
@@ -79,19 +79,11 @@ class MeasureNumbering final
     void setValign(std::optional<Valign> value);
     const MeasureNumberingValue &value() const noexcept;
     void setValue(MeasureNumberingValue value);
-    bool operator==(const MeasureNumbering &other) const = default;
-
-  private:
-    AttributeSet<MeasureNumberingAttr, &attributeOpsMeasureNumbering> m_attributes;
-    MeasureNumberingValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 MeasureNumbering parseMeasureNumbering(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseMeasureNumberingContent(MeasureNumbering &out, Cursor &in, const ParseContext &context);
 
 void serializeMeasureNumbering(const MeasureNumbering &v, Emitter &out, const char *tag);
 

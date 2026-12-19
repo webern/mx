@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
@@ -12,7 +12,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/TopBottom.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -23,15 +22,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class NonArpeggiateAttr : std::uint32_t;
-bool attributeOpsNonArpeggiate(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kNonArpeggiateLayout;
 
 /// The non-arpeggiate type indicates that this note is at the top or bottom of a bracket indicating
 /// to not arpeggiate these notes. Since this does not involve playback, it is only used on the top
 /// or bottom notes, not on each note as for the arpeggiate type.
-class NonArpeggiate final
+class NonArpeggiate final : public Packed<kNonArpeggiateLayout>
 {
   public:
+    using Packed::Packed;
+
     const TopBottom &type() const noexcept;
     void setType(TopBottom value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
@@ -50,19 +50,11 @@ class NonArpeggiate final
     void setColor(std::optional<Color> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const NonArpeggiate &other) const = default;
-
-  private:
-    AttributeSet<NonArpeggiateAttr, &attributeOpsNonArpeggiate> m_attributes;
-    TopBottom m_type{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 NonArpeggiate parseNonArpeggiate(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseNonArpeggiateContent(NonArpeggiate &out, Cursor &in, const ParseContext &context);
 
 void serializeNonArpeggiate(const NonArpeggiate &v, Emitter &out, const char *tag);
 

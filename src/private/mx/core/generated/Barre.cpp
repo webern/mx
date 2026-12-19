@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BarreBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        color,
+    };
+};
+
+constexpr auto kBarreFields = packFields({
+    packRequiredValue<StartStop>(),
+    packValue<Color>(),
+});
+constinit const PackLayout kBarreLayout = packLayout(kBarreFields);
+
 const StartStop &Barre::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kBarreLayout, BarreBit::type);
 }
 
 void Barre::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kBarreLayout, BarreBit::type, std::move(value));
 }
 
 OptRef<Color> Barre::color() const noexcept
 {
-    return OptRef<Color>::of(m_color);
+    return packOptional<Color>(handle(), kBarreLayout, BarreBit::color);
 }
 
 void Barre::setColor(std::optional<Color> value)
 {
-    m_color = std::move(value);
+    packSetOptional(handle(), kBarreLayout, BarreBit::color, std::move(value));
 }
 
 Barre parseBarre(Cursor &in, const ParseContext &context)
 {
-    Barre out;
+    PackStage stage{in.scratch(), kBarreLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -46,11 +65,11 @@ Barre parseBarre(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<StartStop>(a.value, context, in, "type"));
+            stage.setRequired<StartStop>(BarreBit::type, parseValue<StartStop>(a.value, context, in, "type"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(BarreBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else
         {
@@ -61,29 +80,24 @@ Barre parseBarre(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseBarreContent(out, in, context);
-    return out;
-}
-
-void parseBarreContent(Barre &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Barre out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeBarre(const Barre &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
     serializeBarreContent(v, out);
     out.end();

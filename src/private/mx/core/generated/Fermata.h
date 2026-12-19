@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FermataShape.h"
@@ -15,7 +15,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/UprightInverted.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -26,14 +25,15 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class FermataAttr : std::uint32_t;
-bool attributeOpsFermata(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kFermataLayout;
 
 /// The fermata text content represents the shape of the fermata sign. An empty fermata element
 /// represents a normal fermata. The fermata type is upright if not specified.
-class Fermata final
+class Fermata final : public Packed<kFermataLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<UprightInverted> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<UprightInverted> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -58,19 +58,11 @@ class Fermata final
     void setID(std::optional<Token> value);
     const FermataShape &value() const noexcept;
     void setValue(FermataShape value);
-    bool operator==(const Fermata &other) const = default;
-
-  private:
-    AttributeSet<FermataAttr, &attributeOpsFermata> m_attributes;
-    FermataShape m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Fermata parseFermata(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseFermataContent(Fermata &out, Cursor &in, const ParseContext &context);
 
 void serializeFermata(const Fermata &v, Emitter &out, const char *tag);
 

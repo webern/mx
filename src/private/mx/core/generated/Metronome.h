@@ -2,11 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -19,7 +18,6 @@
 #include "mx/core/generated/Valign.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -32,8 +30,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class MetronomeAttr : std::uint32_t;
-bool attributeOpsMetronome(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kMetronomeLayout;
 
 /// The metronome type represents metronome marks and other metric relationships. The beat-unit group
 /// and per-minute element specify regular metronome marks. The metronome-note and metronome-relation
@@ -46,9 +43,11 @@ bool attributeOpsMetronome(AttributeSlotOp op, std::uint32_t bit, AttributeSlot 
 /// music notation.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Metronome final
+class Metronome final : public Packed<kMetronomeLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<YesNo> parentheses() const noexcept MX_LIFETIMEBOUND;
     void setParentheses(std::optional<YesNo> value);
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
@@ -81,19 +80,11 @@ class Metronome final
     void setID(std::optional<Token> value);
     const MetronomeChoice &choice() const noexcept;
     void setChoice(MetronomeChoice value);
-    bool operator==(const Metronome &other) const = default;
-
-  private:
-    AttributeSet<MetronomeAttr, &attributeOpsMetronome> m_attributes;
-    MetronomeChoice m_choice{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Metronome parseMetronome(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseMetronomeContent(Metronome &out, Cursor &in, const ParseContext &context);
 
 void serializeMetronome(const Metronome &v, Emitter &out, const char *tag);
 

@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Encoding.h"
 #include "mx/core/generated/Miscellaneous.h"
 #include "mx/core/generated/TypedText.h"
@@ -21,14 +21,18 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kIdentificationLayout;
+
 /// Identification contains basic metadata about the score. It includes information that may apply at
 /// a score-wide, movement-wide, or part-wide level. The creator, rights, source, and relation
 /// elements are based on Dublin Core.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Identification final
+class Identification final : public Packed<kIdentificationLayout>
 {
   public:
+    using Packed::Packed;
+
     std::span<const TypedText> creator() const noexcept;
     void addCreator(TypedText value);
     void setCreator(std::vector<TypedText> value);
@@ -44,23 +48,11 @@ class Identification final
     void setRelation(std::vector<TypedText> value);
     OptRef<Miscellaneous> miscellaneous() const noexcept MX_LIFETIMEBOUND;
     void setMiscellaneous(std::optional<Miscellaneous> value);
-    bool operator==(const Identification &other) const = default;
-
-  private:
-    std::vector<TypedText> m_creator;
-    std::vector<TypedText> m_rights;
-    std::optional<Encoding> m_encoding;
-    std::optional<CompactString> m_source;
-    std::vector<TypedText> m_relation;
-    std::optional<Miscellaneous> m_miscellaneous;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Identification parseIdentification(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseIdentificationContent(Identification &out, Cursor &in, const ParseContext &context);
 
 void serializeIdentification(const Identification &v, Emitter &out, const char *tag);
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PitchedBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        smufl,
+        value,
+    };
+};
+
+constexpr auto kPitchedFields = packFields({
+    packValue<SmuflPictogramGlyphName>(),
+    packRequiredValue<PitchedValue>(),
+});
+constinit const PackLayout kPitchedLayout = packLayout(kPitchedFields);
+
 OptRef<SmuflPictogramGlyphName> Pitched::smufl() const noexcept
 {
-    return OptRef<SmuflPictogramGlyphName>::of(m_smufl);
+    return packOptional<SmuflPictogramGlyphName>(handle(), kPitchedLayout, PitchedBit::smufl);
 }
 
 void Pitched::setSmufl(std::optional<SmuflPictogramGlyphName> value)
 {
-    m_smufl = std::move(value);
+    packSetOptional(handle(), kPitchedLayout, PitchedBit::smufl, std::move(value));
 }
 
 const PitchedValue &Pitched::value() const noexcept
 {
-    return m_value;
+    return packRequired<PitchedValue>(handle(), kPitchedLayout, PitchedBit::value);
 }
 
 void Pitched::setValue(PitchedValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<PitchedValue>(handle(), kPitchedLayout, PitchedBit::value, std::move(value));
 }
 
 Pitched parsePitched(Cursor &in, const ParseContext &context)
 {
-    Pitched out;
+    PackStage stage{in.scratch(), kPitchedLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,32 @@ Pitched parsePitched(Cursor &in, const ParseContext &context)
         }
         if (a.name == "smufl")
         {
-            out.setSmufl(parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
+            stage.set<SmuflPictogramGlyphName>(PitchedBit::smufl,
+                                               parseValue<SmuflPictogramGlyphName>(a.value, context, in, "smufl"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parsePitchedContent(out, in, context);
-    return out;
-}
-
-void parsePitchedContent(Pitched &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<PitchedValue>(in.text(), context, in, nullptr));
+    stage.setRequired<PitchedValue>(PitchedBit::value, parseValue<PitchedValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Pitched out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePitched(const Pitched &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.smufl())
+    if (const auto present = v.smufl())
     {
-        setAttribute(out, "smufl", v.smufl()->toString());
+        setAttribute(out, "smufl", present->toString());
     }
     serializePitchedContent(v, out);
     out.end();

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,19 +14,35 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct BeatUnitTiedBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        beatUnit,
+    };
+};
+
+constexpr auto kBeatUnitTiedFields = packFields({
+    packRequiredValue<BeatUnitGroup>(),
+});
+constinit const PackLayout kBeatUnitTiedLayout = packLayout(kBeatUnitTiedFields);
+
 const BeatUnitGroup &BeatUnitTied::beatUnit() const noexcept
 {
-    return m_beatUnit;
+    return packRequired<BeatUnitGroup>(handle(), kBeatUnitTiedLayout, BeatUnitTiedBit::beatUnit);
 }
 
 void BeatUnitTied::setBeatUnit(BeatUnitGroup value)
 {
-    m_beatUnit = std::move(value);
+    packSetRequired<BeatUnitGroup>(handle(), kBeatUnitTiedLayout, BeatUnitTiedBit::beatUnit, std::move(value));
 }
 
 BeatUnitTied parseBeatUnitTied(Cursor &in, const ParseContext &context)
 {
-    BeatUnitTied out;
+    PackStage stage{in.scratch(), kBeatUnitTiedLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -34,16 +51,10 @@ BeatUnitTied parseBeatUnitTied(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseBeatUnitTiedContent(out, in, context);
-    return out;
-}
-
-void parseBeatUnitTiedContent(BeatUnitTied &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("beat-unit")))
     {
-        out.setBeatUnit(parseBeatUnitGroup(in, context));
+        stage.setRequired<BeatUnitGroup>(BeatUnitTiedBit::beatUnit, parseBeatUnitGroup(in, context));
     }
     else
     {
@@ -58,6 +69,9 @@ void parseBeatUnitTiedContent(BeatUnitTied &out, Cursor &in, const ParseContext 
         throwUnknownElement(in);
     }
     in.ascend();
+    BeatUnitTied out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeBeatUnitTied(const BeatUnitTied &v, Emitter &out, const char *tag)

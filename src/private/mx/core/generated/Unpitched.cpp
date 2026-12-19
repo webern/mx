@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,19 +14,35 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct UnpitchedBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        displayStepOctave,
+    };
+};
+
+constexpr auto kUnpitchedFields = packFields({
+    packValue<DisplayStepOctaveGroup>(),
+});
+constinit const PackLayout kUnpitchedLayout = packLayout(kUnpitchedFields);
+
 OptRef<DisplayStepOctaveGroup> Unpitched::displayStepOctave() const noexcept
 {
-    return OptRef<DisplayStepOctaveGroup>::of(m_displayStepOctave);
+    return packOptional<DisplayStepOctaveGroup>(handle(), kUnpitchedLayout, UnpitchedBit::displayStepOctave);
 }
 
 void Unpitched::setDisplayStepOctave(std::optional<DisplayStepOctaveGroup> value)
 {
-    m_displayStepOctave = std::move(value);
+    packSetOptional(handle(), kUnpitchedLayout, UnpitchedBit::displayStepOctave, std::move(value));
 }
 
 Unpitched parseUnpitched(Cursor &in, const ParseContext &context)
 {
-    Unpitched out;
+    PackStage stage{in.scratch(), kUnpitchedLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -34,16 +51,10 @@ Unpitched parseUnpitched(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseUnpitchedContent(out, in, context);
-    return out;
-}
-
-void parseUnpitchedContent(Unpitched &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("display-step")))
     {
-        out.setDisplayStepOctave(parseDisplayStepOctaveGroup(in, context));
+        stage.set<DisplayStepOctaveGroup>(UnpitchedBit::displayStepOctave, parseDisplayStepOctaveGroup(in, context));
     }
     if (in.atElement())
     {
@@ -54,6 +65,9 @@ void parseUnpitchedContent(Unpitched &out, Cursor &in, const ParseContext &conte
         throwUnknownElement(in);
     }
     in.ascend();
+    Unpitched out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeUnpitched(const Unpitched &v, Emitter &out, const char *tag)
@@ -65,9 +79,9 @@ void serializeUnpitched(const Unpitched &v, Emitter &out, const char *tag)
 
 void serializeUnpitchedContent(const Unpitched &v, Emitter &out)
 {
-    if (v.displayStepOctave())
+    if (const auto present = v.displayStepOctave())
     {
-        serializeDisplayStepOctaveGroup(*v.displayStepOctave(), out);
+        serializeDisplayStepOctaveGroup(*present, out);
     }
 }
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,32 +14,51 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct GraceCueNoteGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        cue,
+        fullNote,
+    };
+};
+
+constexpr auto kGraceCueNoteGroupFields = packFields({
+    packRequiredValue<Empty>(),
+    packRequiredValue<FullNoteGroup>(),
+});
+constinit const PackLayout kGraceCueNoteGroupLayout = packLayout(kGraceCueNoteGroupFields);
+
 const Empty &GraceCueNoteGroup::cue() const noexcept
 {
-    return m_cue;
+    return packRequired<Empty>(handle(), kGraceCueNoteGroupLayout, GraceCueNoteGroupBit::cue);
 }
 
 void GraceCueNoteGroup::setCue(Empty value)
 {
-    m_cue = std::move(value);
+    packSetRequired<Empty>(handle(), kGraceCueNoteGroupLayout, GraceCueNoteGroupBit::cue, std::move(value));
 }
 
 const FullNoteGroup &GraceCueNoteGroup::fullNote() const noexcept
 {
-    return m_fullNote;
+    return packRequired<FullNoteGroup>(handle(), kGraceCueNoteGroupLayout, GraceCueNoteGroupBit::fullNote);
 }
 
 void GraceCueNoteGroup::setFullNote(FullNoteGroup value)
 {
-    m_fullNote = std::move(value);
+    packSetRequired<FullNoteGroup>(handle(), kGraceCueNoteGroupLayout, GraceCueNoteGroupBit::fullNote,
+                                   std::move(value));
 }
 
 GraceCueNoteGroup parseGraceCueNoteGroup(Cursor &in, const ParseContext &context)
 {
-    GraceCueNoteGroup out;
+    PackStage stage{in.scratch(), kGraceCueNoteGroupLayout};
     if (in.is("cue"))
     {
-        out.setCue(parseEmpty(in, context));
+        stage.setRequired<Empty>(GraceCueNoteGroupBit::cue, parseEmpty(in, context));
         in.next();
     }
     else
@@ -47,12 +67,14 @@ GraceCueNoteGroup parseGraceCueNoteGroup(Cursor &in, const ParseContext &context
     }
     if ((in.is("chord") || in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setFullNote(parseFullNoteGroup(in, context));
+        stage.setRequired<FullNoteGroup>(GraceCueNoteGroupBit::fullNote, parseFullNoteGroup(in, context));
     }
     else
     {
         throwMissingElement(in, "chord");
     }
+    GraceCueNoteGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
 #include "mx/core/generated/FontSize.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/LeftCenterRight.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,15 +23,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class GroupNameAttr : std::uint32_t;
-bool attributeOpsGroupName(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kGroupNameLayout;
 
 /// The group-name type describes the name or abbreviation of a part-group element. Formatting
 /// attributes in the group-name type are deprecated in Version 2.0 in favor of the new
 /// group-name-display and group-abbreviation-display elements.
-class GroupName final
+class GroupName final : public Packed<kGroupNameLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
@@ -56,19 +56,11 @@ class GroupName final
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const GroupName &other) const = default;
-
-  private:
-    AttributeSet<GroupNameAttr, &attributeOpsGroupName> m_attributes;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 GroupName parseGroupName(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseGroupNameContent(GroupName &out, Cursor &in, const ParseContext &context);
 
 void serializeGroupName(const GroupName &v, Emitter &out, const char *tag);
 

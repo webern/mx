@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PageMarginsBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        allMargins,
+    };
+};
+
+constexpr auto kPageMarginsFields = packFields({
+    packValue<MarginType>(),
+    packRequiredValue<AllMarginsGroup>(),
+});
+constinit const PackLayout kPageMarginsLayout = packLayout(kPageMarginsFields);
+
 OptRef<MarginType> PageMargins::type() const noexcept
 {
-    return OptRef<MarginType>::of(m_type);
+    return packOptional<MarginType>(handle(), kPageMarginsLayout, PageMarginsBit::type);
 }
 
 void PageMargins::setType(std::optional<MarginType> value)
 {
-    m_type = std::move(value);
+    packSetOptional(handle(), kPageMarginsLayout, PageMarginsBit::type, std::move(value));
 }
 
 const AllMarginsGroup &PageMargins::allMargins() const noexcept
 {
-    return m_allMargins;
+    return packRequired<AllMarginsGroup>(handle(), kPageMarginsLayout, PageMarginsBit::allMargins);
 }
 
 void PageMargins::setAllMargins(AllMarginsGroup value)
 {
-    m_allMargins = std::move(value);
+    packSetRequired<AllMarginsGroup>(handle(), kPageMarginsLayout, PageMarginsBit::allMargins, std::move(value));
 }
 
 PageMargins parsePageMargins(Cursor &in, const ParseContext &context)
 {
-    PageMargins out;
+    PackStage stage{in.scratch(), kPageMarginsLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,23 +63,17 @@ PageMargins parsePageMargins(Cursor &in, const ParseContext &context)
         }
         if (a.name == "type")
         {
-            out.setType(parseValue<MarginType>(a.value, context, in, "type"));
+            stage.set<MarginType>(PageMarginsBit::type, parseValue<MarginType>(a.value, context, in, "type"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parsePageMarginsContent(out, in, context);
-    return out;
-}
-
-void parsePageMarginsContent(PageMargins &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("left-margin")))
     {
-        out.setAllMargins(parseAllMarginsGroup(in, context));
+        stage.setRequired<AllMarginsGroup>(PageMarginsBit::allMargins, parseAllMarginsGroup(in, context));
     }
     else
     {
@@ -75,14 +88,17 @@ void parsePageMarginsContent(PageMargins &out, Cursor &in, const ParseContext &c
         throwUnknownElement(in);
     }
     in.ascend();
+    PageMargins out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePageMargins(const PageMargins &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.type())
+    if (const auto present = v.type())
     {
-        setAttribute(out, "type", v.type()->toString());
+        setAttribute(out, "type", present->toString());
     }
     serializePageMarginsContent(v, out);
     out.end();

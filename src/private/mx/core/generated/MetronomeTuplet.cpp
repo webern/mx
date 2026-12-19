@@ -13,34 +13,66 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct MetronomeTupletBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        bracket,
+        showNumber,
+    };
+};
+
+constexpr auto kMetronomeTupletFields = packFields({
+    packRequiredValue<StartStop>(),
+    packValue<YesNo>(),
+    packValue<ShowTuplet>(),
+});
+constinit const PackLayout kMetronomeTupletLayout = packLayout(kMetronomeTupletFields);
+
 const StartStop &MetronomeTuplet::type() const noexcept
 {
-    return m_type;
+    return packRequired<StartStop>(handle(), kMetronomeTupletLayout, MetronomeTupletBit::type);
 }
 
 void MetronomeTuplet::setType(StartStop value)
 {
-    m_type = std::move(value);
+    packSetRequired<StartStop>(handle(), kMetronomeTupletLayout, MetronomeTupletBit::type, std::move(value));
 }
 
 OptRef<YesNo> MetronomeTuplet::bracket() const noexcept
 {
-    return OptRef<YesNo>::of(m_bracket);
+    return packOptional<YesNo>(handle(), kMetronomeTupletLayout, MetronomeTupletBit::bracket);
 }
 
 void MetronomeTuplet::setBracket(std::optional<YesNo> value)
 {
-    m_bracket = std::move(value);
+    packSetOptional(handle(), kMetronomeTupletLayout, MetronomeTupletBit::bracket, std::move(value));
 }
 
 OptRef<ShowTuplet> MetronomeTuplet::showNumber() const noexcept
 {
-    return OptRef<ShowTuplet>::of(m_showNumber);
+    return packOptional<ShowTuplet>(handle(), kMetronomeTupletLayout, MetronomeTupletBit::showNumber);
 }
 
 void MetronomeTuplet::setShowNumber(std::optional<ShowTuplet> value)
 {
-    m_showNumber = std::move(value);
+    packSetOptional(handle(), kMetronomeTupletLayout, MetronomeTupletBit::showNumber, std::move(value));
+}
+
+void MetronomeTuplet::packSettle(PackArena *arena)
+{
+    packSettleMember(static_cast<TimeModification &>(*this), arena);
+    m_added.packSettle(arena);
+}
+
+void MetronomeTuplet::packSeal(PackArena *arena)
+{
+    PackParsing::seal(static_cast<TimeModification &>(*this), arena);
+    PackParsing::seal(m_added, arena);
 }
 
 MetronomeTuplet parseMetronomeTuplet(Cursor &in, const ParseContext &context)
@@ -76,6 +108,8 @@ MetronomeTuplet parseMetronomeTuplet(Cursor &in, const ParseContext &context)
         throwMissingAttribute(in, "type");
     }
     parseTimeModificationContent(out, in, context);
+    // What a parser returns is finished.
+    PackParsing::seal(out, in.pack().arena());
     return out;
 }
 
@@ -83,13 +117,13 @@ void serializeMetronomeTuplet(const MetronomeTuplet &v, Emitter &out, const char
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.bracket())
+    if (const auto present = v.bracket())
     {
-        setAttribute(out, "bracket", v.bracket()->toString());
+        setAttribute(out, "bracket", present->toString());
     }
-    if (v.showNumber())
+    if (const auto present = v.showNumber())
     {
-        setAttribute(out, "show-number", v.showNumber()->toString());
+        setAttribute(out, "show-number", present->toString());
     }
     serializeTimeModificationContent(v, out);
     out.end();

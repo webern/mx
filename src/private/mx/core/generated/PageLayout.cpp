@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,39 +14,57 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PageLayoutBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        group,
+        pageMargins,
+    };
+};
+
+constexpr auto kPageLayoutFields = packFields({
+    packValue<PageLayoutGroup>(),
+    packList<PageMargins>(),
+});
+constinit const PackLayout kPageLayoutLayout = packLayout(kPageLayoutFields);
+
 OptRef<PageLayoutGroup> PageLayout::group() const noexcept
 {
-    return OptRef<PageLayoutGroup>::of(m_group);
+    return packOptional<PageLayoutGroup>(handle(), kPageLayoutLayout, PageLayoutBit::group);
 }
 
 void PageLayout::setGroup(std::optional<PageLayoutGroup> value)
 {
-    m_group = std::move(value);
+    packSetOptional(handle(), kPageLayoutLayout, PageLayoutBit::group, std::move(value));
 }
 
 std::span<const PageMargins> PageLayout::pageMargins() const noexcept
 {
-    return m_pageMargins;
+    return packSpan<PageMargins>(handle(), kPageLayoutLayout, PageLayoutBit::pageMargins);
 }
 
 Result<void> PageLayout::addPageMargins(PageMargins value)
 {
-    if (m_pageMargins.size() >= 2)
+    if (pageMargins().size() >= 2)
     {
         return Error{ErrorCode::tooManyElements, {}, "at most 2 page-margins occurrences"};
     }
-    m_pageMargins.push_back(std::move(value));
+    packAdd<PageMargins>(handle(), kPageLayoutLayout, PageLayoutBit::pageMargins, std::move(value));
     return {};
 }
 
-void PageLayout::clearPageMargins() noexcept
+void PageLayout::clearPageMargins()
 {
-    m_pageMargins.clear();
+    packErase(handle(), kPageLayoutLayout, PageLayoutBit::pageMargins);
 }
 
 PageLayout parsePageLayout(Cursor &in, const ParseContext &context)
 {
-    PageLayout out;
+    PackStage stage{in.scratch(), kPageLayoutLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -54,20 +73,14 @@ PageLayout parsePageLayout(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parsePageLayoutContent(out, in, context);
-    return out;
-}
-
-void parsePageLayoutContent(PageLayout &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("page-height")))
     {
-        out.setGroup(parsePageLayoutGroup(in, context));
+        stage.set<PageLayoutGroup>(PageLayoutBit::group, parsePageLayoutGroup(in, context));
     }
     while (in.is("page-margins"))
     {
-        if (!out.addPageMargins(parsePageMargins(in, context)))
+        if (!stage.addUpTo<PageMargins>(2, PageLayoutBit::pageMargins, parsePageMargins(in, context)))
         {
             throwTooManyElements(in);
         }
@@ -82,6 +95,9 @@ void parsePageLayoutContent(PageLayout &out, Cursor &in, const ParseContext &con
         throwUnknownElement(in);
     }
     in.ascend();
+    PageLayout out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePageLayout(const PageLayout &v, Emitter &out, const char *tag)
@@ -93,9 +109,9 @@ void serializePageLayout(const PageLayout &v, Emitter &out, const char *tag)
 
 void serializePageLayoutContent(const PageLayout &v, Emitter &out)
 {
-    if (v.group())
+    if (const auto present = v.group())
     {
-        serializePageLayoutGroup(*v.group(), out);
+        serializePageLayoutGroup(*present, out);
     }
     for (const auto &item : v.pageMargins())
     {

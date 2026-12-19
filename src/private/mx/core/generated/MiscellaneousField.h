@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
 #include <optional>
 #include <string>
@@ -15,31 +16,27 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMiscellaneousFieldLayout;
+
 /// If a program has other metadata not yet supported in the MusicXML format, each type of metadata
 /// can go in a miscellaneous-field element. The required name attribute indicates the type of
 /// metadata the element content represents.
-class MiscellaneousField final
+class MiscellaneousField final : public Packed<kMiscellaneousFieldLayout>
 {
   public:
+    using Packed::Packed;
+
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view name() const noexcept MX_LIFETIMEBOUND;
     void setName(CompactString value);
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const MiscellaneousField &other) const = default;
-
-  private:
-    CompactString m_name{};
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 MiscellaneousField parseMiscellaneousField(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseMiscellaneousFieldContent(MiscellaneousField &out, Cursor &in, const ParseContext &context);
 
 void serializeMiscellaneousField(const MiscellaneousField &v, Emitter &out, const char *tag);
 

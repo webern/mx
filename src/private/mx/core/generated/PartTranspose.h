@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/TransposeGroup.h"
 
 #include <optional>
@@ -18,27 +18,24 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kPartTransposeLayout;
+
 /// The child elements of the part-transpose type have the same meaning as for the transpose type.
 /// However that meaning applies to a transposed part created from the existing score file.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class PartTranspose final
+class PartTranspose final : public Packed<kPartTransposeLayout>
 {
   public:
+    using Packed::Packed;
+
     const TransposeGroup &transpose() const noexcept;
     void setTranspose(TransposeGroup value);
-    bool operator==(const PartTranspose &other) const = default;
-
-  private:
-    TransposeGroup m_transpose{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 PartTranspose parsePartTranspose(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parsePartTransposeContent(PartTranspose &out, Cursor &in, const ParseContext &context);
 
 void serializePartTranspose(const PartTranspose &v, Emitter &out, const char *tag);
 

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,37 +14,57 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct TimeModificationGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        normalType,
+        normalDot,
+    };
+};
+
+constexpr auto kTimeModificationGroupFields = packFields({
+    packRequiredValue<NoteTypeValue>(),
+    packList<Empty>(),
+});
+constinit const PackLayout kTimeModificationGroupLayout = packLayout(kTimeModificationGroupFields);
+
 const NoteTypeValue &TimeModificationGroup::normalType() const noexcept
 {
-    return m_normalType;
+    return packRequired<NoteTypeValue>(handle(), kTimeModificationGroupLayout, TimeModificationGroupBit::normalType);
 }
 
 void TimeModificationGroup::setNormalType(NoteTypeValue value)
 {
-    m_normalType = std::move(value);
+    packSetRequired<NoteTypeValue>(handle(), kTimeModificationGroupLayout, TimeModificationGroupBit::normalType,
+                                   std::move(value));
 }
 
 std::span<const Empty> TimeModificationGroup::normalDot() const noexcept
 {
-    return m_normalDot;
+    return packSpan<Empty>(handle(), kTimeModificationGroupLayout, TimeModificationGroupBit::normalDot);
 }
 
 void TimeModificationGroup::addNormalDot(Empty value)
 {
-    m_normalDot.push_back(std::move(value));
+    packAdd<Empty>(handle(), kTimeModificationGroupLayout, TimeModificationGroupBit::normalDot, std::move(value));
 }
 
 void TimeModificationGroup::setNormalDot(std::vector<Empty> value)
 {
-    m_normalDot = std::move(value);
+    packSetList(handle(), kTimeModificationGroupLayout, TimeModificationGroupBit::normalDot, std::move(value));
 }
 
 TimeModificationGroup parseTimeModificationGroup(Cursor &in, const ParseContext &context)
 {
-    TimeModificationGroup out;
+    PackStage stage{in.scratch(), kTimeModificationGroupLayout};
     if (in.is("normal-type"))
     {
-        out.setNormalType(parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
+        stage.setRequired<NoteTypeValue>(TimeModificationGroupBit::normalType,
+                                         parseValue<NoteTypeValue>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -52,9 +73,11 @@ TimeModificationGroup parseTimeModificationGroup(Cursor &in, const ParseContext 
     }
     while (in.is("normal-dot"))
     {
-        out.addNormalDot(parseEmpty(in, context));
+        stage.add<Empty>(TimeModificationGroupBit::normalDot, parseEmpty(in, context));
         in.next();
     }
+    TimeModificationGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

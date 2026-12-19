@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Tenths.h"
 
 #include <optional>
@@ -18,27 +18,24 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMeasureLayoutLayout;
+
 /// The measure-layout type includes the horizontal distance from the previous measure. It applies to
 /// the current measure only.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class MeasureLayout final
+class MeasureLayout final : public Packed<kMeasureLayoutLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> measureDistance() const noexcept MX_LIFETIMEBOUND;
     void setMeasureDistance(std::optional<Tenths> value);
-    bool operator==(const MeasureLayout &other) const = default;
-
-  private:
-    std::optional<Tenths> m_measureDistance;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 MeasureLayout parseMeasureLayout(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseMeasureLayoutContent(MeasureLayout &out, Cursor &in, const ParseContext &context);
 
 void serializeMeasureLayout(const MeasureLayout &v, Emitter &out, const char *tag);
 

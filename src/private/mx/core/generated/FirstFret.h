@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/LeftRight.h"
 #include "mx/core/generated/PositiveInteger.h"
 
@@ -17,33 +18,28 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kFirstFretLayout;
+
 /// The first-fret type indicates which fret is shown in the top space of the frame; it is fret 1 if
 /// the element is not present. The optional text attribute indicates how this is represented in the
 /// fret diagram, while the location attribute indicates whether the text appears to the left or
 /// right of the frame.
-class FirstFret final
+class FirstFret final : public Packed<kFirstFretLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> text() const noexcept MX_LIFETIMEBOUND;
     void setText(std::optional<CompactString> value);
     OptRef<LeftRight> location() const noexcept MX_LIFETIMEBOUND;
     void setLocation(std::optional<LeftRight> value);
     const PositiveInteger &value() const noexcept;
     void setValue(PositiveInteger value);
-    bool operator==(const FirstFret &other) const = default;
-
-  private:
-    std::optional<CompactString> m_text;
-    std::optional<LeftRight> m_location;
-    PositiveInteger m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 FirstFret parseFirstFret(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseFirstFretContent(FirstFret &out, Cursor &in, const ParseContext &context);
 
 void serializeFirstFret(const FirstFret &v, Emitter &out, const char *tag);
 

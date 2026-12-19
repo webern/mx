@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,70 +14,97 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct EditorialVoiceDirectionGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        footnote,
+        level,
+        voice,
+    };
+};
+
+constexpr auto kEditorialVoiceDirectionGroupFields = packFields({
+    packValue<FormattedText>(),
+    packValue<Level>(),
+    packValue<CompactString>(),
+});
+constinit const PackLayout kEditorialVoiceDirectionGroupLayout = packLayout(kEditorialVoiceDirectionGroupFields);
+
 OptRef<FormattedText> EditorialVoiceDirectionGroup::footnote() const noexcept
 {
-    return OptRef<FormattedText>::of(m_footnote);
+    return packOptional<FormattedText>(handle(), kEditorialVoiceDirectionGroupLayout,
+                                       EditorialVoiceDirectionGroupBit::footnote);
 }
 
 void EditorialVoiceDirectionGroup::setFootnote(std::optional<FormattedText> value)
 {
-    m_footnote = std::move(value);
+    packSetOptional(handle(), kEditorialVoiceDirectionGroupLayout, EditorialVoiceDirectionGroupBit::footnote,
+                    std::move(value));
 }
 
 OptRef<Level> EditorialVoiceDirectionGroup::level() const noexcept
 {
-    return OptRef<Level>::of(m_level);
+    return packOptional<Level>(handle(), kEditorialVoiceDirectionGroupLayout, EditorialVoiceDirectionGroupBit::level);
 }
 
 void EditorialVoiceDirectionGroup::setLevel(std::optional<Level> value)
 {
-    m_level = std::move(value);
+    packSetOptional(handle(), kEditorialVoiceDirectionGroupLayout, EditorialVoiceDirectionGroupBit::level,
+                    std::move(value));
 }
 
 OptRef<CompactString> EditorialVoiceDirectionGroup::voice() const noexcept
 {
-    return OptRef<CompactString>::of(m_voice);
+    return packOptional<CompactString>(handle(), kEditorialVoiceDirectionGroupLayout,
+                                       EditorialVoiceDirectionGroupBit::voice);
 }
 
 void EditorialVoiceDirectionGroup::setVoice(std::optional<CompactString> value)
 {
-    m_voice = std::move(value);
+    packSetOptional(handle(), kEditorialVoiceDirectionGroupLayout, EditorialVoiceDirectionGroupBit::voice,
+                    std::move(value));
 }
 
 EditorialVoiceDirectionGroup parseEditorialVoiceDirectionGroup(Cursor &in, const ParseContext &context)
 {
-    EditorialVoiceDirectionGroup out;
+    PackStage stage{in.scratch(), kEditorialVoiceDirectionGroupLayout};
     if (in.is("footnote"))
     {
-        out.setFootnote(parseFormattedText(in, context));
+        stage.set<FormattedText>(EditorialVoiceDirectionGroupBit::footnote, parseFormattedText(in, context));
         in.next();
     }
     if (in.is("level"))
     {
-        out.setLevel(parseLevel(in, context));
+        stage.set<Level>(EditorialVoiceDirectionGroupBit::level, parseLevel(in, context));
         in.next();
     }
     if (in.is("voice"))
     {
-        out.setVoice(in.text());
+        stage.set<CompactString>(EditorialVoiceDirectionGroupBit::voice, in.text());
         in.next();
     }
+    EditorialVoiceDirectionGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
 void serializeEditorialVoiceDirectionGroup(const EditorialVoiceDirectionGroup &v, Emitter &out)
 {
-    if (v.footnote())
+    if (const auto present = v.footnote())
     {
-        serializeFormattedText(*v.footnote(), out, "footnote");
+        serializeFormattedText(*present, out, "footnote");
     }
-    if (v.level())
+    if (const auto present = v.level())
     {
-        serializeLevel(*v.level(), out, "level");
+        serializeLevel(*present, out, "level");
     }
-    if (v.voice())
+    if (const auto present = v.voice())
     {
-        writeTextElement(out, "voice", *v.voice());
+        writeTextElement(out, "voice", *present);
     }
 }
 

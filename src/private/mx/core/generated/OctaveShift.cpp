@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,214 +14,203 @@
 namespace mx::core
 {
 
-// The optional attributes of OctaveShift, numbered in schema order.
-enum class OctaveShiftAttr : std::uint32_t
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OctaveShiftBit
 {
-    number,
-    size,
-    dashLength,
-    spaceLength,
-    defaultX,
-    defaultY,
-    relativeX,
-    relativeY,
-    fontFamily,
-    fontStyle,
-    fontSize,
-    fontWeight,
-    color,
-    id,
+    enum : unsigned
+    {
+        packTagBit,
+        type,
+        number,
+        size,
+        dashLength,
+        spaceLength,
+        defaultX,
+        defaultY,
+        relativeX,
+        relativeY,
+        fontFamily,
+        fontStyle,
+        fontSize,
+        fontWeight,
+        color,
+        id,
+    };
 };
 
-bool attributeOpsOctaveShift(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from)
-{
-    switch (static_cast<OctaveShiftAttr>(bit))
-    {
-    case OctaveShiftAttr::number:
-        return attributeSlotOp<NumberLevel>(op, to, from);
-    case OctaveShiftAttr::size:
-        return attributeSlotOp<PositiveInteger>(op, to, from);
-    case OctaveShiftAttr::dashLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case OctaveShiftAttr::spaceLength:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case OctaveShiftAttr::defaultX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case OctaveShiftAttr::defaultY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case OctaveShiftAttr::relativeX:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case OctaveShiftAttr::relativeY:
-        return attributeSlotOp<Tenths>(op, to, from);
-    case OctaveShiftAttr::fontFamily:
-        return attributeSlotOp<FontFamily>(op, to, from);
-    case OctaveShiftAttr::fontStyle:
-        return attributeSlotOp<FontStyle>(op, to, from);
-    case OctaveShiftAttr::fontSize:
-        return attributeSlotOp<FontSize>(op, to, from);
-    case OctaveShiftAttr::fontWeight:
-        return attributeSlotOp<FontWeight>(op, to, from);
-    case OctaveShiftAttr::color:
-        return attributeSlotOp<Color>(op, to, from);
-    case OctaveShiftAttr::id:
-        return attributeSlotOp<Token>(op, to, from);
-    }
-    return true;
-}
+constexpr auto kOctaveShiftFields = packFields({
+    packRequiredValue<UpDownStopContinue>(),
+    packValue<NumberLevel>(),
+    packValue<PositiveInteger>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<Tenths>(),
+    packValue<FontFamily>(),
+    packValue<FontStyle>(),
+    packValue<FontSize>(),
+    packValue<FontWeight>(),
+    packValue<Color>(),
+    packValue<Token>(),
+});
+constinit const PackLayout kOctaveShiftLayout = packLayout(kOctaveShiftFields);
 
 const UpDownStopContinue &OctaveShift::type() const noexcept
 {
-    return m_type;
+    return packRequired<UpDownStopContinue>(handle(), kOctaveShiftLayout, OctaveShiftBit::type);
 }
 
 void OctaveShift::setType(UpDownStopContinue value)
 {
-    m_type = std::move(value);
+    packSetRequired<UpDownStopContinue>(handle(), kOctaveShiftLayout, OctaveShiftBit::type, std::move(value));
 }
 
 OptRef<NumberLevel> OctaveShift::number() const noexcept
 {
-    return m_attributes.get<NumberLevel>(OctaveShiftAttr::number);
+    return packOptional<NumberLevel>(handle(), kOctaveShiftLayout, OctaveShiftBit::number);
 }
 
 void OctaveShift::setNumber(std::optional<NumberLevel> value)
 {
-    m_attributes.set(OctaveShiftAttr::number, std::move(value));
+    packSetOptional(handle(), kOctaveShiftLayout, OctaveShiftBit::number, std::move(value));
 }
 
 OptRef<PositiveInteger> OctaveShift::size() const noexcept
 {
-    return m_attributes.get<PositiveInteger>(OctaveShiftAttr::size);
+    return packOptional<PositiveInteger>(handle(), kOctaveShiftLayout, OctaveShiftBit::size);
 }
 
 void OctaveShift::setSize(std::optional<PositiveInteger> value)
 {
-    m_attributes.set(OctaveShiftAttr::size, std::move(value));
+    packSetOptional(handle(), kOctaveShiftLayout, OctaveShiftBit::size, std::move(value));
 }
 
 OptRef<Tenths> OctaveShift::dashLength() const noexcept
 {
-    return m_attributes.get<Tenths>(OctaveShiftAttr::dashLength);
+    return packOptional<Tenths>(handle(), kOctaveShiftLayout, OctaveShiftBit::dashLength);
 }
 
 void OctaveShift::setDashLength(std::optional<Tenths> value)
 {
-    m_attributes.set(OctaveShiftAttr::dashLength, std::move(value));
+    packSetOptional(handle(), kOctaveShiftLayout, OctaveShiftBit::dashLength, std::move(value));
 }
 
 OptRef<Tenths> OctaveShift::spaceLength() const noexcept
 {
-    return m_attributes.get<Tenths>(OctaveShiftAttr::spaceLength);
+    return packOptional<Tenths>(handle(), kOctaveShiftLayout, OctaveShiftBit::spaceLength);
 }
 
 void OctaveShift::setSpaceLength(std::optional<Tenths> value)
 {
-    m_attributes.set(OctaveShiftAttr::spaceLength, std::move(value));
+    packSetOptional(handle(), kOctaveShiftLayout, OctaveShiftBit::spaceLength, std::move(value));
 }
 
 OptRef<Tenths> OctaveShift::defaultX() const noexcept
 {
-    return m_attributes.get<Tenths>(OctaveShiftAttr::defaultX);
+    return packOptional<Tenths>(handle(), kOctaveShiftLayout, OctaveShiftBit::defaultX);
 }
 
 void OctaveShift::setDefaultX(std::optional<Tenths> value)
 {
-    m_attributes.set(OctaveShiftAttr::defaultX, std::move(value));
+    packSetOptional(handle(), kOctaveShiftLayout, OctaveShiftBit::defaultX, std::move(value));
 }
 
 OptRef<Tenths> OctaveShift::defaultY() const noexcept
 {
-    return m_attributes.get<Tenths>(OctaveShiftAttr::defaultY);
+    return packOptional<Tenths>(handle(), kOctaveShiftLayout, OctaveShiftBit::defaultY);
 }
 
 void OctaveShift::setDefaultY(std::optional<Tenths> value)
 {
-    m_attributes.set(OctaveShiftAttr::defaultY, std::move(value));
+    packSetOptional(handle(), kOctaveShiftLayout, OctaveShiftBit::defaultY, std::move(value));
 }
 
 OptRef<Tenths> OctaveShift::relativeX() const noexcept
 {
-    return m_attributes.get<Tenths>(OctaveShiftAttr::relativeX);
+    return packOptional<Tenths>(handle(), kOctaveShiftLayout, OctaveShiftBit::relativeX);
 }
 
 void OctaveShift::setRelativeX(std::optional<Tenths> value)
 {
-    m_attributes.set(OctaveShiftAttr::relativeX, std::move(value));
+    packSetOptional(handle(), kOctaveShiftLayout, OctaveShiftBit::relativeX, std::move(value));
 }
 
 OptRef<Tenths> OctaveShift::relativeY() const noexcept
 {
-    return m_attributes.get<Tenths>(OctaveShiftAttr::relativeY);
+    return packOptional<Tenths>(handle(), kOctaveShiftLayout, OctaveShiftBit::relativeY);
 }
 
 void OctaveShift::setRelativeY(std::optional<Tenths> value)
 {
-    m_attributes.set(OctaveShiftAttr::relativeY, std::move(value));
+    packSetOptional(handle(), kOctaveShiftLayout, OctaveShiftBit::relativeY, std::move(value));
 }
 
 OptRef<FontFamily> OctaveShift::fontFamily() const noexcept
 {
-    return m_attributes.get<FontFamily>(OctaveShiftAttr::fontFamily);
+    return packOptional<FontFamily>(handle(), kOctaveShiftLayout, OctaveShiftBit::fontFamily);
 }
 
 void OctaveShift::setFontFamily(std::optional<FontFamily> value)
 {
-    m_attributes.set(OctaveShiftAttr::fontFamily, std::move(value));
+    packSetOptional(handle(), kOctaveShiftLayout, OctaveShiftBit::fontFamily, std::move(value));
 }
 
 OptRef<FontStyle> OctaveShift::fontStyle() const noexcept
 {
-    return m_attributes.get<FontStyle>(OctaveShiftAttr::fontStyle);
+    return packOptional<FontStyle>(handle(), kOctaveShiftLayout, OctaveShiftBit::fontStyle);
 }
 
 void OctaveShift::setFontStyle(std::optional<FontStyle> value)
 {
-    m_attributes.set(OctaveShiftAttr::fontStyle, std::move(value));
+    packSetOptional(handle(), kOctaveShiftLayout, OctaveShiftBit::fontStyle, std::move(value));
 }
 
 OptRef<FontSize> OctaveShift::fontSize() const noexcept
 {
-    return m_attributes.get<FontSize>(OctaveShiftAttr::fontSize);
+    return packOptional<FontSize>(handle(), kOctaveShiftLayout, OctaveShiftBit::fontSize);
 }
 
 void OctaveShift::setFontSize(std::optional<FontSize> value)
 {
-    m_attributes.set(OctaveShiftAttr::fontSize, std::move(value));
+    packSetOptional(handle(), kOctaveShiftLayout, OctaveShiftBit::fontSize, std::move(value));
 }
 
 OptRef<FontWeight> OctaveShift::fontWeight() const noexcept
 {
-    return m_attributes.get<FontWeight>(OctaveShiftAttr::fontWeight);
+    return packOptional<FontWeight>(handle(), kOctaveShiftLayout, OctaveShiftBit::fontWeight);
 }
 
 void OctaveShift::setFontWeight(std::optional<FontWeight> value)
 {
-    m_attributes.set(OctaveShiftAttr::fontWeight, std::move(value));
+    packSetOptional(handle(), kOctaveShiftLayout, OctaveShiftBit::fontWeight, std::move(value));
 }
 
 OptRef<Color> OctaveShift::color() const noexcept
 {
-    return m_attributes.get<Color>(OctaveShiftAttr::color);
+    return packOptional<Color>(handle(), kOctaveShiftLayout, OctaveShiftBit::color);
 }
 
 void OctaveShift::setColor(std::optional<Color> value)
 {
-    m_attributes.set(OctaveShiftAttr::color, std::move(value));
+    packSetOptional(handle(), kOctaveShiftLayout, OctaveShiftBit::color, std::move(value));
 }
 
 OptRef<Token> OctaveShift::id() const noexcept
 {
-    return m_attributes.get<Token>(OctaveShiftAttr::id);
+    return packOptional<Token>(handle(), kOctaveShiftLayout, OctaveShiftBit::id);
 }
 
 void OctaveShift::setID(std::optional<Token> value)
 {
-    m_attributes.set(OctaveShiftAttr::id, std::move(value));
+    packSetOptional(handle(), kOctaveShiftLayout, OctaveShiftBit::id, std::move(value));
 }
 
 OctaveShift parseOctaveShift(Cursor &in, const ParseContext &context)
 {
-    OctaveShift out;
+    PackStage stage{in.scratch(), kOctaveShiftLayout};
     bool seen_type = false;
     for (const mx::xml::AttributeView &a : in.attributes())
     {
@@ -231,63 +221,66 @@ OctaveShift parseOctaveShift(Cursor &in, const ParseContext &context)
         if (a.name == "type")
         {
             seen_type = true;
-            out.setType(parseValue<UpDownStopContinue>(a.value, context, in, "type"));
+            stage.setRequired<UpDownStopContinue>(OctaveShiftBit::type,
+                                                  parseValue<UpDownStopContinue>(a.value, context, in, "type"));
         }
         else if (a.name == "number")
         {
-            out.setNumber(parseValue<NumberLevel>(a.value, context, in, "number"));
+            stage.set<NumberLevel>(OctaveShiftBit::number, parseValue<NumberLevel>(a.value, context, in, "number"));
         }
         else if (a.name == "size")
         {
-            out.setSize(parseValue<PositiveInteger>(a.value, context, in, "size"));
+            stage.set<PositiveInteger>(OctaveShiftBit::size, parseValue<PositiveInteger>(a.value, context, in, "size"));
         }
         else if (a.name == "dash-length")
         {
-            out.setDashLength(parseValue<Tenths>(a.value, context, in, "dash-length"));
+            stage.set<Tenths>(OctaveShiftBit::dashLength, parseValue<Tenths>(a.value, context, in, "dash-length"));
         }
         else if (a.name == "space-length")
         {
-            out.setSpaceLength(parseValue<Tenths>(a.value, context, in, "space-length"));
+            stage.set<Tenths>(OctaveShiftBit::spaceLength, parseValue<Tenths>(a.value, context, in, "space-length"));
         }
         else if (a.name == "default-x")
         {
-            out.setDefaultX(parseValue<Tenths>(a.value, context, in, "default-x"));
+            stage.set<Tenths>(OctaveShiftBit::defaultX, parseValue<Tenths>(a.value, context, in, "default-x"));
         }
         else if (a.name == "default-y")
         {
-            out.setDefaultY(parseValue<Tenths>(a.value, context, in, "default-y"));
+            stage.set<Tenths>(OctaveShiftBit::defaultY, parseValue<Tenths>(a.value, context, in, "default-y"));
         }
         else if (a.name == "relative-x")
         {
-            out.setRelativeX(parseValue<Tenths>(a.value, context, in, "relative-x"));
+            stage.set<Tenths>(OctaveShiftBit::relativeX, parseValue<Tenths>(a.value, context, in, "relative-x"));
         }
         else if (a.name == "relative-y")
         {
-            out.setRelativeY(parseValue<Tenths>(a.value, context, in, "relative-y"));
+            stage.set<Tenths>(OctaveShiftBit::relativeY, parseValue<Tenths>(a.value, context, in, "relative-y"));
         }
         else if (a.name == "font-family")
         {
-            out.setFontFamily(parseValue<FontFamily>(a.value, context, in, "font-family"));
+            stage.set<FontFamily>(OctaveShiftBit::fontFamily,
+                                  parseValue<FontFamily>(a.value, context, in, "font-family"));
         }
         else if (a.name == "font-style")
         {
-            out.setFontStyle(parseValue<FontStyle>(a.value, context, in, "font-style"));
+            stage.set<FontStyle>(OctaveShiftBit::fontStyle, parseValue<FontStyle>(a.value, context, in, "font-style"));
         }
         else if (a.name == "font-size")
         {
-            out.setFontSize(parseValue<FontSize>(a.value, context, in, "font-size"));
+            stage.set<FontSize>(OctaveShiftBit::fontSize, parseValue<FontSize>(a.value, context, in, "font-size"));
         }
         else if (a.name == "font-weight")
         {
-            out.setFontWeight(parseValue<FontWeight>(a.value, context, in, "font-weight"));
+            stage.set<FontWeight>(OctaveShiftBit::fontWeight,
+                                  parseValue<FontWeight>(a.value, context, in, "font-weight"));
         }
         else if (a.name == "color")
         {
-            out.setColor(parseValue<Color>(a.value, context, in, "color"));
+            stage.set<Color>(OctaveShiftBit::color, parseValue<Color>(a.value, context, in, "color"));
         }
         else if (a.name == "id")
         {
-            out.setID(parseIdValue<Token>(a.value, context, in, "id"));
+            stage.set<Token>(OctaveShiftBit::id, parseIdValue<Token>(a.value, context, in, "id"));
         }
         else
         {
@@ -298,81 +291,76 @@ OctaveShift parseOctaveShift(Cursor &in, const ParseContext &context)
     {
         throwMissingAttribute(in, "type");
     }
-    parseOctaveShiftContent(out, in, context);
-    return out;
-}
-
-void parseOctaveShiftContent(OctaveShift &out, Cursor &in, const ParseContext &context)
-{
-    (void)out;
-    (void)context;
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    OctaveShift out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeOctaveShift(const OctaveShift &v, Emitter &out, const char *tag)
 {
     out.start(tag);
     setAttribute(out, "type", v.type().toString());
-    if (v.number())
+    if (const auto present = v.number())
     {
-        setAttribute(out, "number", v.number()->toString());
+        setAttribute(out, "number", present->toString());
     }
-    if (v.size())
+    if (const auto present = v.size())
     {
-        setAttribute(out, "size", v.size()->toString());
+        setAttribute(out, "size", present->toString());
     }
-    if (v.dashLength())
+    if (const auto present = v.dashLength())
     {
-        setAttribute(out, "dash-length", v.dashLength()->toString());
+        setAttribute(out, "dash-length", present->toString());
     }
-    if (v.spaceLength())
+    if (const auto present = v.spaceLength())
     {
-        setAttribute(out, "space-length", v.spaceLength()->toString());
+        setAttribute(out, "space-length", present->toString());
     }
-    if (v.defaultX())
+    if (const auto present = v.defaultX())
     {
-        setAttribute(out, "default-x", v.defaultX()->toString());
+        setAttribute(out, "default-x", present->toString());
     }
-    if (v.defaultY())
+    if (const auto present = v.defaultY())
     {
-        setAttribute(out, "default-y", v.defaultY()->toString());
+        setAttribute(out, "default-y", present->toString());
     }
-    if (v.relativeX())
+    if (const auto present = v.relativeX())
     {
-        setAttribute(out, "relative-x", v.relativeX()->toString());
+        setAttribute(out, "relative-x", present->toString());
     }
-    if (v.relativeY())
+    if (const auto present = v.relativeY())
     {
-        setAttribute(out, "relative-y", v.relativeY()->toString());
+        setAttribute(out, "relative-y", present->toString());
     }
-    if (v.fontFamily())
+    if (const auto present = v.fontFamily())
     {
-        setAttribute(out, "font-family", v.fontFamily()->toString());
+        setAttribute(out, "font-family", present->toString());
     }
-    if (v.fontStyle())
+    if (const auto present = v.fontStyle())
     {
-        setAttribute(out, "font-style", v.fontStyle()->toString());
+        setAttribute(out, "font-style", present->toString());
     }
-    if (v.fontSize())
+    if (const auto present = v.fontSize())
     {
-        setAttribute(out, "font-size", v.fontSize()->toString());
+        setAttribute(out, "font-size", present->toString());
     }
-    if (v.fontWeight())
+    if (const auto present = v.fontWeight())
     {
-        setAttribute(out, "font-weight", v.fontWeight()->toString());
+        setAttribute(out, "font-weight", present->toString());
     }
-    if (v.color())
+    if (const auto present = v.color())
     {
-        setAttribute(out, "color", v.color()->toString());
+        setAttribute(out, "color", present->toString());
     }
-    if (v.id())
+    if (const auto present = v.id())
     {
-        setAttribute(out, "id", v.id()->toString());
+        setAttribute(out, "id", present->toString());
     }
     serializeOctaveShiftContent(v, out);
     out.end();

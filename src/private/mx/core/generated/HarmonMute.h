@@ -2,9 +2,8 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/AboveBelow.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/FontFamily.h"
@@ -14,7 +13,6 @@
 #include "mx/core/generated/HarmonClosed.h"
 #include "mx/core/generated/Tenths.h"
 
-#include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
@@ -27,15 +25,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class HarmonMuteAttr : std::uint32_t;
-bool attributeOpsHarmonMute(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kHarmonMuteLayout;
 
 /// The harmon-mute type represents the symbols used for harmon mutes in brass notation.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class HarmonMute final
+class HarmonMute final : public Packed<kHarmonMuteLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<Tenths> defaultX() const noexcept MX_LIFETIMEBOUND;
     void setDefaultX(std::optional<Tenths> value);
     OptRef<Tenths> defaultY() const noexcept MX_LIFETIMEBOUND;
@@ -58,19 +57,11 @@ class HarmonMute final
     void setPlacement(std::optional<AboveBelow> value);
     const HarmonClosed &harmonClosed() const noexcept;
     void setHarmonClosed(HarmonClosed value);
-    bool operator==(const HarmonMute &other) const = default;
-
-  private:
-    AttributeSet<HarmonMuteAttr, &attributeOpsHarmonMute> m_attributes;
-    HarmonClosed m_harmonClosed{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 HarmonMute parseHarmonMute(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseHarmonMuteContent(HarmonMute &out, Cursor &in, const ParseContext &context);
 
 void serializeHarmonMute(const HarmonMute &v, Emitter &out, const char *tag);
 

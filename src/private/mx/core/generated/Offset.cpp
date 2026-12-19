@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct OffsetBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        sound,
+        value,
+    };
+};
+
+constexpr auto kOffsetFields = packFields({
+    packValue<YesNo>(),
+    packRequiredValue<Divisions>(),
+});
+constinit const PackLayout kOffsetLayout = packLayout(kOffsetFields);
+
 OptRef<YesNo> Offset::sound() const noexcept
 {
-    return OptRef<YesNo>::of(m_sound);
+    return packOptional<YesNo>(handle(), kOffsetLayout, OffsetBit::sound);
 }
 
 void Offset::setSound(std::optional<YesNo> value)
 {
-    m_sound = std::move(value);
+    packSetOptional(handle(), kOffsetLayout, OffsetBit::sound, std::move(value));
 }
 
 const Divisions &Offset::value() const noexcept
 {
-    return m_value;
+    return packRequired<Divisions>(handle(), kOffsetLayout, OffsetBit::value);
 }
 
 void Offset::setValue(Divisions value)
 {
-    m_value = std::move(value);
+    packSetRequired<Divisions>(handle(), kOffsetLayout, OffsetBit::value, std::move(value));
 }
 
 Offset parseOffset(Cursor &in, const ParseContext &context)
 {
-    Offset out;
+    PackStage stage{in.scratch(), kOffsetLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,31 @@ Offset parseOffset(Cursor &in, const ParseContext &context)
         }
         if (a.name == "sound")
         {
-            out.setSound(parseValue<YesNo>(a.value, context, in, "sound"));
+            stage.set<YesNo>(OffsetBit::sound, parseValue<YesNo>(a.value, context, in, "sound"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseOffsetContent(out, in, context);
-    return out;
-}
-
-void parseOffsetContent(Offset &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<Divisions>(in.text(), context, in, nullptr));
+    stage.setRequired<Divisions>(OffsetBit::value, parseValue<Divisions>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Offset out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeOffset(const Offset &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.sound())
+    if (const auto present = v.sound())
     {
-        setAttribute(out, "sound", v.sound()->toString());
+        setAttribute(out, "sound", present->toString());
     }
     serializeOffsetContent(v, out);
     out.end();

@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,99 +14,129 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct DefaultsBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        scaling,
+        concertScore,
+        layout,
+        appearance,
+        musicFont,
+        wordFont,
+        lyricFont,
+        lyricLanguage,
+    };
+};
+
+constexpr auto kDefaultsFields = packFields({
+    packValue<Scaling>(),
+    packFlag(),
+    packRequiredValue<LayoutGroup>(),
+    packValue<Appearance>(),
+    packValue<EmptyFont>(),
+    packValue<EmptyFont>(),
+    packList<LyricFont>(),
+    packList<LyricLanguage>(),
+});
+constinit const PackLayout kDefaultsLayout = packLayout(kDefaultsFields);
+
 OptRef<Scaling> Defaults::scaling() const noexcept
 {
-    return OptRef<Scaling>::of(m_scaling);
+    return packOptional<Scaling>(handle(), kDefaultsLayout, DefaultsBit::scaling);
 }
 
 void Defaults::setScaling(std::optional<Scaling> value)
 {
-    m_scaling = std::move(value);
+    packSetOptional(handle(), kDefaultsLayout, DefaultsBit::scaling, std::move(value));
 }
 
 bool Defaults::concertScore() const noexcept
 {
-    return m_concertScore;
+    return packHas(handle(), kDefaultsLayout, DefaultsBit::concertScore);
 }
 
-void Defaults::setConcertScore(bool value) noexcept
+void Defaults::setConcertScore(bool value)
 {
-    m_concertScore = value;
+    packSetFlag(handle(), kDefaultsLayout, DefaultsBit::concertScore, value);
 }
 
 const LayoutGroup &Defaults::layout() const noexcept
 {
-    return m_layout;
+    return packRequired<LayoutGroup>(handle(), kDefaultsLayout, DefaultsBit::layout);
 }
 
 void Defaults::setLayout(LayoutGroup value)
 {
-    m_layout = std::move(value);
+    packSetRequired<LayoutGroup>(handle(), kDefaultsLayout, DefaultsBit::layout, std::move(value));
 }
 
 OptRef<Appearance> Defaults::appearance() const noexcept
 {
-    return OptRef<Appearance>::of(m_appearance);
+    return packOptional<Appearance>(handle(), kDefaultsLayout, DefaultsBit::appearance);
 }
 
 void Defaults::setAppearance(std::optional<Appearance> value)
 {
-    m_appearance = std::move(value);
+    packSetOptional(handle(), kDefaultsLayout, DefaultsBit::appearance, std::move(value));
 }
 
 OptRef<EmptyFont> Defaults::musicFont() const noexcept
 {
-    return OptRef<EmptyFont>::of(m_musicFont);
+    return packOptional<EmptyFont>(handle(), kDefaultsLayout, DefaultsBit::musicFont);
 }
 
 void Defaults::setMusicFont(std::optional<EmptyFont> value)
 {
-    m_musicFont = std::move(value);
+    packSetOptional(handle(), kDefaultsLayout, DefaultsBit::musicFont, std::move(value));
 }
 
 OptRef<EmptyFont> Defaults::wordFont() const noexcept
 {
-    return OptRef<EmptyFont>::of(m_wordFont);
+    return packOptional<EmptyFont>(handle(), kDefaultsLayout, DefaultsBit::wordFont);
 }
 
 void Defaults::setWordFont(std::optional<EmptyFont> value)
 {
-    m_wordFont = std::move(value);
+    packSetOptional(handle(), kDefaultsLayout, DefaultsBit::wordFont, std::move(value));
 }
 
 std::span<const LyricFont> Defaults::lyricFont() const noexcept
 {
-    return m_lyricFont;
+    return packSpan<LyricFont>(handle(), kDefaultsLayout, DefaultsBit::lyricFont);
 }
 
 void Defaults::addLyricFont(LyricFont value)
 {
-    m_lyricFont.push_back(std::move(value));
+    packAdd<LyricFont>(handle(), kDefaultsLayout, DefaultsBit::lyricFont, std::move(value));
 }
 
 void Defaults::setLyricFont(std::vector<LyricFont> value)
 {
-    m_lyricFont = std::move(value);
+    packSetList(handle(), kDefaultsLayout, DefaultsBit::lyricFont, std::move(value));
 }
 
 std::span<const LyricLanguage> Defaults::lyricLanguage() const noexcept
 {
-    return m_lyricLanguage;
+    return packSpan<LyricLanguage>(handle(), kDefaultsLayout, DefaultsBit::lyricLanguage);
 }
 
 void Defaults::addLyricLanguage(LyricLanguage value)
 {
-    m_lyricLanguage.push_back(std::move(value));
+    packAdd<LyricLanguage>(handle(), kDefaultsLayout, DefaultsBit::lyricLanguage, std::move(value));
 }
 
 void Defaults::setLyricLanguage(std::vector<LyricLanguage> value)
 {
-    m_lyricLanguage = std::move(value);
+    packSetList(handle(), kDefaultsLayout, DefaultsBit::lyricLanguage, std::move(value));
 }
 
 Defaults parseDefaults(Cursor &in, const ParseContext &context)
 {
-    Defaults out;
+    PackStage stage{in.scratch(), kDefaultsLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -114,51 +145,45 @@ Defaults parseDefaults(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parseDefaultsContent(out, in, context);
-    return out;
-}
-
-void parseDefaultsContent(Defaults &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if (in.is("scaling"))
     {
-        out.setScaling(parseScaling(in, context));
+        stage.set<Scaling>(DefaultsBit::scaling, parseScaling(in, context));
         in.next();
     }
     if (in.is("concert-score"))
     {
         parseEmpty(in, context);
-        out.setConcertScore(true);
+        stage.setFlag(DefaultsBit::concertScore);
         in.next();
     }
     if ((in.is("page-layout") || in.is("system-layout") || in.is("staff-layout")))
     {
-        out.setLayout(parseLayoutGroup(in, context));
+        stage.setRequired<LayoutGroup>(DefaultsBit::layout, parseLayoutGroup(in, context));
     }
     if (in.is("appearance"))
     {
-        out.setAppearance(parseAppearance(in, context));
+        stage.set<Appearance>(DefaultsBit::appearance, parseAppearance(in, context));
         in.next();
     }
     if (in.is("music-font"))
     {
-        out.setMusicFont(parseEmptyFont(in, context));
+        stage.set<EmptyFont>(DefaultsBit::musicFont, parseEmptyFont(in, context));
         in.next();
     }
     if (in.is("word-font"))
     {
-        out.setWordFont(parseEmptyFont(in, context));
+        stage.set<EmptyFont>(DefaultsBit::wordFont, parseEmptyFont(in, context));
         in.next();
     }
     while (in.is("lyric-font"))
     {
-        out.addLyricFont(parseLyricFont(in, context));
+        stage.add<LyricFont>(DefaultsBit::lyricFont, parseLyricFont(in, context));
         in.next();
     }
     while (in.is("lyric-language"))
     {
-        out.addLyricLanguage(parseLyricLanguage(in, context));
+        stage.add<LyricLanguage>(DefaultsBit::lyricLanguage, parseLyricLanguage(in, context));
         in.next();
     }
     if (in.atElement())
@@ -172,6 +197,9 @@ void parseDefaultsContent(Defaults &out, Cursor &in, const ParseContext &context
         throwUnknownElement(in);
     }
     in.ascend();
+    Defaults out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeDefaults(const Defaults &v, Emitter &out, const char *tag)
@@ -183,27 +211,27 @@ void serializeDefaults(const Defaults &v, Emitter &out, const char *tag)
 
 void serializeDefaultsContent(const Defaults &v, Emitter &out)
 {
-    if (v.scaling())
+    if (const auto present = v.scaling())
     {
-        serializeScaling(*v.scaling(), out, "scaling");
+        serializeScaling(*present, out, "scaling");
     }
-    if (v.concertScore())
+    if (const auto present = v.concertScore())
     {
         out.start("concert-score");
         out.end();
     }
     serializeLayoutGroup(v.layout(), out);
-    if (v.appearance())
+    if (const auto present = v.appearance())
     {
-        serializeAppearance(*v.appearance(), out, "appearance");
+        serializeAppearance(*present, out, "appearance");
     }
-    if (v.musicFont())
+    if (const auto present = v.musicFont())
     {
-        serializeEmptyFont(*v.musicFont(), out, "music-font");
+        serializeEmptyFont(*present, out, "music-font");
     }
-    if (v.wordFont())
+    if (const auto present = v.wordFont())
     {
-        serializeEmptyFont(*v.wordFont(), out, "word-font");
+        serializeEmptyFont(*present, out, "word-font");
     }
     for (const auto &item : v.lyricFont())
     {

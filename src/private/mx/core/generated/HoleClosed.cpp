@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HoleClosedBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        location,
+        value,
+    };
+};
+
+constexpr auto kHoleClosedFields = packFields({
+    packValue<HoleClosedLocation>(),
+    packRequiredValue<HoleClosedValue>(),
+});
+constinit const PackLayout kHoleClosedLayout = packLayout(kHoleClosedFields);
+
 OptRef<HoleClosedLocation> HoleClosed::location() const noexcept
 {
-    return OptRef<HoleClosedLocation>::of(m_location);
+    return packOptional<HoleClosedLocation>(handle(), kHoleClosedLayout, HoleClosedBit::location);
 }
 
 void HoleClosed::setLocation(std::optional<HoleClosedLocation> value)
 {
-    m_location = std::move(value);
+    packSetOptional(handle(), kHoleClosedLayout, HoleClosedBit::location, std::move(value));
 }
 
 const HoleClosedValue &HoleClosed::value() const noexcept
 {
-    return m_value;
+    return packRequired<HoleClosedValue>(handle(), kHoleClosedLayout, HoleClosedBit::value);
 }
 
 void HoleClosed::setValue(HoleClosedValue value)
 {
-    m_value = std::move(value);
+    packSetRequired<HoleClosedValue>(handle(), kHoleClosedLayout, HoleClosedBit::value, std::move(value));
 }
 
 HoleClosed parseHoleClosed(Cursor &in, const ParseContext &context)
 {
-    HoleClosed out;
+    PackStage stage{in.scratch(), kHoleClosedLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,33 @@ HoleClosed parseHoleClosed(Cursor &in, const ParseContext &context)
         }
         if (a.name == "location")
         {
-            out.setLocation(parseValue<HoleClosedLocation>(a.value, context, in, "location"));
+            stage.set<HoleClosedLocation>(HoleClosedBit::location,
+                                          parseValue<HoleClosedLocation>(a.value, context, in, "location"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseHoleClosedContent(out, in, context);
-    return out;
-}
-
-void parseHoleClosedContent(HoleClosed &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<HoleClosedValue>(in.text(), context, in, nullptr));
+    stage.setRequired<HoleClosedValue>(HoleClosedBit::value,
+                                       parseValue<HoleClosedValue>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    HoleClosed out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeHoleClosed(const HoleClosed &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.location())
+    if (const auto present = v.location())
     {
-        setAttribute(out, "location", v.location()->toString());
+        setAttribute(out, "location", present->toString());
     }
     serializeHoleClosedContent(v, out);
     out.end();

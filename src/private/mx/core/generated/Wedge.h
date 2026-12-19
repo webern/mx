@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/Color.h"
 #include "mx/core/generated/LineType.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/WedgeType.h"
 #include "mx/core/generated/YesNo.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,8 +23,7 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class WedgeAttr : std::uint32_t;
-bool attributeOpsWedge(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kWedgeLayout;
 
 /// The wedge type represents crescendo and diminuendo wedge symbols. The type attribute is crescendo
 /// for the start of a wedge that is closed at the left side, and diminuendo for the start of a wedge
@@ -34,9 +32,11 @@ bool attributeOpsWedge(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to,
 /// appears at the point of the wedge, indicating a crescendo from nothing or diminuendo to nothing.
 /// It is no by default, and used only when the type is crescendo, or the type is stop for a wedge
 /// that began with a diminuendo type. The line-type is solid if not specified.
-class Wedge final
+class Wedge final : public Packed<kWedgeLayout>
 {
   public:
+    using Packed::Packed;
+
     const WedgeType &type() const noexcept;
     void setType(WedgeType value);
     OptRef<NumberLevel> number() const noexcept MX_LIFETIMEBOUND;
@@ -63,19 +63,11 @@ class Wedge final
     void setColor(std::optional<Color> value);
     OptRef<Token> id() const noexcept MX_LIFETIMEBOUND;
     void setID(std::optional<Token> value);
-    bool operator==(const Wedge &other) const = default;
-
-  private:
-    AttributeSet<WedgeAttr, &attributeOpsWedge> m_attributes;
-    WedgeType m_type{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Wedge parseWedge(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseWedgeContent(Wedge &out, Cursor &in, const ParseContext &context);
 
 void serializeWedge(const Wedge &v, Emitter &out, const char *tag);
 

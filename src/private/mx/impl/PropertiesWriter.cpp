@@ -61,10 +61,10 @@ namespace mx
 namespace impl
 {
 
-PropertiesWriter::PropertiesWriter(core::PartwiseMeasure &inPartwiseMeasure, DiagnosticsContext diagnostics,
-                                   api::Location location)
-    : myAttributes{}, myHasContent{false}, myPartwiseMeasure{inPartwiseMeasure}, myDiagnostics{std::move(diagnostics)},
-      myLocation{std::move(location)}
+PropertiesWriter::PropertiesWriter(core::PartwiseMeasure &inPartwiseMeasure, core::PackContext &packContext,
+                                   DiagnosticsContext diagnostics, api::Location location)
+    : myAttributes{packContext}, myHasContent{false}, myPartwiseMeasure{inPartwiseMeasure}, myPackContext{packContext},
+      myDiagnostics{std::move(diagnostics)}, myLocation{std::move(location)}
 {
 }
 
@@ -95,14 +95,14 @@ void PropertiesWriter::writeDivisions(int value)
 
 void PropertiesWriter::writeMultipleRest(const api::MultiMeasureRestData &inRest, int staffCount)
 {
-    core::MultipleRest multipleRest{};
+    core::MultipleRest multipleRest{myPackContext};
     multipleRest.setValue(measureStylePositive(inRest.measures, "multiple rest measures", myDiagnostics, myLocation));
     if (inRest.useSymbols != api::Bool::unspecified)
     {
         multipleRest.setUseSymbols(inRest.useSymbols == api::Bool::yes ? core::YesNo::yes() : core::YesNo::no());
     }
 
-    core::MeasureStyle measureStyle{};
+    core::MeasureStyle measureStyle{myPackContext};
     if (inRest.staffIndex.has_value())
     {
         if (*inRest.staffIndex >= 0 && *inRest.staffIndex < staffCount)
@@ -130,7 +130,7 @@ void PropertiesWriter::writeMeasureStyle(core::MeasureStyle measureStyle)
 
 void PropertiesWriter::writeKey(int staffIndex, const api::KeyData &inKeyData)
 {
-    core::Key key{};
+    core::Key key{myPackContext};
     impl::setId(inKeyData.id, key, myDiagnostics, myLocation);
 
     if (staffIndex >= 0)
@@ -163,7 +163,7 @@ void PropertiesWriter::writeNonTraditionalKey(const api::KeyData &inKeyData, cor
     std::vector<core::NonTraditionalKeyGroup> groups;
     for (const auto &keyComponent : inKeyData.nonTraditional)
     {
-        core::NonTraditionalKeyGroup nt{};
+        core::NonTraditionalKeyGroup nt{myPackContext};
         if (keyComponent.accidental == api::Accidental::other)
         {
             myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, myLocation,
@@ -171,7 +171,7 @@ void PropertiesWriter::writeNonTraditionalKey(const api::KeyData &inKeyData, cor
         }
         else if (keyComponent.accidental != api::Accidental::none)
         {
-            core::KeyAccidental ka{};
+            core::KeyAccidental ka{myPackContext};
             ka.setValue(converter.convert(keyComponent.accidental));
             nt.setKeyAccidental(std::move(ka));
         }
@@ -190,14 +190,14 @@ void PropertiesWriter::writeNonTraditionalKey(const api::KeyData &inKeyData, cor
     ioKey.setChoice(core::KeyChoice::nonTraditionalKey(std::move(groups)));
 }
 
-void PropertiesWriter::writeTraditionalKey(const api::KeyData &inKeyData, core::Key &ioKey)
+void PropertiesWriter::writeTraditionalKey(const api::KeyData &inKeyData, core::Key &ioKey) const
 {
-    core::TraditionalKeyGroup tkg{};
+    core::TraditionalKeyGroup tkg{myPackContext};
     tkg.setFifths(core::Fifths{inKeyData.fifths});
 
     if (inKeyData.cancel != 0)
     {
-        core::Cancel cancel{};
+        core::Cancel cancel{myPackContext};
         cancel.setValue(core::Fifths{inKeyData.cancel});
         if (inKeyData.cancelLocation != api::CancelLocation::unspecified)
         {
@@ -251,15 +251,15 @@ static core::OneOrMore<core::TimeSignatureGroup> propertiesWriterTimeSignatureGr
 // symbol/separator on the <time> element
 static void propertiesWriterSetMetered(core::Time &ioTime, const api::MeteredTimeSignature &inMetered,
                                        const Converter &converter, const DiagnosticsContext &diagnostics,
-                                       const api::Location &location)
+                                       const api::Location &location, core::PackContext &packContext)
 {
-    core::TimeChoiceGroup tcg{};
+    core::TimeChoiceGroup tcg{packContext};
     tcg.setTimeSignature(propertiesWriterTimeSignatureGroups(inMetered.fractions, diagnostics, location));
 
     if (inMetered.interchangeable.has_value())
     {
         const auto &alternate = *inMetered.interchangeable;
-        core::Interchangeable interchangeable{};
+        core::Interchangeable interchangeable{packContext};
         interchangeable.setTimeSignature(
             propertiesWriterTimeSignatureGroups(alternate.fractions, diagnostics, location));
         if (alternate.relation != api::TimeRelation::unspecified)
@@ -292,13 +292,13 @@ static void propertiesWriterSetMetered(core::Time &ioTime, const api::MeteredTim
 void PropertiesWriter::writeTime(const api::TimeChoice &value, int staffIndex)
 {
     Converter converter;
-    core::Time time{};
+    core::Time time{myPackContext};
     impl::setId(value.id, time, myDiagnostics, myLocation);
 
     if (value.isSimple())
     {
         const auto &simple = value.simple();
-        core::TimeChoiceGroup tcg{};
+        core::TimeChoiceGroup tcg{myPackContext};
         std::vector<api::TimeFraction> fractions{simple.fraction};
         tcg.setTimeSignature(propertiesWriterTimeSignatureGroups(fractions, myDiagnostics, myLocation));
         time.setChoice(core::TimeChoice::group(std::move(tcg)));
@@ -317,7 +317,7 @@ void PropertiesWriter::writeTime(const api::TimeChoice &value, int staffIndex)
         }
         else
         {
-            propertiesWriterSetMetered(time, complex.metered(), converter, myDiagnostics, myLocation);
+            propertiesWriterSetMetered(time, complex.metered(), converter, myDiagnostics, myLocation, myPackContext);
         }
     }
 
@@ -343,7 +343,7 @@ void PropertiesWriter::writeNumStaves(int value)
 
 void PropertiesWriter::writeStaffDetails(int staffIndex, const api::StaffDetailsData &inDetails)
 {
-    core::StaffDetails staffDetails{};
+    core::StaffDetails staffDetails{myPackContext};
     Converter converter;
 
     if (staffIndex >= 0)
@@ -373,13 +373,13 @@ void PropertiesWriter::writeStaffDetails(int staffIndex, const api::StaffDetails
 
     if (inDetails.staffLines.has_value())
     {
-        core::StaffDetailsGroup sdg{};
+        core::StaffDetailsGroup sdg{myPackContext};
         const core::NonNegativeInteger staffLines{*inDetails.staffLines};
         reportAdjusted(myDiagnostics, myLocation, "staff-lines", *inDetails.staffLines, staffLines.value());
         sdg.setStaffLines(staffLines);
         for (const auto &lineDetailData : inDetails.lineDetails)
         {
-            core::LineDetail lineDetail{};
+            core::LineDetail lineDetail{myPackContext};
             const core::StaffLine line{lineDetailData.line};
             reportAdjusted(myDiagnostics, myLocation, "line-detail line", lineDetailData.line, line.value());
             lineDetail.setLine(line);
@@ -406,7 +406,7 @@ void PropertiesWriter::writeStaffDetails(int staffIndex, const api::StaffDetails
 
     for (const auto &tuning : inDetails.staffTunings)
     {
-        core::StaffTuning staffTuning{};
+        core::StaffTuning staffTuning{myPackContext};
         const core::StaffLine line{tuning.line};
         reportAdjusted(myDiagnostics, myLocation, "staff-tuning line", tuning.line, line.value());
         staffTuning.setLine(line);
@@ -423,7 +423,7 @@ void PropertiesWriter::writeStaffDetails(int staffIndex, const api::StaffDetails
 
     if (inDetails.staffSize.has_value())
     {
-        core::StaffSize size{};
+        core::StaffSize size{myPackContext};
         const core::NonNegativeDecimal staffSize{core::Decimal{*inDetails.staffSize}};
         reportAdjusted(myDiagnostics, myLocation, "staff-size", *inDetails.staffSize,
                        static_cast<double>(staffSize.value().value()));
@@ -444,7 +444,7 @@ void PropertiesWriter::writeStaffDetails(int staffIndex, const api::StaffDetails
 
 void PropertiesWriter::writeClef(int staffIndex, const api::ClefData &inClefData)
 {
-    core::Clef mxClef{};
+    core::Clef mxClef{myPackContext};
     impl::setId(inClefData.id, mxClef, myDiagnostics, myLocation);
 
     // staffIndex < 0 means a single-staff part (the caller's clefStaffIndex() collapses it), so the
@@ -465,7 +465,7 @@ void PropertiesWriter::writeClef(int staffIndex, const api::ClefData &inClefData
     }
 
     Converter converter;
-    core::ClefGroup cg{};
+    core::ClefGroup cg{myPackContext};
     cg.setSign(converter.convert(inClefData.symbol));
 
     if (inClefData.isLineSpecified)
@@ -507,7 +507,7 @@ void PropertiesWriter::writeClef(int staffIndex, const api::ClefData &inClefData
 void PropertiesWriter::writePartSymbol(const api::PartSymbolData &inPartSymbolData)
 {
     Converter converter;
-    core::PartSymbol ps;
+    core::PartSymbol ps{myPackContext};
     ps.setValue(converter.convert(inPartSymbolData.value));
     if (inPartSymbolData.topStaff >= 1)
     {
@@ -549,7 +549,7 @@ void PropertiesWriter::writeTranspose(int staffIndex, const api::TransposeData &
 
 void PropertiesWriter::writeForPart(const api::ForPartData &inForPartData)
 {
-    core::ForPart forPart;
+    core::ForPart forPart{myPackContext};
     impl::setId(inForPartData.id, forPart, myDiagnostics, myLocation);
 
     if (inForPartData.staffIndex >= 0)
@@ -561,19 +561,19 @@ void PropertiesWriter::writeForPart(const api::ForPartData &inForPartData)
     {
         const auto &partClefData = *inForPartData.partClef;
         Converter converter;
-        core::ClefGroup cg{};
+        core::ClefGroup cg{myPackContext};
         cg.setSign(converter.convert(partClefData.symbol));
         cg.setLine(core::StaffLinePosition{partClefData.line});
         if (partClefData.octaveChange != 0)
         {
             cg.setClefOctaveChange(partClefData.octaveChange);
         }
-        core::PartClef partClef;
+        core::PartClef partClef{myPackContext};
         partClef.setClef(std::move(cg));
         forPart.setPartClef(std::move(partClef));
     }
 
-    core::PartTranspose partTranspose;
+    core::PartTranspose partTranspose{myPackContext};
     partTranspose.setTranspose(Converter::convertToTransposeGroup(inForPartData.chromatic, inForPartData.diatonic));
     forPart.setPartTranspose(std::move(partTranspose));
 
@@ -595,7 +595,7 @@ void PropertiesWriter::writeForPart(const api::ForPartData &inForPartData)
 
 void PropertiesWriter::allocate()
 {
-    myAttributes = core::Attributes{};
+    myAttributes = core::Attributes{myPackContext};
     myHasContent = false;
 }
 

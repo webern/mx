@@ -13,12 +13,27 @@
 namespace {{vars.namespace}}
 {
 
+{{>layout}}
 {{>attributes_impl}}
+void {{ident}}::packSettle(PackArena *arena)
+{
+    packSettleMember(static_cast<{{base.ident}} &>(*this), arena);
+    m_added.packSettle(arena);
+}
+
+void {{ident}}::packSeal(PackArena *arena)
+{
+    PackParsing::seal(static_cast<{{base.ident}} &>(*this), arena);
+    PackParsing::seal(m_added, arena);
+}
+
 {{ident}} parse{{ident}}(Cursor &in, const ParseContext &context)
 {
     {{ident}} out;
 {{>attributes_parse}}
     parse{{base.ident}}Content(out, in, context);
+    // What a parser returns is finished.
+    PackParsing::seal(out, in.pack().arena());
     return out;
 }
 

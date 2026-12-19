@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,67 +14,93 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct HarmonyChordGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        choice,
+        kind,
+        inversion,
+        bass,
+        degree,
+    };
+};
+
+constexpr auto kHarmonyChordGroupFields = packFields({
+    packRequiredValue<HarmonyChordGroupChoice>(),
+    packRequiredValue<Kind>(),
+    packValue<Inversion>(),
+    packValue<Bass>(),
+    packList<Degree>(),
+});
+constinit const PackLayout kHarmonyChordGroupLayout = packLayout(kHarmonyChordGroupFields);
+
 const HarmonyChordGroupChoice &HarmonyChordGroup::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<HarmonyChordGroupChoice>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::choice);
 }
 
 void HarmonyChordGroup::setChoice(HarmonyChordGroupChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<HarmonyChordGroupChoice>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::choice,
+                                             std::move(value));
 }
 
 const Kind &HarmonyChordGroup::kind() const noexcept
 {
-    return m_kind;
+    return packRequired<Kind>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::kind);
 }
 
 void HarmonyChordGroup::setKind(Kind value)
 {
-    m_kind = std::move(value);
+    packSetRequired<Kind>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::kind, std::move(value));
 }
 
 OptRef<Inversion> HarmonyChordGroup::inversion() const noexcept
 {
-    return OptRef<Inversion>::of(m_inversion);
+    return packOptional<Inversion>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::inversion);
 }
 
 void HarmonyChordGroup::setInversion(std::optional<Inversion> value)
 {
-    m_inversion = std::move(value);
+    packSetOptional(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::inversion, std::move(value));
 }
 
 OptRef<Bass> HarmonyChordGroup::bass() const noexcept
 {
-    return OptRef<Bass>::of(m_bass);
+    return packOptional<Bass>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::bass);
 }
 
 void HarmonyChordGroup::setBass(std::optional<Bass> value)
 {
-    m_bass = std::move(value);
+    packSetOptional(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::bass, std::move(value));
 }
 
 std::span<const Degree> HarmonyChordGroup::degree() const noexcept
 {
-    return m_degree;
+    return packSpan<Degree>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::degree);
 }
 
 void HarmonyChordGroup::addDegree(Degree value)
 {
-    m_degree.push_back(std::move(value));
+    packAdd<Degree>(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::degree, std::move(value));
 }
 
 void HarmonyChordGroup::setDegree(std::vector<Degree> value)
 {
-    m_degree = std::move(value);
+    packSetList(handle(), kHarmonyChordGroupLayout, HarmonyChordGroupBit::degree, std::move(value));
 }
 
 HarmonyChordGroup parseHarmonyChordGroup(Cursor &in, const ParseContext &context)
 {
-    HarmonyChordGroup out;
+    PackStage stage{in.scratch(), kHarmonyChordGroupLayout};
     if ((in.is("root") || in.is("numeral") || in.is("function")))
     {
-        out.setChoice(parseHarmonyChordGroupChoice(in, context));
+        stage.setRequired<HarmonyChordGroupChoice>(HarmonyChordGroupBit::choice,
+                                                   parseHarmonyChordGroupChoice(in, context));
     }
     else
     {
@@ -81,7 +108,7 @@ HarmonyChordGroup parseHarmonyChordGroup(Cursor &in, const ParseContext &context
     }
     if (in.is("kind"))
     {
-        out.setKind(parseKind(in, context));
+        stage.setRequired<Kind>(HarmonyChordGroupBit::kind, parseKind(in, context));
         in.next();
     }
     else
@@ -90,19 +117,21 @@ HarmonyChordGroup parseHarmonyChordGroup(Cursor &in, const ParseContext &context
     }
     if (in.is("inversion"))
     {
-        out.setInversion(parseInversion(in, context));
+        stage.set<Inversion>(HarmonyChordGroupBit::inversion, parseInversion(in, context));
         in.next();
     }
     if (in.is("bass"))
     {
-        out.setBass(parseBass(in, context));
+        stage.set<Bass>(HarmonyChordGroupBit::bass, parseBass(in, context));
         in.next();
     }
     while (in.is("degree"))
     {
-        out.addDegree(parseDegree(in, context));
+        stage.add<Degree>(HarmonyChordGroupBit::degree, parseDegree(in, context));
         in.next();
     }
+    HarmonyChordGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
@@ -110,13 +139,13 @@ void serializeHarmonyChordGroup(const HarmonyChordGroup &v, Emitter &out)
 {
     serializeHarmonyChordGroupChoice(v.choice(), out);
     serializeKind(v.kind(), out, "kind");
-    if (v.inversion())
+    if (const auto present = v.inversion())
     {
-        serializeInversion(*v.inversion(), out, "inversion");
+        serializeInversion(*present, out, "inversion");
     }
-    if (v.bass())
+    if (const auto present = v.bass())
     {
-        serializeBass(*v.bass(), out, "bass");
+        serializeBass(*present, out, "bass");
     }
     for (const auto &item : v.degree())
     {

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/MetalValue.h"
 #include "mx/core/generated/SmuflPictogramGlyphName.h"
 
@@ -16,28 +17,24 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kMetalLayout;
+
 /// The metal type represents pictograms for metal percussion instruments. The smufl attribute is
 /// used to distinguish different SMuFL stylistic alternates.
-class Metal final
+class Metal final : public Packed<kMetalLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<SmuflPictogramGlyphName> smufl() const noexcept MX_LIFETIMEBOUND;
     void setSmufl(std::optional<SmuflPictogramGlyphName> value);
     const MetalValue &value() const noexcept;
     void setValue(MetalValue value);
-    bool operator==(const Metal &other) const = default;
-
-  private:
-    std::optional<SmuflPictogramGlyphName> m_smufl;
-    MetalValue m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Metal parseMetal(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseMetalContent(Metal &out, Cursor &in, const ParseContext &context);
 
 void serializeMetal(const Metal &v, Emitter &out, const char *tag);
 

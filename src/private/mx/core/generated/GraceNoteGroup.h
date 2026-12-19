@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Grace.h"
 #include "mx/core/generated/GraceNoteChoice.h"
 
@@ -19,25 +19,25 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kGraceNoteGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class GraceNoteGroup final
+class GraceNoteGroup final : public Packed<kGraceNoteGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const Grace &grace() const noexcept;
     void setGrace(Grace value);
     const GraceNoteChoice &graceNoteChoice() const noexcept;
     void setGraceNoteChoice(GraceNoteChoice value);
-    bool operator==(const GraceNoteGroup &other) const = default;
-
-  private:
-    Grace m_grace{};
-    GraceNoteChoice m_graceNoteChoice{};
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 GraceNoteGroup parseGraceNoteGroup(Cursor &in, const ParseContext &context);
 
 void serializeGraceNoteGroup(const GraceNoteGroup &v, Emitter &out);

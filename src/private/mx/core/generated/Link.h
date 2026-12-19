@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include "mx/core/AttributeSet.h"
 #include "mx/core/CompactString.h"
 #include "mx/core/NameToken.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/Token.h"
 #include "mx/core/generated/ActuateType.h"
 #include "mx/core/generated/PositiveInteger.h"
@@ -13,7 +13,6 @@
 #include "mx/core/generated/Tenths.h"
 #include "mx/core/generated/TypeType.h"
 
-#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -24,15 +23,16 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
-enum class LinkAttr : std::uint32_t;
-bool attributeOpsLink(AttributeSlotOp op, std::uint32_t bit, AttributeSlot *to, AttributeSlot *from);
+extern const PackLayout kLinkLayout;
 
 /// The link type serves as an outgoing simple XLink. If a relative link is used within a document
 /// that is part of a compressed MusicXML file, the link is relative to the root folder of the zip
 /// file.
-class Link final
+class Link final : public Packed<kLinkLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> name() const noexcept MX_LIFETIMEBOUND;
     void setName(std::optional<CompactString> value);
     /// The view is valid until this object is changed, moved or destroyed.
@@ -60,19 +60,11 @@ class Link final
     void setRelativeX(std::optional<Tenths> value);
     OptRef<Tenths> relativeY() const noexcept MX_LIFETIMEBOUND;
     void setRelativeY(std::optional<Tenths> value);
-    bool operator==(const Link &other) const = default;
-
-  private:
-    AttributeSet<LinkAttr, &attributeOpsLink> m_attributes;
-    CompactString m_xlinkHref{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Link parseLink(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseLinkContent(Link &out, Cursor &in, const ParseContext &context);
 
 void serializeLink(const Link &v, Emitter &out, const char *tag);
 

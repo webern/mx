@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/HarmonyAlter.h"
 #include "mx/core/generated/RootStep.h"
 
@@ -19,32 +19,28 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kRootLayout;
+
 /// The root type indicates a pitch like C, D, E vs. a scale degree like 1, 2, 3. It is used with
 /// chord symbols in popular music. The root element has a root-step and optional root-alter element
 /// similar to the step and alter elements, but renamed to distinguish the different musical
 /// meanings.
 /// Content fields mirror the schema grammar in declaration order; the
 /// serializer walks them, so a wrong order is unrepresentable.
-class Root final
+class Root final : public Packed<kRootLayout>
 {
   public:
+    using Packed::Packed;
+
     const RootStep &rootStep() const noexcept;
     void setRootStep(RootStep value);
     OptRef<HarmonyAlter> rootAlter() const noexcept MX_LIFETIMEBOUND;
     void setRootAlter(std::optional<HarmonyAlter> value);
-    bool operator==(const Root &other) const = default;
-
-  private:
-    RootStep m_rootStep{};
-    BoxedOptional<HarmonyAlter> m_rootAlter;
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 Root parseRoot(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseRootContent(Root &out, Cursor &in, const ParseContext &context);
 
 void serializeRoot(const Root &v, Emitter &out, const char *tag);
 

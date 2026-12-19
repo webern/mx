@@ -3,6 +3,7 @@
 #pragma once
 
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/LineWidthType.h"
 #include "mx/core/generated/Tenths.h"
 
@@ -16,30 +17,26 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kLineWidthLayout;
+
 /// The line-width type indicates the width of a line type in tenths. The type attribute defines what
 /// type of line is being defined. Values include beam, bracket, dashes, enclosure, ending, extend,
 /// heavy barline, leger, light barline, octave shift, pedal, slur middle, slur tip, staff, stem, tie
 /// middle, tie tip, tuplet bracket, and wedge. The text content is expressed in tenths.
-class LineWidth final
+class LineWidth final : public Packed<kLineWidthLayout>
 {
   public:
+    using Packed::Packed;
+
     const LineWidthType &type() const noexcept;
     void setType(LineWidthType value);
     const Tenths &value() const noexcept;
     void setValue(Tenths value);
-    bool operator==(const LineWidth &other) const = default;
-
-  private:
-    LineWidthType m_type{};
-    Tenths m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 LineWidth parseLineWidth(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseLineWidthContent(LineWidth &out, Cursor &in, const ParseContext &context);
 
 void serializeLineWidth(const LineWidth &v, Emitter &out, const char *tag);
 

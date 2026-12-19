@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,29 +14,47 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct CancelBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        location,
+        value,
+    };
+};
+
+constexpr auto kCancelFields = packFields({
+    packValue<CancelLocation>(),
+    packRequiredValue<Fifths>(),
+});
+constinit const PackLayout kCancelLayout = packLayout(kCancelFields);
+
 OptRef<CancelLocation> Cancel::location() const noexcept
 {
-    return OptRef<CancelLocation>::of(m_location);
+    return packOptional<CancelLocation>(handle(), kCancelLayout, CancelBit::location);
 }
 
 void Cancel::setLocation(std::optional<CancelLocation> value)
 {
-    m_location = std::move(value);
+    packSetOptional(handle(), kCancelLayout, CancelBit::location, std::move(value));
 }
 
 const Fifths &Cancel::value() const noexcept
 {
-    return m_value;
+    return packRequired<Fifths>(handle(), kCancelLayout, CancelBit::value);
 }
 
 void Cancel::setValue(Fifths value)
 {
-    m_value = std::move(value);
+    packSetRequired<Fifths>(handle(), kCancelLayout, CancelBit::value, std::move(value));
 }
 
 Cancel parseCancel(Cursor &in, const ParseContext &context)
 {
-    Cancel out;
+    PackStage stage{in.scratch(), kCancelLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -44,34 +63,32 @@ Cancel parseCancel(Cursor &in, const ParseContext &context)
         }
         if (a.name == "location")
         {
-            out.setLocation(parseValue<CancelLocation>(a.value, context, in, "location"));
+            stage.set<CancelLocation>(CancelBit::location,
+                                      parseValue<CancelLocation>(a.value, context, in, "location"));
         }
         else
         {
             throwUnknownAttribute(in, a.name);
         }
     }
-    parseCancelContent(out, in, context);
-    return out;
-}
-
-void parseCancelContent(Cancel &out, Cursor &in, const ParseContext &context)
-{
-    out.setValue(parseValue<Fifths>(in.text(), context, in, nullptr));
+    stage.setRequired<Fifths>(CancelBit::value, parseValue<Fifths>(in.text(), context, in, nullptr));
     in.descend();
     if (in.atElement())
     {
         throwUnknownElement(in);
     }
     in.ascend();
+    Cancel out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializeCancel(const Cancel &v, Emitter &out, const char *tag)
 {
     out.start(tag);
-    if (v.location())
+    if (const auto present = v.location())
     {
-        setAttribute(out, "location", v.location()->toString());
+        setAttribute(out, "location", present->toString());
     }
     serializeCancelContent(v, out);
     out.end();

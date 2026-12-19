@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,32 +14,50 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PageLayoutGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        pageHeight,
+        pageWidth,
+    };
+};
+
+constexpr auto kPageLayoutGroupFields = packFields({
+    packRequiredValue<Tenths>(),
+    packRequiredValue<Tenths>(),
+});
+constinit const PackLayout kPageLayoutGroupLayout = packLayout(kPageLayoutGroupFields);
+
 const Tenths &PageLayoutGroup::pageHeight() const noexcept
 {
-    return m_pageHeight;
+    return packRequired<Tenths>(handle(), kPageLayoutGroupLayout, PageLayoutGroupBit::pageHeight);
 }
 
 void PageLayoutGroup::setPageHeight(Tenths value)
 {
-    m_pageHeight = std::move(value);
+    packSetRequired<Tenths>(handle(), kPageLayoutGroupLayout, PageLayoutGroupBit::pageHeight, std::move(value));
 }
 
 const Tenths &PageLayoutGroup::pageWidth() const noexcept
 {
-    return m_pageWidth;
+    return packRequired<Tenths>(handle(), kPageLayoutGroupLayout, PageLayoutGroupBit::pageWidth);
 }
 
 void PageLayoutGroup::setPageWidth(Tenths value)
 {
-    m_pageWidth = std::move(value);
+    packSetRequired<Tenths>(handle(), kPageLayoutGroupLayout, PageLayoutGroupBit::pageWidth, std::move(value));
 }
 
 PageLayoutGroup parsePageLayoutGroup(Cursor &in, const ParseContext &context)
 {
-    PageLayoutGroup out;
+    PackStage stage{in.scratch(), kPageLayoutGroupLayout};
     if (in.is("page-height"))
     {
-        out.setPageHeight(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.setRequired<Tenths>(PageLayoutGroupBit::pageHeight, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
@@ -47,13 +66,15 @@ PageLayoutGroup parsePageLayoutGroup(Cursor &in, const ParseContext &context)
     }
     if (in.is("page-width"))
     {
-        out.setPageWidth(parseValue<Tenths>(in.text(), context, in, nullptr));
+        stage.setRequired<Tenths>(PageLayoutGroupBit::pageWidth, parseValue<Tenths>(in.text(), context, in, nullptr));
         in.next();
     }
     else
     {
         throwMissingOrMisplaced(in, "page-width");
     }
+    PageLayoutGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 

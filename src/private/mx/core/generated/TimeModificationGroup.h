@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "mx/core/BoxedOptional.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 #include "mx/core/generated/Empty.h"
 #include "mx/core/generated/NoteTypeValue.h"
 
@@ -19,26 +19,26 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTimeModificationGroupLayout;
+
 /// A shared content group (synthesized from an anonymous
 /// particle of the schema): transparent on the wire, its
 /// fields serialize directly into the referencing element.
-class TimeModificationGroup final
+class TimeModificationGroup final : public Packed<kTimeModificationGroupLayout>
 {
   public:
+    using Packed::Packed;
+
     const NoteTypeValue &normalType() const noexcept;
     void setNormalType(NoteTypeValue value);
     std::span<const Empty> normalDot() const noexcept;
     void addNormalDot(Empty value);
     void setNormalDot(std::vector<Empty> value);
-    bool operator==(const TimeModificationGroup &other) const = default;
-
-  private:
-    NoteTypeValue m_normalType{};
-    std::vector<Empty> m_normalDot;
 };
 
 /// Consumes matching siblings. `in` starts on the first of them, and ends on
-/// the first sibling that does not belong to the group, or at the end.
+/// the first sibling that does not belong to the group, or at the end. The
+/// result is in the arena of `in`. See Cursor::pack.
 TimeModificationGroup parseTimeModificationGroup(Cursor &in, const ParseContext &context);
 
 void serializeTimeModificationGroup(const TimeModificationGroup &v, Emitter &out);

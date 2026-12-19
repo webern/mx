@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,49 +14,69 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct FullNoteGroupBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        chord,
+        choice,
+    };
+};
+
+constexpr auto kFullNoteGroupFields = packFields({
+    packFlag(),
+    packRequiredValue<FullNoteGroupChoice>(),
+});
+constinit const PackLayout kFullNoteGroupLayout = packLayout(kFullNoteGroupFields);
+
 bool FullNoteGroup::chord() const noexcept
 {
-    return m_chord;
+    return packHas(handle(), kFullNoteGroupLayout, FullNoteGroupBit::chord);
 }
 
-void FullNoteGroup::setChord(bool value) noexcept
+void FullNoteGroup::setChord(bool value)
 {
-    m_chord = value;
+    packSetFlag(handle(), kFullNoteGroupLayout, FullNoteGroupBit::chord, value);
 }
 
 const FullNoteGroupChoice &FullNoteGroup::choice() const noexcept
 {
-    return m_choice;
+    return packRequired<FullNoteGroupChoice>(handle(), kFullNoteGroupLayout, FullNoteGroupBit::choice);
 }
 
 void FullNoteGroup::setChoice(FullNoteGroupChoice value)
 {
-    m_choice = std::move(value);
+    packSetRequired<FullNoteGroupChoice>(handle(), kFullNoteGroupLayout, FullNoteGroupBit::choice, std::move(value));
 }
 
 FullNoteGroup parseFullNoteGroup(Cursor &in, const ParseContext &context)
 {
-    FullNoteGroup out;
+    PackStage stage{in.scratch(), kFullNoteGroupLayout};
     if (in.is("chord"))
     {
         parseEmpty(in, context);
-        out.setChord(true);
+        stage.setFlag(FullNoteGroupBit::chord);
         in.next();
     }
     if ((in.is("pitch") || in.is("unpitched") || in.is("rest")))
     {
-        out.setChoice(parseFullNoteGroupChoice(in, context));
+        stage.setRequired<FullNoteGroupChoice>(FullNoteGroupBit::choice, parseFullNoteGroupChoice(in, context));
     }
     else
     {
         throwMissingElement(in, "pitch");
     }
+    FullNoteGroup out;
+    PackParsing::build(out, stage);
     return out;
 }
 
 void serializeFullNoteGroup(const FullNoteGroup &v, Emitter &out)
 {
-    if (v.chord())
+    if (const auto present = v.chord())
     {
         out.start("chord");
         out.end();

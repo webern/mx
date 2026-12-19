@@ -4,6 +4,7 @@
 
 #include "mx/core/CompactString.h"
 #include "mx/core/OptRef.h"
+#include "mx/core/Pack.h"
 
 #include <optional>
 #include <string>
@@ -15,28 +16,24 @@ class Cursor;
 class Emitter;
 class ParseContext;
 
+extern const PackLayout kTypedTextLayout;
+
 /// The typed-text type represents a text element with a type attribute.
-class TypedText final
+class TypedText final : public Packed<kTypedTextLayout>
 {
   public:
+    using Packed::Packed;
+
     OptRef<CompactString> type() const noexcept MX_LIFETIMEBOUND;
     void setType(std::optional<CompactString> value);
     /// The view is valid until this object is changed, moved or destroyed.
     std::string_view value() const noexcept MX_LIFETIMEBOUND;
     void setValue(CompactString value);
-    bool operator==(const TypedText &other) const = default;
-
-  private:
-    std::optional<CompactString> m_type;
-    CompactString m_value{};
 };
 
 /// `in` is on the element, and it is on the same element afterwards. The caller
-/// moves on with in.next().
+/// moves on with in.next(). The result is in the arena of `in`. See Cursor::pack.
 TypedText parseTypedText(Cursor &in, const ParseContext &context);
-
-/// Parses what is inside the element, after its attributes.
-void parseTypedTextContent(TypedText &out, Cursor &in, const ParseContext &context);
 
 void serializeTypedText(const TypedText &v, Emitter &out, const char *tag);
 

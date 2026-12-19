@@ -5,6 +5,7 @@
 #include "mx/core/Cursor.h"
 #include "mx/core/Emitter.h"
 #include "mx/core/Lexical.h"
+#include "mx/core/PackStage.h"
 #include "mx/core/ParseContext.h"
 #include "mx/core/Xml.h"
 
@@ -13,19 +14,35 @@
 namespace mx::core
 {
 
+// The members, and the bit of each one in the mask. Bit 0 is the tag of the
+// runtime. Pack.h wants the lists after everything else.
+struct PartClefBit
+{
+    enum : unsigned
+    {
+        packTagBit,
+        clef,
+    };
+};
+
+constexpr auto kPartClefFields = packFields({
+    packRequiredValue<ClefGroup>(),
+});
+constinit const PackLayout kPartClefLayout = packLayout(kPartClefFields);
+
 const ClefGroup &PartClef::clef() const noexcept
 {
-    return m_clef;
+    return packRequired<ClefGroup>(handle(), kPartClefLayout, PartClefBit::clef);
 }
 
 void PartClef::setClef(ClefGroup value)
 {
-    m_clef = std::move(value);
+    packSetRequired<ClefGroup>(handle(), kPartClefLayout, PartClefBit::clef, std::move(value));
 }
 
 PartClef parsePartClef(Cursor &in, const ParseContext &context)
 {
-    PartClef out;
+    PackStage stage{in.scratch(), kPartClefLayout};
     for (const mx::xml::AttributeView &a : in.attributes())
     {
         if (isNonSchemaAttribute(a.name))
@@ -34,16 +51,10 @@ PartClef parsePartClef(Cursor &in, const ParseContext &context)
         }
         throwUnknownAttribute(in, a.name);
     }
-    parsePartClefContent(out, in, context);
-    return out;
-}
-
-void parsePartClefContent(PartClef &out, Cursor &in, const ParseContext &context)
-{
     in.descend();
     if ((in.is("sign")))
     {
-        out.setClef(parseClefGroup(in, context));
+        stage.setRequired<ClefGroup>(PartClefBit::clef, parseClefGroup(in, context));
     }
     else
     {
@@ -58,6 +69,9 @@ void parsePartClefContent(PartClef &out, Cursor &in, const ParseContext &context
         throwUnknownElement(in);
     }
     in.ascend();
+    PartClef out;
+    PackParsing::build(out, stage);
+    return out;
 }
 
 void serializePartClef(const PartClef &v, Emitter &out, const char *tag)
