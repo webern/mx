@@ -27,6 +27,7 @@ class PackLocated;
 class ParseContext;
 {{#has_deps}}
 
+// Declared but not included: to use a member, include the header of its class.
 {{/has_deps}}
 {{#deps}}
 {{>forward_decl}}
@@ -82,6 +83,8 @@ public:
 
     /// The default value of its type when the choice has another alternative.
 {{#type_ref.is_flattened}}
+    /// The view is made for the alternative that the choice has now. See
+    /// {{type.ident}}View.
     {{type_ref.ident}}View as{{name.pascal}}() const noexcept MX_LIFETIMEBOUND;
 {{/type_ref.is_flattened}}
 {{^type_ref.is_flattened}}
@@ -106,6 +109,10 @@ public:
 /// reference, OptRef or span that is read through the view ends as one that
 /// the element's own getters return does.
 ///
+/// A view that an asX() function returns is not like that. It is made for the
+/// alternative that the choice has when asX() is called, and it does not look
+/// again. After a setter that can change the alternative, call asX() again.
+///
 /// To change the choice, make a new {{ident}}, or copy it out with
 /// {{ident}}{view} and change the copy, and set it on the element. The copy
 /// does not use the arena of the element.
@@ -121,6 +128,8 @@ public:
 
     /// The default value of its type when the choice has another alternative.
 {{#type_ref.is_flattened}}
+    /// The view is made for the alternative that the choice has now. See
+    /// {{type.ident}}View.
     {{type_ref.ident}}View as{{name.pascal}}() const noexcept;
 {{/type_ref.is_flattened}}
 {{^type_ref.is_flattened}}

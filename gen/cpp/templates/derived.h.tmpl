@@ -28,12 +28,13 @@ namespace {{vars.namespace}}
 class Cursor;
 class Emitter;
 class ParseContext;
-{{#has_structural_deps}}
+{{#has_deps_besides_base}}
 
-{{/has_structural_deps}}
-{{#structural_deps}}
+// Declared but not included: to use a member, include the header of its class.
+{{/has_deps_besides_base}}
+{{#deps_besides_base}}
 {{>forward_decl}}
-{{/structural_deps}}
+{{/deps_besides_base}}
 
 /// The layout of the attributes that {{ident}} adds to its base class.
 extern const PackLayout k{{ident}}Layout;

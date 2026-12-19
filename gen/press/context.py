@@ -236,6 +236,14 @@ def plate_context(plates: Plates, plate) -> dict:
         ctx["merged_value"] = _convert(merged_value) if merged_value is not None else None
         for key in ("attributes", "elements", "merged_attributes", "merged_elements"):
             ctx["has_" + key] = bool(ctx[key])
+        # What the plate names, without its base type. A header that includes
+        # the header of its base can declare the rest.
+        besides_base = [
+            r for r in plate.structural_deps
+            if plate.base is None or r.wire != plate.base.wire
+        ]
+        ctx["deps_besides_base"] = _convert(besides_base)
+        ctx["has_deps_besides_base"] = bool(besides_base)
     if isinstance(plate, (ComplexPlate, GroupPlate, ChoicePlate)):
         # Mechanical aggregations over the plate's references and content
         # items (no decisions): which kinds of payloads appear anywhere, so

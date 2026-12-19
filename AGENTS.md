@@ -143,7 +143,11 @@ change a writer:
   assign a new element built with the context to it.
 - A setter on a packed element opens it, which moves all of its members. A reference, an `OptRef`
   or a span taken from it before the setter is not valid after it. A new element and a copy are not
-  packed, so this only happens to an element that was moved out of another one and then changed.
+  packed. What a parser returns is packed, and so is an element that was moved out of another one.
+- Core headers declare the classes of their members and do not include their headers. To use a
+  member's value, such as `note.stem()->defaultY()`, include the header of its class (`Stem.h`).
+  The headers that still include are those of choices that are not flattened, `Document.h` and the
+  union types, because they need the size of what they hold.
 - `Note::choice()` and `Note::editorialVoice()` return read-only views of groups that the note
   keeps in its own block (`flatten-types` in `gen/cpp/config.toml`). Build such a group with the
   context and set it once. To change one that is set, copy it out with
