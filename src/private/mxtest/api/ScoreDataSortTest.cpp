@@ -8,6 +8,8 @@
 #include "cpul/cpulTestHarness.h"
 #include "mx/api/ScoreData.h"
 
+#include <vector>
+
 using namespace mx::api;
 
 // ScoreData::sort() orders by tick position alone, so everything sharing a tick
@@ -18,9 +20,8 @@ using namespace mx::api;
 // these notes alone while libstdc++ permuted them, so ly32d_Arpeggio round-tripped
 // on macOS and failed on Linux.
 //
-// The run is deliberately longer than the threshold at which an introsort stops
-// insertion-sorting and starts partitioning, since a short run can come out
-// ordered by luck.
+// These notes are already in order, so sort() leaves them alone and does not call
+// the sort at all. The next test gives sort() notes that it must reorder.
 TEST(sortKeepsSameTickNotesInOrder, ScoreDataSort)
 {
     ScoreData score;
@@ -109,6 +110,50 @@ TEST(sortOrdersTicksAndKeepsEachTickInOrder, ScoreDataSort)
     for (size_t i = 0; i < expectedOctaves.size(); ++i)
     {
         CHECK(voice.notes.at(i).pitchData.octave == expectedOctaves.at(i));
+    }
+}
+
+T_END;
+
+// Clefs and directions are sorted by tick in the same way as notes. Each list is
+// given out of order, with two items at one tick, so the test checks both the
+// reordering and that the items sharing a tick keep their given order.
+TEST(sortOrdersClefsAndDirections, ScoreDataSort)
+{
+    ScoreData score;
+    score.ticksPerQuarter = 4;
+    score.parts.emplace_back();
+    auto &part = score.parts.back();
+    part.measures.emplace_back();
+    auto &measure = part.measures.back();
+    measure.staves.emplace_back();
+    auto &staff = measure.staves.back();
+
+    // the given order of the ticks; line and voice carry each item's given index
+    const std::vector<int> ticks{8, 0, 4, 0};
+
+    for (size_t i = 0; i < ticks.size(); ++i)
+    {
+        staff.clefs.emplace_back();
+        staff.clefs.back().tickTimePosition = ticks.at(i);
+        staff.clefs.back().line = static_cast<int>(i);
+
+        staff.directions.emplace_back();
+        staff.directions.back().tickTimePosition = ticks.at(i);
+        staff.directions.back().voice = static_cast<int>(i);
+    }
+
+    score.sort();
+
+    const std::vector<int> expectedIndices{1, 3, 2, 0};
+
+    REQUIRE(staff.clefs.size() == expectedIndices.size());
+    REQUIRE(staff.directions.size() == expectedIndices.size());
+
+    for (size_t i = 0; i < expectedIndices.size(); ++i)
+    {
+        CHECK(staff.clefs.at(i).line == expectedIndices.at(i));
+        CHECK(staff.directions.at(i).voice == expectedIndices.at(i));
     }
 }
 

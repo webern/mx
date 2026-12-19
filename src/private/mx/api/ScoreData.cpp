@@ -47,11 +47,27 @@ int ScoreData::getNumStavesPerSystem() const
     return numStaves;
 }
 
+template <typename Items> static void scoreDataSortByTick(Items &items)
+{
+    const auto compare = [](const auto &inLeft, const auto &inRight) {
+        return inLeft.tickTimePosition < inRight.tickTimePosition;
+    };
+
+    if (!std::is_sorted(std::begin(items), std::end(items), compare))
+    {
+        std::stable_sort(std::begin(items), std::end(items), compare);
+    }
+}
+
 // Sorts by tick position only, so items sharing a tick keep the order they were
 // given. That order is meaningful and must not be disturbed: the members of a
 // chord all sit at one tick, and MusicXML encodes a chord by omitting <chord>
 // from its first note. A plain std::sort is unstable, so the chord's spelling
 // would depend on the standard library implementation.
+//
+// std::stable_sort allocates a buffer even when the items are already in order,
+// which they usually are, so each list is checked first and left alone when it
+// is in order. Stable sorting a list that is in order does not change it.
 void ScoreData::sort()
 {
     for (auto &part : parts)
@@ -60,26 +76,12 @@ void ScoreData::sort()
         {
             for (auto &staff : measure.staves)
             {
-
-                const auto clefCompare = [](const ClefData &inLeft, const ClefData &inRight) {
-                    return inLeft.tickTimePosition < inRight.tickTimePosition;
-                };
-
-                std::stable_sort(std::begin(staff.clefs), std::end(staff.clefs), clefCompare);
-
-                const auto directionCompare = [](const DirectionData &inLeft, const DirectionData &inRight) {
-                    return inLeft.tickTimePosition < inRight.tickTimePosition;
-                };
-
-                std::stable_sort(std::begin(staff.directions), std::end(staff.directions), directionCompare);
+                scoreDataSortByTick(staff.clefs);
+                scoreDataSortByTick(staff.directions);
 
                 for (auto &voice : staff.voices)
                 {
-                    const auto noteCompare = [](const NoteData &inLeft, const NoteData &inRight) {
-                        return inLeft.tickTimePosition < inRight.tickTimePosition;
-                    };
-
-                    std::stable_sort(std::begin(voice.second.notes), std::end(voice.second.notes), noteCompare);
+                    scoreDataSortByTick(voice.second.notes);
                 }
             }
         }
