@@ -194,12 +194,12 @@ TEST_CASE("zz-corert-raw-files-are-eligible", "[core-roundtrip][raw]")
     }
 }
 
-// Expected counts: 862 eligible files, none skipped. Count drift is a failure
+// Expected counts: 863 eligible files, none skipped. Count drift is a failure
 // even with zero individual fails, so a corpus or version-gate change is a
 // conscious decision, not silent decay. Registered last (registration is
 // discovery order; "zz" keeps it last alphabetically for shuffled runs too).
 TEST_CASE("zz-corert-pinned-counts", "[core-roundtrip]")
 {
-    CHECK(mxtest::corert::discoverInputFiles().size() == 862);
+    CHECK(mxtest::corert::discoverInputFiles().size() == 863);
     CHECK(g_skippedCount == 0);
 }
