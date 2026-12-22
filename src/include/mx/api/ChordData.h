@@ -394,6 +394,9 @@ class ChordData
     bool hasInversion;
     std::vector<Extension> extensions;
     std::vector<MiscData> miscData;
+    // The chord diagram, used only when hasFrameData is true. The chords of one direction share a
+    // single diagram, so give them all the same one; when they differ, the last chord that has one
+    // is used, and the loss of the others is reported (see Diagnostics.h).
     bool hasFrameData;
     FrameData frameData;
     // Whether the chord diagram (frameData) is printed. Unspecified leaves it to the notation

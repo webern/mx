@@ -903,6 +903,30 @@ TEST(harmonyAndFrameIdEquality, IdAttribute)
 
 T_END;
 
+// A <harmony> has one <frame>, so when two chords have frames that differ only by id, one id is lost.
+TEST(differentFrameIdIsReported, IdAttribute)
+{
+    auto score = idAttributeMakeScore();
+    auto direction = idAttributeHarmonyDirection();
+    direction.chords.back().hasFrameData = true;
+    direction.chords.back().frameData = direction.chords.front().frameData;
+    direction.chords.back().frameData.id = "f2";
+    idAttributeMeasure(score).staves.back().directions.push_back(direction);
+
+    Diagnostics diagnostics;
+    REQUIRE(fromScore(score, diagnostics).ok());
+    REQUIRE(diagnostics.all().size() == 1);
+    CHECK(DiagnosticCode::droppedData == diagnostics.all().front().code);
+    CHECK_EQUAL("the chords of a harmony have different frames; only the frame of chord 2 is written",
+                diagnostics.all().front().message);
+
+    const auto xml = toXml(score);
+    CHECK_EQUAL(0, idAttributeCount(xml, "<frame id=\"f1\""));
+    CHECK_EQUAL(1, idAttributeCount(xml, "<frame id=\"f2\""));
+}
+
+T_END;
+
 // A harmony id needs a <harmony> to live on, and a direction without chords does not write one.
 TEST(harmonyIdWithoutChordsIsReported, IdAttribute)
 {
