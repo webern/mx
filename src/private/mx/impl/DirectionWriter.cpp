@@ -1552,14 +1552,18 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             frameChord = it;
         }
     }
+
+    // Reports about the frame give the harmony's own staff and tick. The cursor can stand at an
+    // earlier note when the harmony is written with an <offset>, and its voice is only the one that
+    // the harmony is written next to.
+    auto frameLocation = measureLocation(myCursor);
+    frameLocation.staffIndex = myCursor.staffIndex;
+    frameLocation.tickTimePosition = myDirectionData.tickTimePosition;
     if (std::any_of(chords.cbegin(), frameChord, [&frameChord](const api::ChordData &c) {
             return c.hasFrameData && c.frameData != frameChord->frameData;
         }))
     {
-        // The cursor can stand at an earlier note when the harmony is written with an <offset>.
-        auto location = cursorLocation(myCursor);
-        location.tickTimePosition = myDirectionData.tickTimePosition;
-        myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, std::move(location),
+        myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, frameLocation,
                              "the chords of a harmony have different frames; only the frame of chord " +
                                  std::to_string(std::distance(chords.cbegin(), frameChord) + 1) + " is written");
     }
@@ -1846,12 +1850,12 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
         if (chordIter == frameChord)
         {
             core::Frame frame{myPackContext};
-            setId(chordIter->frameData.id, frame, myDiagnostics, cursorLocation(myCursor));
+            setId(chordIter->frameData.id, frame, myDiagnostics, frameLocation);
             frame.setFrameStrings(core::PositiveInteger{chordIter->frameData.stringCount});
             frame.setFrameFrets(core::PositiveInteger{chordIter->frameData.fretCount});
-            reportAdjusted(myDiagnostics, cursorLocation(myCursor), "frame string count",
-                           chordIter->frameData.stringCount, frame.frameStrings().value());
-            reportAdjusted(myDiagnostics, cursorLocation(myCursor), "frame fret count", chordIter->frameData.fretCount,
+            reportAdjusted(myDiagnostics, frameLocation, "frame string count", chordIter->frameData.stringCount,
+                           frame.frameStrings().value());
+            reportAdjusted(myDiagnostics, frameLocation, "frame fret count", chordIter->frameData.fretCount,
                            frame.frameFrets().value());
             if (chordIter->frameData.unplayed.has_value())
             {
@@ -1862,8 +1866,8 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             {
                 core::FirstFret firstFret{myPackContext};
                 firstFret.setValue(core::PositiveInteger{chordIter->frameData.firstFret});
-                reportAdjusted(myDiagnostics, cursorLocation(myCursor), "frame first fret",
-                               chordIter->frameData.firstFret, firstFret.value().value());
+                reportAdjusted(myDiagnostics, frameLocation, "frame first fret", chordIter->frameData.firstFret,
+                               firstFret.value().value());
                 if (chordIter->frameData.firstFretText.has_value())
                 {
                     firstFret.setText(chordIter->frameData.firstFretText);
@@ -1884,7 +1888,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
 
                 core::Fret fret{myPackContext};
                 fret.setValue(core::NonNegativeInteger{noteData.fretNumber});
-                reportAdjusted(myDiagnostics, cursorLocation(myCursor), "frame note fret", noteData.fretNumber,
+                reportAdjusted(myDiagnostics, frameLocation, "frame note fret", noteData.fretNumber,
                                fret.value().value());
                 frameNote.setFret(std::move(fret));
 

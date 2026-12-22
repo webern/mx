@@ -163,6 +163,17 @@ inline void writeDiagnosticsAddHarmony(ScoreData &score, const std::vector<std::
     }
 }
 
+// Checks that a diagnostic is at a harmony that writeDiagnosticsAddHarmony added. It is not about a
+// voice.
+inline void writeDiagnosticsCheckHarmonyLocation(const Diagnostic &diagnostic, int measureIndex)
+{
+    CHECK_EQUAL(0, diagnostic.location.partIndex);
+    CHECK_EQUAL(measureIndex, diagnostic.location.measureIndex);
+    CHECK_EQUAL(0, diagnostic.location.staffIndex);
+    CHECK_EQUAL(-1, diagnostic.location.voiceIndex);
+    CHECK_EQUAL(20, diagnostic.location.tickTimePosition);
+}
+
 inline FrameData writeDiagnosticsFrame(int fretCount)
 {
     FrameData frame;
@@ -191,10 +202,7 @@ TEST(differentHarmonyFramesAreReportedOnce, WriteDiagnostics)
     const auto &diagnostic = diagnostics.all().front();
     writeDiagnosticsCheck(diagnostic, DiagnosticCode::droppedData,
                           "the chords of a harmony have different frames; only the frame of chord 3 is written");
-    CHECK_EQUAL(0, diagnostic.location.partIndex);
-    CHECK_EQUAL(1, diagnostic.location.measureIndex);
-    CHECK_EQUAL(0, diagnostic.location.staffIndex);
-    CHECK_EQUAL(20, diagnostic.location.tickTimePosition);
+    writeDiagnosticsCheckHarmonyLocation(diagnostic, 1);
 
     const mxtest::WrittenXml xml{writeDiagnosticsXml(score)};
     CHECK(xml.findWithText("frame-frets", {}, "5").has_value());
@@ -247,6 +255,30 @@ TEST(lostHarmonyFrameDoesNotReportItsValues, WriteDiagnostics)
                           "the chords of a harmony have different frames; only the frame of chord 2 is written");
     writeDiagnosticsCheck(diagnostics.all()[1], DiagnosticCode::valueAdjusted,
                           "frame fret count -1 is out of range; using 1");
+    writeDiagnosticsCheckHarmonyLocation(diagnostics.all()[0], 0);
+    writeDiagnosticsCheckHarmonyLocation(diagnostics.all()[1], 0);
+}
+
+T_END
+
+// Every report about the written frame is at the harmony, like the report of a lost one.
+TEST(writtenHarmonyFrameReportsItsValuesAtTheHarmony, WriteDiagnostics)
+{
+    auto frame = writeDiagnosticsFrame(-1);
+    frame.id = Id{"1 frame"};
+    frame.stringCount = 0;
+    frame.isFirstFretSpecified = true;
+    frame.firstFret = 0;
+    frame.notes.emplace_back().fretNumber = -2;
+    auto score = writeDiagnosticsScore(1);
+    writeDiagnosticsAddHarmony(score, {frame});
+
+    const auto diagnostics = writeDiagnostics(score);
+    REQUIRE(diagnostics.all().size() == 5);
+    for (const auto &diagnostic : diagnostics.all())
+    {
+        writeDiagnosticsCheckHarmonyLocation(diagnostic, 0);
+    }
 }
 
 T_END
