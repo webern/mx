@@ -6,6 +6,8 @@
 #ifdef MX_COMPILE_API_TESTS
 
 #include "cpul/cpulTestHarness.h"
+#include "mx/api/Diagnostics.h"
+#include "mx/api/MusicXml.h"
 #include "mx/api/ScoreData.h"
 #include "mxtest/api/RoundTrip.h"
 #include "mxtest/api/TestHelpers.h"
@@ -267,6 +269,64 @@ TEST(harmonyFrameFirstFretBareRoundTrip, HarmonyExtrasApi)
     CHECK_EQUAL(3, outFrame.firstFret);
     CHECK(!outFrame.firstFretText.has_value());
     CHECK(FirstFretLocation::unspecified == outFrame.firstFretLocation);
+}
+
+T_END;
+
+// The one <frame> of a <harmony> is read onto each of its chords. Those copies are equal, so writing
+// the score again does not report a lost frame.
+TEST(harmonyFrameMultiChordFromXml, HarmonyExtrasApi)
+{
+    const std::string xml = R"(<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<score-partwise version="4.0">
+  <part-list>
+    <score-part id="P1">
+      <part-name>P1</part-name>
+    </score-part>
+  </part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes>
+        <divisions>1</divisions>
+      </attributes>
+      <harmony>
+        <root>
+          <root-step>C</root-step>
+        </root>
+        <kind>major</kind>
+        <root>
+          <root-step>G</root-step>
+        </root>
+        <kind>dominant</kind>
+        <frame id="f1">
+          <frame-strings>6</frame-strings>
+          <frame-frets>5</frame-frets>
+          <first-fret>3</first-fret>
+          <frame-note>
+            <string>2</string>
+            <fret>1</fret>
+          </frame-note>
+        </frame>
+      </harmony>
+    </measure>
+  </part>
+</score-partwise>
+)";
+
+    const auto score = mxtest::fromXml(xml);
+    const auto &chords = score.parts.front().measures.front().staves.front().directions.front().chords;
+    REQUIRE(chords.size() == 2);
+    CHECK(chords[0].hasFrameData);
+    CHECK(chords[1].hasFrameData);
+    CHECK_EQUAL(5, chords[0].frameData.fretCount);
+    CHECK(chords[0].frameData == chords[1].frameData);
+
+    Diagnostics diagnostics;
+    REQUIRE(fromScore(score, diagnostics).ok());
+    CHECK(diagnostics.all().empty());
+
+    const auto out = mxtest::roundTrip(score);
+    CHECK(chords == out.parts.front().measures.front().staves.front().directions.front().chords);
 }
 
 T_END;

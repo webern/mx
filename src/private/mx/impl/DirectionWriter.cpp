@@ -1541,6 +1541,29 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
                  footnoteChord != chords.cend() ? footnoteChord->footnote : std::nullopt, harmonyEditorial);
     harmony.setEditorial(std::move(harmonyEditorial));
 
+    // A <harmony> has at most one <frame>, and it comes from the last chord that has one. Reading a
+    // <harmony> gives every chord a copy of its frame, so equal frames are normal. A frame that is
+    // different from the written one is lost, and that is reported.
+    auto frameChord = chords.cend();
+    for (auto it = chords.cbegin(); it != chords.cend(); ++it)
+    {
+        if (it->hasFrameData)
+        {
+            frameChord = it;
+        }
+    }
+    if (std::any_of(chords.cbegin(), frameChord, [&frameChord](const api::ChordData &c) {
+            return c.hasFrameData && c.frameData != frameChord->frameData;
+        }))
+    {
+        // The cursor can stand at an earlier note when the harmony is written with an <offset>.
+        auto location = cursorLocation(myCursor);
+        location.tickTimePosition = myDirectionData.tickTimePosition;
+        myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, std::move(location),
+                             "the chords of a harmony have different frames; only the frame of chord " +
+                                 std::to_string(std::distance(chords.cbegin(), frameChord) + 1) + " is written");
+    }
+
     auto chordIter = chords.cbegin();
     const auto chordEnd = chords.cend();
 
@@ -1820,7 +1843,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
                                  "harmony misc data is not written");
         }
 
-        if (chordIter->hasFrameData)
+        if (chordIter == frameChord)
         {
             core::Frame frame{myPackContext};
             setId(chordIter->frameData.id, frame, myDiagnostics, cursorLocation(myCursor));

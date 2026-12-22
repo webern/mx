@@ -16,6 +16,7 @@
 #include "mx/api/ScoreData.h"
 #include "mxtest/api/WrittenXml.h"
 
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -142,6 +143,110 @@ TEST(outOfRangeFrameNumbersAreClamped, WriteDiagnostics)
     CHECK_EQUAL(0, diagnostics.all()[0].location.staffIndex);
     writeDiagnosticsCheck(diagnostics.all()[1], DiagnosticCode::valueAdjusted,
                           "frame note fret -2 is out of range; using 0");
+}
+
+T_END
+
+// Adds a harmony to the last measure, with one chord for each frame. A chord whose frame is nullopt
+// does not have a frame.
+inline void writeDiagnosticsAddHarmony(ScoreData &score, const std::vector<std::optional<FrameData>> &frames)
+{
+    auto &direction = score.parts.back().measures.back().staves.front().directions.emplace_back();
+    direction.isStaffValueSpecified = true;
+    direction.tickTimePosition = 20;
+    for (const auto &frame : frames)
+    {
+        auto &chord = direction.chords.emplace_back();
+        chord.chordKind = ChordKind::major;
+        chord.hasFrameData = frame.has_value();
+        chord.frameData = frame.value_or(FrameData{});
+    }
+}
+
+inline FrameData writeDiagnosticsFrame(int fretCount)
+{
+    FrameData frame;
+    frame.fretCount = fretCount;
+    return frame;
+}
+
+inline std::string writeDiagnosticsXml(const ScoreData &score)
+{
+    const auto document = fromScore(score);
+    REQUIRE(document.ok());
+    std::ostringstream xml;
+    REQUIRE(document.value().writeToStream(xml).ok());
+    return xml.str();
+}
+
+// One report covers the harmony, however many frames are lost.
+TEST(differentHarmonyFramesAreReportedOnce, WriteDiagnostics)
+{
+    auto score = writeDiagnosticsScore(2);
+    writeDiagnosticsAddHarmony(
+        score, {writeDiagnosticsFrame(3), writeDiagnosticsFrame(4), writeDiagnosticsFrame(5), std::nullopt});
+
+    const auto diagnostics = writeDiagnostics(score);
+    REQUIRE(diagnostics.all().size() == 1);
+    const auto &diagnostic = diagnostics.all().front();
+    writeDiagnosticsCheck(diagnostic, DiagnosticCode::droppedData,
+                          "the chords of a harmony have different frames; only the frame of chord 3 is written");
+    CHECK_EQUAL(0, diagnostic.location.partIndex);
+    CHECK_EQUAL(1, diagnostic.location.measureIndex);
+    CHECK_EQUAL(0, diagnostic.location.staffIndex);
+    CHECK_EQUAL(20, diagnostic.location.tickTimePosition);
+
+    const mxtest::WrittenXml xml{writeDiagnosticsXml(score)};
+    CHECK(xml.findWithText("frame-frets", {}, "5").has_value());
+    CHECK(!xml.findWithText("frame-frets", {}, "3").has_value());
+    CHECK(!xml.findWithText("frame-frets", {}, "4").has_value());
+}
+
+T_END
+
+TEST(equalHarmonyFramesAreNotReported, WriteDiagnostics)
+{
+    auto score = writeDiagnosticsScore(1);
+    writeDiagnosticsAddHarmony(score, {writeDiagnosticsFrame(5), writeDiagnosticsFrame(5)});
+
+    CHECK(writeDiagnostics(score).all().empty());
+    CHECK(mxtest::WrittenXml{writeDiagnosticsXml(score)}.findWithText("frame-frets", {}, "5").has_value());
+}
+
+T_END
+
+TEST(harmonyChordWithoutFrameIsNotReported, WriteDiagnostics)
+{
+    for (const bool isFrameFirst : {true, false})
+    {
+        auto score = writeDiagnosticsScore(1);
+        const std::optional<FrameData> frame = writeDiagnosticsFrame(5);
+        writeDiagnosticsAddHarmony(score, {isFrameFirst ? frame : std::nullopt, isFrameFirst ? std::nullopt : frame});
+
+        CHECK(writeDiagnostics(score).all().empty());
+        CHECK(mxtest::WrittenXml{writeDiagnosticsXml(score)}.findWithText("frame-frets", {}, "5").has_value());
+    }
+}
+
+T_END
+
+// Only the frame that is written reports its own values. The first frame here has a string count
+// and a fret that are out of range, and an id that is not valid.
+TEST(lostHarmonyFrameDoesNotReportItsValues, WriteDiagnostics)
+{
+    auto lost = writeDiagnosticsFrame(4);
+    lost.stringCount = 0;
+    lost.notes.emplace_back().fretNumber = -2;
+    lost.id = Id{"1 frame"};
+    auto score = writeDiagnosticsScore(1);
+    writeDiagnosticsAddHarmony(score, {lost, writeDiagnosticsFrame(-1)});
+
+    const auto diagnostics = writeDiagnostics(score);
+    REQUIRE(diagnostics.all().size() == 2);
+    writeDiagnosticsCheck(diagnostics.all()[0], DiagnosticCode::droppedData,
+                          "the chords of a harmony have different frames; only the frame of chord 2 is written");
+    writeDiagnosticsCheck(diagnostics.all()[1], DiagnosticCode::valueAdjusted,
+                          "frame fret count -1 is out of range; using 1");
 }
 
 T_END
