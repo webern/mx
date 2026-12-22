@@ -552,7 +552,7 @@ void MeasureReader::parseNote(const core::Note &inMxNote, const core::Note *next
     // cross-staff notation (issue #289): a note whose beam group or chord spans staves is
     // filed into the unit's home staff so the unit stays adjacent in one voice, and the
     // divergent <staff> value is preserved in NoteData::crossStaffIndex. A grace note is filed
-    // into the staff of its main note in the same way.
+    // into the staff of the note it leads into in the same way.
     int bucketStaffIndex = noteDataStaffIndex;
 
     if (noteReader.getIsChord() && myPreviousNoteBucketStaffIndex >= 0)
@@ -780,10 +780,18 @@ int MeasureReader::findVoiceBucket(int staff, bool isChordContinuation, const st
 }
 
 // Fills myCrossStaffHomes: the staff that should contain a note, for the notes where that can be
-// another staff than the one the note is drawn on. The notes of a beam group that crosses staves stay
-// together on one staff. A grace note stays with its main note, which is the next note of the same
-// voice that is not a grace note, when it starts where the grace note stands. A grace note without a
-// main note in the measure stays on the staff it is drawn on.
+// another staff than the one the note is drawn on.
+//
+// The notes of a beam group that crosses staves stay together on one staff.
+//
+// A run of grace notes goes to the staff of its main note when it clearly leads into that note. The
+// main note is the next note of the same voice that is not a grace note, and it has to start where the
+// grace notes stand. The whole run stays on the staves it is drawn on when:
+// - it does not have a main note in the measure, or a rest comes next.
+// - one of its grace notes ends the note before it. That is the case when it takes its time from the
+//   note before and not from the note after.
+// - two grace chords in a row are drawn on different staves. In one voice they would become one
+//   chord, because NoteData::isChord does not say where a chord starts.
 void MeasureReader::scanForCrossStaffHomes() const
 {
     if (myCurrentCursor.getNumStaves() < 2)
@@ -809,15 +817,19 @@ void MeasureReader::scanForCrossStaffHomes() const
         int key = 0;
     };
 
-    // A grace note, or the first note of a grace chord, and the voice it is in. Indices are
-    // musicData indices.
+    // A grace note or a grace chord: the musicData index of its first note, its voice, the staff its
+    // first note is drawn on, and whether it ends the note before it.
     struct ScanGrace
     {
         size_t noteIndex = 0;
         int voiceKey = 0;
+        int staffIndex = 0;
+        bool isChord = false;
+        bool isEndOfPreviousNote = false;
     };
 
-    // A grace note and the note it leads into, with the staff that note names.
+    // A grace note or chord and the note it leads into, with the staff that note names. Indices are
+    // musicData indices.
     struct GraceAndMain
     {
         size_t graceIndex = 0;
@@ -890,6 +902,21 @@ void MeasureReader::scanForCrossStaffHomes() const
         }
     };
 
+    const auto isEndOfPreviousNote = [](const NoteReader &inGrace) {
+        return inGrace.getGraceStealTimePrevious().has_value() && !inGrace.getGraceStealTimeFollowing().has_value();
+    };
+
+    // whether a run of grace notes clearly leads into the note after it
+    const auto isLeadingIn = [](const std::vector<ScanGrace> &inRun) {
+        const bool isEnd = std::any_of(inRun.cbegin(), inRun.cend(),
+                                       [](const ScanGrace &inGrace) { return inGrace.isEndOfPreviousNote; });
+        const auto chordsToJoin =
+            std::adjacent_find(inRun.cbegin(), inRun.cend(), [](const ScanGrace &inLeft, const ScanGrace &inRight) {
+                return inLeft.isChord && inRight.isChord && inLeft.staffIndex != inRight.staffIndex;
+            });
+        return !isEnd && chordsToJoin == inRun.cend();
+    };
+
     const auto mdcSpan = myPartwiseMeasure.musicData();
 
     for (size_t mdcIndex = 0; mdcIndex < mdcSpan.size(); ++mdcIndex)
@@ -936,13 +963,12 @@ void MeasureReader::scanForCrossStaffHomes() const
         if (reader.getIsChord())
         {
             // <chord> members follow the bucket of the note they chord with (decided in parseNote)
-            continue;
-        }
-
-        if (reader.getIsGrace())
-        {
-            // grace notes beam among themselves, so they are not part of a beam group here
-            openGraces.push_back(ScanGrace{mdcIndex, voiceKey});
+            if (reader.getIsGrace() && !openGraces.empty())
+            {
+                auto &grace = openGraces.back();
+                grace.isChord = true;
+                grace.isEndOfPreviousNote = grace.isEndOfPreviousNote || isEndOfPreviousNote(reader);
+            }
             continue;
         }
 
@@ -953,11 +979,19 @@ void MeasureReader::scanForCrossStaffHomes() const
             wireStaffIndex = 0;
         }
 
+        if (reader.getIsGrace())
+        {
+            // grace notes beam among themselves, so they are not part of a beam group here
+            openGraces.push_back(ScanGrace{mdcIndex, voiceKey, wireStaffIndex, false, isEndOfPreviousNote(reader)});
+            continue;
+        }
+
         // The note takes the grace notes of its voice. It also moves time on, so grace notes of
         // another voice that are still open here do not lead into a note.
-        for (const auto &grace : openGraces)
+        std::erase_if(openGraces, [&](const ScanGrace &inGrace) { return inGrace.voiceKey != voiceKey; });
+        if (!reader.getIsRest() && isLeadingIn(openGraces))
         {
-            if (grace.voiceKey == voiceKey)
+            for (const auto &grace : openGraces)
             {
                 gracesOfMain.push_back(GraceAndMain{grace.noteIndex, mdcIndex, wireStaffIndex});
             }

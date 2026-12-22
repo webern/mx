@@ -534,9 +534,12 @@ inline std::string shortNote(const std::string &inStep, int inStaff, int inVoice
            (inBeam.empty() ? std::string{} : beam) + "</note>";
 }
 
-inline std::string shortGrace(const std::string &inStep, int inStaff, int inVoice, bool inIsChord = false)
+// A grace note, written with <chord/> when inIsChord is true. inAttributes is the text of the
+// attributes of its <grace>.
+inline std::string shortGrace(const std::string &inStep, int inStaff, int inVoice, bool inIsChord = false,
+                              const std::string &inAttributes = "")
 {
-    return std::string{"<note><grace/>"} + (inIsChord ? "<chord/>" : "") + "<pitch><step>" + inStep +
+    return "<note><grace " + inAttributes + "/>" + (inIsChord ? "<chord/>" : "") + "<pitch><step>" + inStep +
            "</step><octave>4</octave></pitch><voice>" + std::to_string(inVoice) + "</voice><type>eighth</type><staff>" +
            std::to_string(inStaff) + "</staff></note>";
 }
@@ -713,6 +716,81 @@ TEST(graceNoteLeadsIntoCrossStaffBeamGroup, CrossStaff)
                      shortGrace("F", 1, 1) + shortNote("G", 1, 1, 1, "continue") + shortGrace("A", 1, 1) +
                      shortNote("B", 2, 1, 1, "end") + shortMove("backup", 5) + shortNote("", 2, 2, 5),
                  "1:[nC gD2 nE2 gF nG gA nB2] 2:[r]", "nC1 gD2 nE2 gF1 nG1 gA1 nB2 back r2");
+}
+
+T_END;
+
+// mx::api cannot tell two grace chords in a row in one voice from one chord. When they are drawn on
+// different staves, the run stays on those staves, so that each chord keeps its own notes.
+TEST(graceChordsInARowOnBothStavesStay, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    const auto measure = shortGrace("C", 2, 1) + shortGrace("E", 2, 1, true) + shortGrace("D", 1, 1) +
+                         shortGrace("F", 1, 1, true) + shortNote("A", 1, 1, 4);
+    checkMeasure(measure, "1:[gD gF nA] 2:[gC gE]", "gD1 gF1 nA1 back gC2 gE2");
+
+    // a single grace note before the chords stays with them
+    checkMeasure(shortGrace("B", 2, 1) + measure, "1:[gD gF nA] 2:[gB gC gE]", "gD1 gF1 nA1 back gB2 gC2 gE2");
+}
+
+T_END;
+
+// Grace chords that would not join, or that are on one staff and so are joined already, go to the main
+// note's staff.
+TEST(graceChordsThatDoNotJoinLeadIntoOtherStaff, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    const auto firstChord = shortGrace("C", 2, 1) + shortGrace("E", 2, 1, true);
+    checkMeasure(firstChord + shortGrace("B", 1, 1) + shortGrace("D", 2, 1) + shortGrace("F", 2, 1, true) +
+                     shortNote("A", 1, 1, 4),
+                 "1:[gC2 gE2 gB gD2 gF2 nA]", "gC2 gE2 gB1 gD2 gF2 nA1");
+    checkMeasure(firstChord + shortGrace("D", 2, 1) + shortGrace("F", 2, 1, true) + shortNote("A", 1, 1, 4),
+                 "1:[gC2 gE2 gD2 gF2 nA]", "gC2 gE2 gD2 gF2 nA1");
+}
+
+T_END;
+
+// A grace note that takes its time from the note before it, and not from the note after it, ends the
+// note before, so it stays with that note. The rest of its run stays too.
+TEST(graceNoteThatEndsPreviousNoteStays, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    const std::string previous = "steal-time-previous=\"20\"";
+    const auto before = shortNote("C", 1, 1, 2);
+    const auto after = shortNote("E", 2, 1, 2) + shortMove("backup", 4) + shortNote("F", 1, 2, 4);
+    checkMeasure(before + shortGrace("B", 1, 1, false, previous) + after, "1:[nC gB] 1:[nF] 2:[nE]",
+                 "nC1 gB1 back nF1 back nE2");
+    checkMeasure(before + shortGrace("B", 1, 1, false, previous) + shortGrace("D", 1, 1) + after,
+                 "1:[nC gB gD] 1:[nF] 2:[nE]", "nC1 gB1 gD1 back nF1 back nE2");
+    checkMeasure(before + shortGrace("B", 1, 1, false, previous) + shortGrace("D", 1, 1, true, previous) + after,
+                 "1:[nC gB gD] 1:[nF] 2:[nE]", "nC1 gB1 gD1 back nF1 back nE2");
+}
+
+T_END;
+
+// A grace note that takes time from the note after it, or from both notes, leads into the note after.
+TEST(graceNoteThatTakesTimeFromMainNoteLeadsIntoOtherStaff, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    const std::string previous = "steal-time-previous=\"20\"";
+    const std::string following = "steal-time-following=\"20\"";
+    const auto before = shortNote("C", 1, 1, 2);
+    const auto after = shortNote("E", 2, 1, 2) + shortMove("backup", 4) + shortNote("F", 1, 2, 4);
+    checkMeasure(before + shortGrace("B", 1, 1, false, following) + after, "1:[nC] 1:[nF] 2:[gB1 nE]",
+                 "nC1 back nF1 back gB1 nE2");
+    checkMeasure(before + shortGrace("B", 1, 1, false, previous + " " + following) + after, "1:[nC] 1:[nF] 2:[gB1 nE]",
+                 "nC1 back nF1 back gB1 nE2");
+}
+
+T_END;
+
+// A grace note does not lead into a rest, so it stays on the staff it is drawn on.
+TEST(graceNoteBeforeRestStays, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    checkMeasure(shortNote("C", 1, 1, 2) + shortGrace("D", 1, 1) + shortNote("", 2, 1, 2) + shortMove("backup", 4) +
+                     shortNote("F", 1, 2, 4),
+                 "1:[nC gD] 1:[nF] 2:[r]", "nC1 gD1 back nF1 back r2");
 }
 
 T_END;
