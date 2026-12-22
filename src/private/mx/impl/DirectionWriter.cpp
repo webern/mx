@@ -167,10 +167,19 @@ static void applyBracketLineData(const api::LineData &lineData, core::Bracket &b
     }
 }
 
+static api::Location directionWriterLocation(const api::DirectionData &direction, const MeasureCursor &cursor)
+{
+    auto location = measureLocation(cursor);
+    location.staffIndex = cursor.staffIndex;
+    location.tickTimePosition = direction.tickTimePosition;
+    return location;
+}
+
 DirectionWriter::DirectionWriter(const api::DirectionData &inDirectionData, const MeasureCursor &inCursor,
                                  const SpannerResolver &inSpannerResolver, core::PackContext &packContext,
                                  DiagnosticsContext diagnostics)
-    : myDirectionData{inDirectionData}, myCursor{inCursor}, mySpannerResolver{inSpannerResolver},
+    : myDirectionData{inDirectionData}, myCursor{inCursor},
+      myLocation{directionWriterLocation(inDirectionData, inCursor)}, mySpannerResolver{inSpannerResolver},
       myPackContext{packContext}, myConverter{}, myDiagnostics{std::move(diagnostics)}, myPlacements{},
       myIsDirectionTypeAdded{false}
 {
@@ -196,7 +205,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::getDirectionLikeThings()
     {
         direction.setDirective(myConverter.convert(myDirectionData.directive));
     }
-    setId(myDirectionData.id, direction, myDiagnostics, cursorLocation(myCursor));
+    setId(myDirectionData.id, direction, myDiagnostics, myLocation);
 
     if (myDirectionData.isStaffValueSpecified || myCursor.staffIndex != 0)
     {
@@ -258,8 +267,8 @@ std::vector<core::MusicDataChoice> DirectionWriter::getDirectionLikeThings()
         if (myDirectionData.isSoundDataSpecified && myDirectionData.soundData.isSpecified())
         {
             core::Sound sound{myPackContext};
-            writeSoundData(myDirectionData.soundData, sound, myCursor.instrumentId, myDiagnostics,
-                           cursorLocation(myCursor), myPackContext);
+            writeSoundData(myDirectionData.soundData, sound, myCursor.instrumentId, myDiagnostics, myLocation,
+                           myPackContext);
             direction.setSound(std::move(sound));
         }
 
@@ -269,7 +278,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::getDirectionLikeThings()
     {
         // The direction has no other content; emit a standalone <sound> element.
         core::Sound sound{myPackContext};
-        writeSoundData(myDirectionData.soundData, sound, myCursor.instrumentId, myDiagnostics, cursorLocation(myCursor),
+        writeSoundData(myDirectionData.soundData, sound, myCursor.instrumentId, myDiagnostics, myLocation,
                        myPackContext);
 
         if (offset != 0)
@@ -285,7 +294,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::getDirectionLikeThings()
 
     if (!myIsDirectionTypeAdded && (myDirectionData.level.has_value() || myDirectionData.footnote.has_value()))
     {
-        myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, cursorLocation(myCursor),
+        myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, myLocation,
                              "a direction level or footnote is not written; the direction does not have any "
                              "direction types");
     }
@@ -344,8 +353,7 @@ void DirectionWriter::emitMark(api::MarkData mark, core::Direction &direction)
         if (pedalMarkData.number.has_value())
         {
             const core::NumberLevel numberLevel{*pedalMarkData.number};
-            reportAdjusted(myDiagnostics, cursorLocation(myCursor), "pedal number", *pedalMarkData.number,
-                           numberLevel.value());
+            reportAdjusted(myDiagnostics, myLocation, "pedal number", *pedalMarkData.number, numberLevel.value());
             pedal.setNumber(numberLevel);
         }
         if (pedalMarkData.abbreviated != api::Bool::unspecified)
@@ -360,7 +368,7 @@ void DirectionWriter::emitMark(api::MarkData mark, core::Direction &direction)
 
     if (!isMarkDynamic(mark.markType) && !isMarkPedal(mark.markType))
     {
-        myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, cursorLocation(myCursor),
+        myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, myLocation,
                              "a direction mark that is not a dynamic or pedal is not written");
     }
 }
@@ -416,7 +424,7 @@ void DirectionWriter::emitPedal(const api::PedalLineData &item, const void *inId
     }
 
     setAttributesFromPositionData(item.positionData, pedal);
-    setId(item.id, pedal, myDiagnostics, cursorLocation(myCursor));
+    setId(item.id, pedal, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::pedal(std::move(pedal)));
     addDirectionType(std::move(dt), direction);
@@ -442,7 +450,7 @@ void DirectionWriter::emitWedgeStop(const api::WedgeStop &wedgeStop, const void 
         wedge.setNiente(myConverter.convert(wedgeStop.nienteCircle));
     }
     setAttributesFromPositionData(wedgeStop.positionData, wedge);
-    setId(wedgeStop.id, wedge, myDiagnostics, cursorLocation(myCursor));
+    setId(wedgeStop.id, wedge, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::wedge(std::move(wedge)));
     addDirectionType(std::move(dt), direction);
@@ -459,8 +467,8 @@ void DirectionWriter::emitWedgeStart(const api::WedgeStart &wedgeStart, const vo
     }
     else
     {
-        myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::missingValueDefaulted,
-                             cursorLocation(myCursor), "wedge type is unspecified; using crescendo");
+        myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::missingValueDefaulted, myLocation,
+                             "wedge type is unspecified; using crescendo");
     }
 
     const auto number = mySpannerResolver.emittedNumber(wedgeStart.number, inIdentity);
@@ -484,7 +492,7 @@ void DirectionWriter::emitWedgeStart(const api::WedgeStart &wedgeStart, const vo
     {
         setAttributesFromColorData(wedgeStart.colorData, wedge);
     }
-    setId(wedgeStart.id, wedge, myDiagnostics, cursorLocation(myCursor));
+    setId(wedgeStart.id, wedge, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::wedge(std::move(wedge)));
     addDirectionType(std::move(dt), direction);
@@ -496,7 +504,7 @@ void DirectionWriter::emitOttavaStop(const api::OttavaStop &ottavaStop, const vo
     core::OctaveShift os{myPackContext};
     setAttributesFromSpannerStop(ottavaStop.spannerStop, os,
                                  mySpannerResolver.emittedNumber(ottavaStop.spannerStop.number, inIdentity),
-                                 myDiagnostics, cursorLocation(myCursor));
+                                 myDiagnostics, myLocation);
     os.setType(core::UpDownStopContinue::stop());
 
     // The stop has no size of its own; it inherits the size of the start it closes, which the
@@ -520,7 +528,7 @@ void DirectionWriter::emitOttavaStart(const api::OttavaStart &ottavaStart, const
     impl::setAttributesFromPositionData(ottavaStart.spannerStart.positionData, os);
     impl::setAttributesFromPrintData(ottavaStart.spannerStart.printData, os);
     impl::setAttributesFromLineData(ottavaStart.spannerStart.lineData, os);
-    impl::setId(ottavaStart.spannerStart.id, os, myDiagnostics, cursorLocation(myCursor));
+    impl::setId(ottavaStart.spannerStart.id, os, myDiagnostics, myLocation);
 
     const auto number = mySpannerResolver.emittedNumber(ottavaStart.spannerStart.number, inIdentity);
     if (number.has_value())
@@ -545,8 +553,8 @@ void DirectionWriter::emitOttavaStart(const api::OttavaStart &ottavaStart, const
         break;
 
     default:
-        myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::missingValueDefaulted,
-                             cursorLocation(myCursor), "octave-shift type is unspecified; using up");
+        myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::missingValueDefaulted, myLocation,
+                             "octave-shift type is unspecified; using up");
         break;
     }
 
@@ -569,7 +577,7 @@ void DirectionWriter::emitBracketStart(const api::SpannerStart &item, const void
 {
     core::Bracket bracket{myPackContext};
     setAttributesFromSpannerStart(item, bracket, mySpannerResolver.emittedNumber(item.number, inIdentity),
-                                  myDiagnostics, cursorLocation(myCursor));
+                                  myDiagnostics, myLocation);
     bracket.setType(core::StartStopContinue::start());
     setAttributesFromPositionData(item.positionData, bracket);
     setAttributesFromPrintData(item.printData, bracket);
@@ -583,7 +591,7 @@ void DirectionWriter::emitBracketStop(const api::SpannerStop &item, const void *
 {
     core::Bracket bracket{myPackContext};
     setAttributesFromSpannerStop(item, bracket, mySpannerResolver.emittedNumber(item.number, inIdentity), myDiagnostics,
-                                 cursorLocation(myCursor));
+                                 myLocation);
     bracket.setType(core::StartStopContinue::stop());
     applyBracketLineData(item.lineData, bracket, myConverter);
     core::DirectionType dt{myPackContext};
@@ -595,7 +603,7 @@ void DirectionWriter::emitDashesStart(const api::SpannerStart &item, const void 
 {
     core::Dashes dashes{myPackContext};
     setAttributesFromSpannerStart(item, dashes, mySpannerResolver.emittedNumber(item.number, inIdentity), myDiagnostics,
-                                  cursorLocation(myCursor));
+                                  myLocation);
     dashes.setType(core::StartStopContinue::start());
     setAttributesFromPositionData(item.positionData, dashes);
     setAttributesFromPrintData(item.printData, dashes);
@@ -609,7 +617,7 @@ void DirectionWriter::emitDashesStop(const api::SpannerStop &item, const void *i
 {
     core::Dashes dashes{myPackContext};
     setAttributesFromSpannerStop(item, dashes, mySpannerResolver.emittedNumber(item.number, inIdentity), myDiagnostics,
-                                 cursorLocation(myCursor));
+                                 myLocation);
     dashes.setType(core::StartStopContinue::stop());
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::dashes(std::move(dashes)));
@@ -787,14 +795,14 @@ void DirectionWriter::emitTempo(const api::TempoData &tempo, core::Direction &di
         }
         core::MetronomeChoiceGroup2 group2{myPackContext};
         group2.setMetronomeArrows(noteRelation.arrows);
-        group2.setMetronomeNote(makeMetronomeNotes(myConverter, noteRelation.notes, myDiagnostics,
-                                                   cursorLocation(myCursor), myPackContext));
+        group2.setMetronomeNote(
+            makeMetronomeNotes(myConverter, noteRelation.notes, myDiagnostics, myLocation, myPackContext));
         if (noteRelation.relation.has_value() && !noteRelation.relation->notes.empty())
         {
             core::MetronomeChoiceGroup2Group relationGroup{myPackContext};
             relationGroup.setMetronomeRelation(noteRelation.relation->symbol);
             relationGroup.setMetronomeNote(makeMetronomeNotes(myConverter, noteRelation.relation->notes, myDiagnostics,
-                                                              cursorLocation(myCursor), myPackContext));
+                                                              myLocation, myPackContext));
             group2.setGroup(std::move(relationGroup));
         }
         metronome.setChoice(core::MetronomeChoice::group2(std::move(group2)));
@@ -808,7 +816,7 @@ void DirectionWriter::emitTempo(const api::TempoData &tempo, core::Direction &di
     {
         setAttributesFromColorData(*tempo.color, metronome);
     }
-    setId(tempo.id, metronome, myDiagnostics, cursorLocation(myCursor));
+    setId(tempo.id, metronome, myDiagnostics, myLocation);
     if (tempo.justify != api::HorizontalAlignment::unspecified)
     {
         metronome.setJustify(myConverter.convert(tempo.justify));
@@ -861,7 +869,7 @@ void DirectionWriter::emitWordsRun(const std::vector<api::WordsChoice> &inRun, c
             {
                 outSymbol.setJustify(myConverter.convert(symbolData.justify));
             }
-            setId(symbolData.id, outSymbol, myDiagnostics, cursorLocation(myCursor));
+            setId(symbolData.id, outSymbol, myDiagnostics, myLocation);
             choiceItem = core::DirectionTypeChoiceChoice::symbol(std::move(outSymbol));
         }
         else
@@ -887,7 +895,7 @@ void DirectionWriter::emitWordsRun(const std::vector<api::WordsChoice> &inRun, c
             {
                 outWords.setXMLSpace(myConverter.convert(wordsData.xmlSpace));
             }
-            setId(wordsData.id, outWords, myDiagnostics, cursorLocation(myCursor));
+            setId(wordsData.id, outWords, myDiagnostics, myLocation);
             choiceItem = core::DirectionTypeChoiceChoice::words(std::move(outWords));
         }
 
@@ -912,7 +920,7 @@ void DirectionWriter::emitSegno(const api::SegnoData &item, core::Direction &dir
     {
         segno.setSmufl(core::SmuflSegnoGlyphName::parse(item.smufl));
     }
-    setId(item.id, segno, myDiagnostics, cursorLocation(myCursor));
+    setId(item.id, segno, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::segno(core::OneOrMore<core::Segno>{std::move(segno)}));
     addDirectionType(std::move(dt), direction);
@@ -931,7 +939,7 @@ void DirectionWriter::emitCoda(const api::CodaData &item, core::Direction &direc
     {
         coda.setSmufl(core::SmuflCodaGlyphName::parse(item.smufl));
     }
-    setId(item.id, coda, myDiagnostics, cursorLocation(myCursor));
+    setId(item.id, coda, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::coda(core::OneOrMore<core::Coda>{std::move(coda)}));
     addDirectionType(std::move(dt), direction);
@@ -955,7 +963,7 @@ void DirectionWriter::emitRehearsal(const api::RehearsalData &item, core::Direct
     {
         rehearsal.setJustify(myConverter.convert(item.justify));
     }
-    setId(item.id, rehearsal, myDiagnostics, cursorLocation(myCursor));
+    setId(item.id, rehearsal, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::rehearsal(core::OneOrMore<core::FormattedTextID>{std::move(rehearsal)}));
     addDirectionType(std::move(dt), direction);
@@ -973,7 +981,7 @@ core::EmptyPrintStyleAlignID DirectionWriter::createEmptyPrintStyleAlign(const a
     {
         setAttributesFromColorData(*color, element);
     }
-    setId(id, element, myDiagnostics, cursorLocation(myCursor));
+    setId(id, element, myDiagnostics, myLocation);
     return element;
 }
 
@@ -1011,7 +1019,7 @@ void DirectionWriter::emitStringMute(const api::StringMuteData &item, core::Dire
     {
         setAttributesFromColorData(*item.color, stringMute);
     }
-    setId(item.id, stringMute, myDiagnostics, cursorLocation(myCursor));
+    setId(item.id, stringMute, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::stringMute(std::move(stringMute)));
     addDirectionType(std::move(dt), direction);
@@ -1038,7 +1046,7 @@ void DirectionWriter::emitStaffDivide(const api::StaffDivideData &item, core::Di
     {
         setAttributesFromColorData(*item.color, staffDivide);
     }
-    setId(item.id, staffDivide, myDiagnostics, cursorLocation(myCursor));
+    setId(item.id, staffDivide, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::staffDivide(std::move(staffDivide)));
     addDirectionType(std::move(dt), direction);
@@ -1071,7 +1079,7 @@ void DirectionWriter::emitPrincipalVoice(const api::PrincipalVoiceData &item, co
     {
         setAttributesFromColorData(*item.color, principalVoice);
     }
-    setId(item.id, principalVoice, myDiagnostics, cursorLocation(myCursor));
+    setId(item.id, principalVoice, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::principalVoice(std::move(principalVoice)));
     addDirectionType(std::move(dt), direction);
@@ -1095,7 +1103,7 @@ void DirectionWriter::emitOtherDirection(const api::OtherDirectionData &item, co
     {
         setAttributesFromColorData(*item.color, otherDirection);
     }
-    setId(item.id, otherDirection, myDiagnostics, cursorLocation(myCursor));
+    setId(item.id, otherDirection, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::otherDirection(std::move(otherDirection)));
     addDirectionType(std::move(dt), direction);
@@ -1119,10 +1127,10 @@ void DirectionWriter::emitImage(const api::ImageData &item, core::Direction &dir
     setImageValignFromVerticalAlignment(item.positionData.verticalAlignment, image);
     if (item.positionData.verticalAlignment == api::VerticalAlignment::baseline)
     {
-        myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, cursorLocation(myCursor),
+        myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, myLocation,
                              "an image valign of baseline is not written; an image has no baseline alignment");
     }
-    setId(item.id, image, myDiagnostics, cursorLocation(myCursor));
+    setId(item.id, image, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::image(std::move(image)));
     addDirectionType(std::move(dt), direction);
@@ -1143,7 +1151,7 @@ void DirectionWriter::emitAccordionRegistration(const api::AccordionRegistration
     {
         setAttributesFromColorData(*item.color, accordion);
     }
-    setId(item.id, accordion, myDiagnostics, cursorLocation(myCursor));
+    setId(item.id, accordion, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::accordionRegistration(std::move(accordion)));
     addDirectionType(std::move(dt), direction);
@@ -1163,8 +1171,8 @@ void DirectionWriter::emitHarpPedals(const api::HarpPedalsData &item, core::Dire
         core::PedalTuning pedalTuning{myPackContext};
         if (tuning.step == api::Step::unspecified)
         {
-            myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::missingValueDefaulted,
-                                 cursorLocation(myCursor), "pedal-step is unspecified; using C");
+            myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::missingValueDefaulted, myLocation,
+                                 "pedal-step is unspecified; using C");
         }
         pedalTuning.setPedalStep(myConverter.convert(tuning.step));
         pedalTuning.setPedalAlter(
@@ -1177,7 +1185,7 @@ void DirectionWriter::emitHarpPedals(const api::HarpPedalsData &item, core::Dire
     {
         setAttributesFromColorData(*item.color, harpPedals);
     }
-    setId(item.id, harpPedals, myDiagnostics, cursorLocation(myCursor));
+    setId(item.id, harpPedals, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::harpPedals(std::move(harpPedals)));
     addDirectionType(std::move(dt), direction);
@@ -1199,10 +1207,10 @@ void DirectionWriter::emitScordatura(const api::ScordaturaData &item, core::Dire
         {
             accord.setString(core::StringNumber{*accordData.stringNumber});
         }
-        accord.setTuning(makeTuningGroup(accordData, myConverter, myDiagnostics, cursorLocation(myCursor), "accord"));
+        accord.setTuning(makeTuningGroup(accordData, myConverter, myDiagnostics, myLocation, "accord"));
         scordatura.addAccord(std::move(accord));
     }
-    setId(item.id, scordatura, myDiagnostics, cursorLocation(myCursor));
+    setId(item.id, scordatura, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::scordatura(std::move(scordatura)));
     addDirectionType(std::move(dt), direction);
@@ -1332,7 +1340,7 @@ void DirectionWriter::emitPercussion(const api::PercussionData &item, core::Dire
     {
         setAttributesFromColorData(*item.color, percussion);
     }
-    setId(item.id, percussion, myDiagnostics, cursorLocation(myCursor));
+    setId(item.id, percussion, myDiagnostics, myLocation);
     core::DirectionType dt{myPackContext};
     dt.setChoice(core::DirectionTypeChoice::percussion(core::OneOrMore<core::Percussion>{std::move(percussion)}));
     addDirectionType(std::move(dt), direction);
@@ -1468,7 +1476,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
     {
         if (myDirectionData.harmonyId.has_value())
         {
-            myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, cursorLocation(myCursor),
+            myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, myLocation,
                                  "harmony id \"" + myDirectionData.harmonyId->value() +
                                      "\" is not written; the direction does not have any chords");
         }
@@ -1477,7 +1485,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
 
     std::vector<core::MusicDataChoice> output;
     core::Harmony harmony{myPackContext};
-    setId(myDirectionData.harmonyId, harmony, myDiagnostics, cursorLocation(myCursor));
+    setId(myDirectionData.harmonyId, harmony, myDiagnostics, myLocation);
 
     if (inOffset != 0)
     {
@@ -1523,7 +1531,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             return c.level.has_value() && *c.level != *levelChord->level;
         }))
     {
-        myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted, cursorLocation(myCursor),
+        myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted, myLocation,
                              "the chords of a harmony have different levels; using the level of chord " +
                                  std::to_string(std::distance(chords.cbegin(), levelChord) + 1));
     }
@@ -1532,7 +1540,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             return c.footnote.has_value() && *c.footnote != *footnoteChord->footnote;
         }))
     {
-        myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted, cursorLocation(myCursor),
+        myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::valueAdjusted, myLocation,
                              "the chords of a harmony have different footnotes; using the footnote of chord " +
                                  std::to_string(std::distance(chords.cbegin(), footnoteChord) + 1));
     }
@@ -1552,18 +1560,11 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             frameChord = it;
         }
     }
-
-    // Reports about the frame give the harmony's own staff and tick. The cursor can stand at an
-    // earlier note when the harmony is written with an <offset>, and its voice is only the one that
-    // the harmony is written next to.
-    auto frameLocation = measureLocation(myCursor);
-    frameLocation.staffIndex = myCursor.staffIndex;
-    frameLocation.tickTimePosition = myDirectionData.tickTimePosition;
     if (std::any_of(chords.cbegin(), frameChord, [&frameChord](const api::ChordData &c) {
             return c.hasFrameData && c.frameData != frameChord->frameData;
         }))
     {
-        myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, frameLocation,
+        myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, myLocation,
                              "the chords of a harmony have different frames; only the frame of chord " +
                                  std::to_string(std::distance(chords.cbegin(), frameChord) + 1) + " is written");
     }
@@ -1652,8 +1653,8 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
         default: {
             if (chordIter->root == api::Step::unspecified)
             {
-                myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::missingValueDefaulted,
-                                     cursorLocation(myCursor), "harmony root-step is unspecified; using C");
+                myDiagnostics.report(api::Severity::warning, api::DiagnosticCode::missingValueDefaulted, myLocation,
+                                     "harmony root-step is unspecified; using C");
             }
             auto step = chordIter->root == api::Step::unspecified ? api::Step::c : chordIter->root;
 
@@ -1715,7 +1716,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             core::Inversion inversion{myPackContext};
             inversion.setValue(core::NonNegativeInteger{chordIter->inversion});
             setAttributesFromFontData(chordIter->componentFonts.inversion, inversion);
-            reportAdjusted(myDiagnostics, cursorLocation(myCursor), "harmony inversion", chordIter->inversion,
+            reportAdjusted(myDiagnostics, myLocation, "harmony inversion", chordIter->inversion,
                            inversion.value().value());
             grp.setInversion(std::move(inversion));
         }
@@ -1843,19 +1844,19 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
         // Note: ProcessingInstruction is not available in the new core; miscData is skipped.
         if (!chordIter->miscData.empty())
         {
-            myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, cursorLocation(myCursor),
+            myDiagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, myLocation,
                                  "harmony misc data is not written");
         }
 
         if (chordIter == frameChord)
         {
             core::Frame frame{myPackContext};
-            setId(chordIter->frameData.id, frame, myDiagnostics, frameLocation);
+            setId(chordIter->frameData.id, frame, myDiagnostics, myLocation);
             frame.setFrameStrings(core::PositiveInteger{chordIter->frameData.stringCount});
             frame.setFrameFrets(core::PositiveInteger{chordIter->frameData.fretCount});
-            reportAdjusted(myDiagnostics, frameLocation, "frame string count", chordIter->frameData.stringCount,
+            reportAdjusted(myDiagnostics, myLocation, "frame string count", chordIter->frameData.stringCount,
                            frame.frameStrings().value());
-            reportAdjusted(myDiagnostics, frameLocation, "frame fret count", chordIter->frameData.fretCount,
+            reportAdjusted(myDiagnostics, myLocation, "frame fret count", chordIter->frameData.fretCount,
                            frame.frameFrets().value());
             if (chordIter->frameData.unplayed.has_value())
             {
@@ -1866,7 +1867,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
             {
                 core::FirstFret firstFret{myPackContext};
                 firstFret.setValue(core::PositiveInteger{chordIter->frameData.firstFret});
-                reportAdjusted(myDiagnostics, frameLocation, "frame first fret", chordIter->frameData.firstFret,
+                reportAdjusted(myDiagnostics, myLocation, "frame first fret", chordIter->frameData.firstFret,
                                firstFret.value().value());
                 if (chordIter->frameData.firstFretText.has_value())
                 {
@@ -1888,8 +1889,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createHarmonyElements(int in
 
                 core::Fret fret{myPackContext};
                 fret.setValue(core::NonNegativeInteger{noteData.fretNumber});
-                reportAdjusted(myDiagnostics, frameLocation, "frame note fret", noteData.fretNumber,
-                               fret.value().value());
+                reportAdjusted(myDiagnostics, myLocation, "frame note fret", noteData.fretNumber, fret.value().value());
                 frameNote.setFret(std::move(fret));
 
                 if (noteData.isFingeringSpecified)
@@ -1991,7 +1991,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createFiguredBassElements()
             figuredBass.addFigure(std::move(figure));
         }
 
-        setId(figuredBassData.id, figuredBass, myDiagnostics, cursorLocation(myCursor));
+        setId(figuredBassData.id, figuredBass, myDiagnostics, myLocation);
         auto figuredBassEditorial = figuredBass.editorial();
         setEditorial(figuredBassData.level, figuredBassData.footnote, figuredBassEditorial);
         figuredBass.setEditorial(std::move(figuredBassEditorial));
@@ -2008,7 +2008,7 @@ std::vector<core::MusicDataChoice> DirectionWriter::createFiguredBassElements()
         {
             const core::PositiveDivisions duration{
                 core::Decimal{static_cast<double>(figuredBassData.durationTimeTicks)}};
-            reportAdjusted(myDiagnostics, cursorLocation(myCursor), "figured-bass duration",
+            reportAdjusted(myDiagnostics, myLocation, "figured-bass duration",
                            static_cast<double>(figuredBassData.durationTimeTicks), duration.value().value());
             figuredBass.setDuration(duration);
         }

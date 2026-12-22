@@ -88,6 +88,10 @@ class DirectionWriter
   private:
     const api::DirectionData &myDirectionData;
     const MeasureCursor myCursor;
+    // Where every report about the direction says it is: the direction's own staff and tick. The
+    // cursor can stand at an earlier note, when the direction is written there with an <offset>. The
+    // voice is left out, because the cursor's voice is only the one the direction is written next to.
+    const api::Location myLocation;
     const SpannerResolver &mySpannerResolver;
     core::PackContext &myPackContext;
     const Converter myConverter;

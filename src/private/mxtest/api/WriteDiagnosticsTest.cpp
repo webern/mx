@@ -283,6 +283,63 @@ TEST(writtenHarmonyFrameReportsItsValuesAtTheHarmony, WriteDiagnostics)
 
 T_END
 
+// A direction over the middle of a whole note, where no note starts or ends. Without an offset of its
+// own it is written before the note with an <offset> that reaches its tick. With one it is written at
+// its tick. Either way, each report about it is at the direction and not at the note, and does not name
+// a voice, although the direction has one.
+TEST(directionBetweenNotesIsReportedAtItsTick, WriteDiagnostics)
+{
+    for (const bool hasOffset : {false, true})
+    {
+        const int staffIndex = hasOffset ? 0 : 1;
+        auto score = writeDiagnosticsScore(1);
+        auto &staves = score.parts.front().measures.front().staves;
+        staves.push_back(staves.front());
+        auto &direction = staves.at(static_cast<size_t>(staffIndex)).directions.emplace_back();
+        direction.tickTimePosition = 20;
+        direction.voice = 1;
+        if (hasOffset)
+        {
+            direction.offset = 3;
+        }
+        direction.id = Id{"1 direction"};
+        direction.directionTypes.emplace_back(DirectionChoice{WedgeStart{}});
+        direction.isSoundDataSpecified = true;
+        auto &swing = direction.soundData.swing.emplace();
+        swing.isStraight = false;
+        swing.ratioFirst = 0;
+        swing.ratioSecond = 1;
+        direction.chords.emplace_back().root = Step::unspecified;
+        auto &figuredBass = direction.figuredBasses.emplace_back();
+        figuredBass.id = Id{"1 bass"};
+        figuredBass.figures.emplace_back().figureNumber = "6";
+
+        const auto diagnostics = writeDiagnostics(score);
+        const std::vector<std::string> expected{
+            "wedge start has no matching stop",           "id \"1 direction\" is not a valid id; using \"direction\"",
+            "wedge type is unspecified; using crescendo", "swing first 0 is out of range; using 1",
+            "harmony root-step is unspecified; using C",  "id \"1 bass\" is not a valid id; using \"bass\"",
+        };
+        REQUIRE(diagnostics.all().size() == expected.size());
+        for (size_t i = 0; i < expected.size(); ++i)
+        {
+            const auto &diagnostic = diagnostics.all()[i];
+            CHECK_EQUAL(expected[i], diagnostic.message);
+            CHECK_EQUAL(0, diagnostic.location.partIndex);
+            CHECK_EQUAL(0, diagnostic.location.measureIndex);
+            CHECK_EQUAL(staffIndex, diagnostic.location.staffIndex);
+            CHECK_EQUAL(-1, diagnostic.location.voiceIndex);
+            CHECK_EQUAL(20, diagnostic.location.tickTimePosition);
+        }
+
+        const mxtest::WrittenXml xml{writeDiagnosticsXml(score)};
+        CHECK(xml.findWithText("offset", {{"sound", "yes"}}, "20").has_value() == !hasOffset);
+        CHECK(xml.findWithText("offset", {}, "3").has_value() == hasOffset);
+    }
+}
+
+T_END
+
 TEST(outOfRangeSwingRatioIsClamped, WriteDiagnostics)
 {
     auto score = writeDiagnosticsScore(1);
