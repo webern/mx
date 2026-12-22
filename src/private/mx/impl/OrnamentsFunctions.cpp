@@ -280,6 +280,9 @@ void OrnamentsFunctions::parseOrnament(const core::OrnamentsGroupChoice &choiceO
         case 2:
             outMark.markType = api::MarkType::tremoloSingleTwo;
             break;
+        case 3:
+            outMark.markType = api::MarkType::tremoloSingleThree;
+            break;
         case 4:
             outMark.markType = api::MarkType::tremoloSingleFour;
             break;
@@ -296,10 +299,10 @@ void OrnamentsFunctions::parseOrnament(const core::OrnamentsGroupChoice &choiceO
             outMark.markType = api::MarkType::tremoloSingleEight;
             break;
         default: {
-            // Three slashes, the customary one-note tremolo. Reached by a count of 0, which is a
-            // legal but degenerate single-type tremolo that would draw nothing -- an unmeasured
-            // tremolo is also written with a count of 0, but says so with type="unmeasured" and is
-            // handled above.
+            // MusicXML allows a one-note tremolo with a count of 0, but it would not draw any
+            // slashes and there is no MarkType for it. Use three slashes, the customary number,
+            // and report the change. An unmeasured tremolo also has a count of 0, but it has
+            // type="unmeasured" and is handled above.
             outMark.markType = api::MarkType::tremoloSingleThree;
             auto location = measureLocation(myCursor);
             location.staffIndex = myCursor.staffIndex;

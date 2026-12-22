@@ -717,9 +717,9 @@ void generatedScoreAddMarks(mx::api::NoteData &note, const GeneratedScoreVoiceCo
     }
     if (context.tremolo && event.ticks >= kGeneratedScoreTicksPerQuarter * 2)
     {
-        // Strings play measured sixteenths; drums roll. Three slashes, the
-        // usual roll, would be closer, but mx reports a warning when it reads
-        // them back, which would add work to every read of this score.
+        // Strings play measured sixteenths; drums roll. Three slashes are more
+        // usual for a roll, but changing the count would change the score that
+        // is measured.
         generatedScoreAddMark(note, family == GeneratedScoreFamily::strings ? MarkType::tremoloSingleTwo
                                                                             : MarkType::tremoloSingleFour);
     }
