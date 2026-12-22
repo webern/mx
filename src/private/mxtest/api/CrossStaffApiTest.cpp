@@ -610,8 +610,8 @@ inline std::string dynamicPlacesOf(const ScoreData &inScore)
 }
 
 // The notes, dynamics and moves of the first measure in the order they are written. A note is n, g
-// or r as in voicesOf, then its step and the number in its <staff>. A dynamic is its name and the
-// number in its <staff>. back and fwd are <backup> and <forward>.
+// or r as in voicesOf, then its step and the number in its <staff>, then + when it has a <chord/>. A
+// dynamic is its name and the number in its <staff>. back and fwd are <backup> and <forward>.
 inline std::string writtenOrder(const ScoreData &inScore)
 {
     const std::string xml = mxtest::toXml(inScore);
@@ -631,6 +631,7 @@ inline std::string writtenOrder(const ScoreData &inScore)
             token = element.child("rest") ? "r" : element.child("grace") ? "g" : "n";
             token += element.child("pitch").child_value("step");
             token += element.child_value("staff");
+            token += element.child("chord") ? "+" : "";
         }
         else if (name == "direction")
         {
@@ -693,7 +694,7 @@ TEST(graceRunOnBothStaves, CrossStaff)
     const auto measure = shortGrace("C", 2, 1) + shortGrace("D", 1, 1) + shortGrace("E", 2, 1) +
                          shortGrace("G", 1, 1, true) + shortNote("A", 1, 1, 4) + shortMove("backup", 4) +
                          shortNote("", 2, 2, 4);
-    checkMeasure(measure, "1:[gC2 gD gE2 gG nA] 2:[r]", "gC2 gD1 gE2 gG1 nA1 back r2");
+    checkMeasure(measure, "1:[gC2 gD gE2 gG nA] 2:[r]", "gC2 gD1 gE2 gG1+ nA1 back r2");
 
     const auto score = readMeasure(measure);
     const auto &notes = score.parts.at(0).measures.at(0).staves.at(0).voices.begin()->second.notes;
@@ -727,10 +728,10 @@ TEST(graceChordsInARowOnBothStavesStay, CrossStaff)
     using namespace crossStaffApiTest;
     const auto measure = shortGrace("C", 2, 1) + shortGrace("E", 2, 1, true) + shortGrace("D", 1, 1) +
                          shortGrace("F", 1, 1, true) + shortNote("A", 1, 1, 4);
-    checkMeasure(measure, "1:[gD gF nA] 2:[gC gE]", "gD1 gF1 nA1 back gC2 gE2");
+    checkMeasure(measure, "1:[gD gF nA] 2:[gC gE]", "gD1 gF1+ nA1 back gC2 gE2+");
 
     // a single grace note before the chords stays with them
-    checkMeasure(shortGrace("B", 2, 1) + measure, "1:[gD gF nA] 2:[gB gC gE]", "gD1 gF1 nA1 back gB2 gC2 gE2");
+    checkMeasure(shortGrace("B", 2, 1) + measure, "1:[gD gF nA] 2:[gB gC gE]", "gD1 gF1+ nA1 back gB2 gC2 gE2+");
 }
 
 T_END;
@@ -743,9 +744,9 @@ TEST(graceChordsThatDoNotJoinLeadIntoOtherStaff, CrossStaff)
     const auto firstChord = shortGrace("C", 2, 1) + shortGrace("E", 2, 1, true);
     checkMeasure(firstChord + shortGrace("B", 1, 1) + shortGrace("D", 2, 1) + shortGrace("F", 2, 1, true) +
                      shortNote("A", 1, 1, 4),
-                 "1:[gC2 gE2 gB gD2 gF2 nA]", "gC2 gE2 gB1 gD2 gF2 nA1");
+                 "1:[gC2 gE2 gB gD2 gF2 nA]", "gC2 gE2+ gB1 gD2 gF2+ nA1");
     checkMeasure(firstChord + shortGrace("D", 2, 1) + shortGrace("F", 2, 1, true) + shortNote("A", 1, 1, 4),
-                 "1:[gC2 gE2 gD2 gF2 nA]", "gC2 gE2 gD2 gF2 nA1");
+                 "1:[gC2 gE2 gD2 gF2 nA]", "gC2 gE2+ gD2+ gF2+ nA1");
 }
 
 T_END;
@@ -763,7 +764,7 @@ TEST(graceNoteThatEndsPreviousNoteStays, CrossStaff)
     checkMeasure(before + shortGrace("B", 1, 1, false, previous) + shortGrace("D", 1, 1) + after,
                  "1:[nC gB gD] 1:[nF] 2:[nE]", "nC1 gB1 gD1 back nF1 back nE2");
     checkMeasure(before + shortGrace("B", 1, 1, false, previous) + shortGrace("D", 1, 1, true, previous) + after,
-                 "1:[nC gB gD] 1:[nF] 2:[nE]", "nC1 gB1 gD1 back nF1 back nE2");
+                 "1:[nC gB gD] 1:[nF] 2:[nE]", "nC1 gB1 gD1+ back nF1 back nE2");
 }
 
 T_END;
