@@ -285,14 +285,19 @@ T_END
 
 // A direction over the middle of a whole note, where no note starts or ends. Without an offset of its
 // own it is written before the note with an <offset> that reaches its tick. With one it is written at
-// its tick. Either way, each report about it is at the direction and not at the note.
+// its tick. Either way, each report about it is at the direction and not at the note, and does not name
+// a voice, although the direction has one.
 TEST(directionBetweenNotesIsReportedAtItsTick, WriteDiagnostics)
 {
     for (const bool hasOffset : {false, true})
     {
+        const int staffIndex = hasOffset ? 0 : 1;
         auto score = writeDiagnosticsScore(1);
-        auto &direction = score.parts.front().measures.front().staves.front().directions.emplace_back();
+        auto &staves = score.parts.front().measures.front().staves;
+        staves.push_back(staves.front());
+        auto &direction = staves.at(static_cast<size_t>(staffIndex)).directions.emplace_back();
         direction.tickTimePosition = 20;
+        direction.voice = 1;
         if (hasOffset)
         {
             direction.offset = 3;
@@ -322,7 +327,7 @@ TEST(directionBetweenNotesIsReportedAtItsTick, WriteDiagnostics)
             CHECK_EQUAL(expected[i], diagnostic.message);
             CHECK_EQUAL(0, diagnostic.location.partIndex);
             CHECK_EQUAL(0, diagnostic.location.measureIndex);
-            CHECK_EQUAL(0, diagnostic.location.staffIndex);
+            CHECK_EQUAL(staffIndex, diagnostic.location.staffIndex);
             CHECK_EQUAL(-1, diagnostic.location.voiceIndex);
             CHECK_EQUAL(20, diagnostic.location.tickTimePosition);
         }

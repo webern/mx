@@ -212,7 +212,9 @@ class SpannerEventCollector
     void addDirection(const api::DirectionData &inDirection)
     {
         myCurrentNoteTag = nullptr;
-        myLocation.voiceIndex = inDirection.voice;
+        // A direction belongs to a staff and not to a voice. DirectionData::voice is the number in its
+        // <voice> element, not an index.
+        myLocation.voiceIndex = -1;
         myLocation.tickTimePosition = inDirection.tickTimePosition;
 
         for (const auto &choice : inDirection.directionTypes)
