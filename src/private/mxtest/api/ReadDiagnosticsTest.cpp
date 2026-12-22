@@ -324,6 +324,25 @@ TEST(snappedOctaveShiftAndTremoloAreReported, ReadDiagnostics)
 
 T_END
 
+TEST(threeSlashTremoloReportsNothing, ReadDiagnostics)
+{
+    const auto read = readDiagnostics(readDiagnosticsScore(
+        readDiagnosticsScorePart("P1"),
+        readDiagnosticsPart("P1", "<attributes><divisions>1</divisions></attributes>"
+                                  "<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration>"
+                                  "<notations><ornaments><tremolo type=\"single\">3</tremolo></ornaments>"
+                                  "</notations></note>")));
+    REQUIRE(read.ok);
+    CHECK(read.diagnostics.all().empty());
+    const auto &notes = read.score.parts.at(0).measures.at(0).staves.at(0).voices.at(0).notes;
+    REQUIRE(notes.size() == 1);
+    const auto &marks = notes.at(0).noteAttachmentData.marks;
+    REQUIRE(marks.size() == 1);
+    CHECK(MarkType::tremoloSingleThree == marks.at(0).markType);
+}
+
+T_END
+
 TEST(cleanDocumentReportsNothing, ReadDiagnostics)
 {
     const auto read = readDiagnostics(readDiagnosticsScore(
