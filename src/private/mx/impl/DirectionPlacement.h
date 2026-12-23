@@ -28,7 +28,8 @@
 // direction with an <offset> goes to the end of the staff, after the last note, where a <backup> or
 // <forward> can reach any tick. A direction without an <offset> goes to the first pass instead, at
 // the last note there that starts before its tick, and DirectionWriter gives it an <offset> that
-// reaches the tick. If the first pass does not have such a note, it goes to the end of the staff.
+// reaches the tick. If the first pass does not have such a note, it goes to the end of the staff. So
+// does a direction with a figured bass, because a <figured-bass> cannot have an <offset>.
 //
 // Grace notes do not take up time, so a run of grace notes and the main note after it share a tick.
 // A slot also says how many grace groups of its pass at its tick are written before the direction.
@@ -99,8 +100,9 @@ struct DirectionSlot
     std::size_t pass = 0;
 
     // Where the write position stands when the direction is written. This is the direction's own
-    // tick, except for a direction without an <offset> that no pass reaches: it is written at the
-    // note that holds through its tick, and DirectionWriter adds an <offset> that reaches the tick.
+    // tick, except for a direction that no pass reaches and that can be given an <offset>: it is
+    // written at the note that holds through its tick, and DirectionWriter adds an <offset> that
+    // reaches the tick.
     int tick = 0;
 
     // How many grace groups of the pass at tick are written before the direction.

@@ -483,4 +483,44 @@ TEST(figuredBassEqualityCoversPositionAndPrint, FiguredBassApi)
 
 T_END;
 
+// A <figured-bass> cannot have an <offset>, so one at a tick in the middle of a note is written where
+// a <backup> reaches that tick. Text in the same direction is written there too, and does not need an
+// <offset> either.
+TEST(figuredBassInTheMiddleOfANoteKeepsItsTick, FiguredBassApi)
+{
+    FiguredBassData fb{};
+    FigureData figure{};
+    figure.figureNumber = "6";
+    fb.figures.push_back(figure);
+
+    for (const bool hasWords : {false, true})
+    {
+        auto score = makeScoreWithFiguredBass(fb);
+        auto &staff = score.parts.front().measures.front().staves.front();
+        auto &direction = staff.directions.front();
+        direction.tickTimePosition = 2;
+        if (hasWords)
+        {
+            WordsData words{};
+            words.text = "tasto solo";
+            direction.directionTypes.emplace_back(DirectionChoice{std::vector<WordsChoice>{WordsChoice{words}}});
+        }
+
+        const auto xml = mxtest::toXml(score);
+        CHECK(xml.find("<offset") == std::string::npos);
+
+        const auto readBack = fromXml(xml);
+        const auto &directions = readBack.parts.front().measures.front().staves.front().directions;
+        REQUIRE(directions.size() == (hasWords ? 2u : 1u));
+        for (const auto &readDirection : directions)
+        {
+            CHECK_EQUAL(2, readDirection.tickTimePosition);
+        }
+        REQUIRE(firstFiguredBass(readBack) != nullptr);
+        CHECK(fb == *firstFiguredBass(readBack));
+    }
+}
+
+T_END;
+
 #endif

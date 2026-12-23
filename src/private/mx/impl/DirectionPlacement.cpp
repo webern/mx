@@ -362,8 +362,9 @@ static DirectionSlot directionPlacementChooseTick(const api::DirectionData &inDi
     }
 
     // Without an <offset> of its own, the direction can take one that reaches its tick, so it does not
-    // need to go to the end of the staff.
-    if (!inDirection.offset.has_value() && inFirstPass == 0 && !inPasses.empty())
+    // need to go to the end of the staff. MusicXML does not allow an <offset> in a <figured-bass>, so
+    // a direction with a figured bass cannot do this.
+    if (!inDirection.offset.has_value() && inDirection.figuredBasses.empty() && inFirstPass == 0 && !inPasses.empty())
     {
         const auto before = directionPlacementTickBefore(inPasses.front(), tick);
         if (before.has_value())
