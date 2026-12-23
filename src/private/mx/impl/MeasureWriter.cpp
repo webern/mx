@@ -528,6 +528,13 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
     const int numVoices = static_cast<int>(inStaff.voices.size());
     const int staffIndex = myCursorState.getCursor().staffIndex;
 
+    // A figured bass at the end of the staff before this one does not delay the first one here.
+    if (myFiguredBassTicks > 0)
+    {
+        myPropertiesWriter->flushBuffer();
+        separateFiguredBasses();
+    }
+
     // The staff's clef and staff-details changes, in tick order, and which of them are written. A
     // change is written at a note start or in a gap of the first pass that reaches its tick, so a
     // change held under notes does not hold back a later one; the reader puts them in tick order
@@ -764,6 +771,10 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
                 numVoices, voice.second.label};
             myOutMeasure.addMusicData(core::MusicDataChoice::note(writer.getNote(isStartOfChord)));
             advanceCursorIfNeeded(apiNote, noteIter, noteEnd);
+            if (!apiNote.isGrace)
+            {
+                myFiguredBassTicks = 0;
+            }
             myPreviousCursor = myCursorState.getCursor();
             isFirstNote = false;
 
@@ -883,6 +894,7 @@ void MeasureWriter::backup(const int inTicks)
     myOutMeasure.addMusicData(core::MusicDataChoice::backup(std::move(b)));
     myCursorState.advanceTickTimePosition(-1 * safeTickAmount);
     ++myBackupCount;
+    myFiguredBassTicks = 0;
 }
 
 void MeasureWriter::forward(const int ticks)
@@ -891,6 +903,7 @@ void MeasureWriter::forward(const int ticks)
     f.setDuration(core::PositiveDivisions{core::Decimal{static_cast<double>(ticks)}});
     myOutMeasure.addMusicData(core::MusicDataChoice::forward(std::move(f)));
     myCursorState.advanceTickTimePosition(ticks);
+    myFiguredBassTicks = 0;
 }
 
 bool MeasureWriter::isAdvanceNeeded(const api::NoteData &currentNote, const NoteIter &inIter, const NoteIter &inEnd)
@@ -1052,6 +1065,10 @@ void MeasureWriter::writeDirectionsAtStaffEnd(const std::vector<SlottedDirection
     for (const auto &direction : inDirections)
     {
         moveTo(direction.tick);
+        if (myFiguredBassTicks > 0 && isFiguredBassWritten(*direction.direction))
+        {
+            separateFiguredBasses();
+        }
         addDirection(direction);
     }
 
@@ -1080,6 +1097,47 @@ void MeasureWriter::addDirection(const SlottedDirection &inDirection)
     for (auto &mdc : mdcSet)
     {
         myOutMeasure.addMusicData(std::move(mdc));
+    }
+    countFiguredBassTicks(inDirectionData);
+}
+
+void MeasureWriter::separateFiguredBasses()
+{
+    if (cursor().tickTimePosition > 0)
+    {
+        backup(1);
+        forward(1);
+    }
+    else
+    {
+        forward(1);
+        backup(1);
+    }
+}
+
+void MeasureWriter::countFiguredBassTicks(const api::DirectionData &inDirection)
+{
+    for (const auto &figuredBass : inDirection.figuredBasses)
+    {
+        if (figuredBass.figures.empty())
+        {
+            continue;
+        }
+
+        const int tick = std::max(inDirection.tickTimePosition, 0);
+        const int writtenTick = cursor().tickTimePosition + myFiguredBassTicks;
+        if (writtenTick != tick)
+        {
+            auto location = cursorLocation(cursor());
+            location.voiceIndex = -1;
+            location.tickTimePosition = tick;
+            myScoreWriter.getDiagnostics().report(
+                api::Severity::warning, api::DiagnosticCode::valueAdjusted, location,
+                "a figured bass cannot be written at its tick, because it follows one with a duration; it starts at "
+                "tick " +
+                    std::to_string(writtenTick));
+        }
+        myFiguredBassTicks += std::max(figuredBass.durationTimeTicks, 0);
     }
 }
 

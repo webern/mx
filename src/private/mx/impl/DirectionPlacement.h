@@ -30,6 +30,12 @@
 // the last note there that starts before its tick, and DirectionWriter gives it an <offset> that
 // reaches the tick. If the first pass does not have such a note, it goes to the end of the staff.
 //
+// A <figured-bass> cannot have an <offset>. MusicXML has another way to place one in the middle of a
+// note: several figured basses are written before the note, and each one starts when the <duration>
+// of the one before it ends. So when a note does not start at its tick, a direction with a figured bass
+// is written with the figured basses whose durations reach its tick, in whichever pass they are. If
+// there are not any, it does not take an <offset> but goes to the end of the staff.
+//
 // Grace notes do not take up time, so a run of grace notes and the main note after it share a tick.
 // A slot also says how many grace groups of its pass at its tick are written before the direction.
 // A grace group is a grace note on its own or a grace chord. The rules for grace notes, each with
@@ -100,7 +106,8 @@ struct DirectionSlot
 
     // Where the write position stands when the direction is written. This is the direction's own
     // tick, except for a direction without an <offset> that no pass reaches: it is written at the
-    // note that holds through its tick, and DirectionWriter adds an <offset> that reaches the tick.
+    // note that holds through its tick, and DirectionWriter adds an <offset> that reaches the tick. A
+    // figured bass is only written there when the durations of the ones before it reach the tick.
     int tick = 0;
 
     // How many grace groups of the pass at tick are written before the direction.
@@ -114,6 +121,12 @@ struct DirectionSlot
 // describes. inPasses are the passes that makeVoicePasses gives the staff.
 std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData> &inDirections,
                                            const std::vector<VoicePass> &inPasses);
+
+// True when the direction has a figured bass that is written. One without figures is not.
+bool isFiguredBassWritten(const api::DirectionData &inDirection);
+
+// The durations of the figured basses that the direction writes, added up.
+int figuredBassTicks(const api::DirectionData &inDirection);
 
 // True when inNote is a grace note that starts a grace group: a grace note on its own, or the first
 // note of a grace chord. inPrevious is the note written just before it, or nullptr.

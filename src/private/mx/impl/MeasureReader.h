@@ -98,6 +98,10 @@ class MeasureReader
 
     mutable std::optional<LastGraceNote> myLastGraceNote;
 
+    // The durations of the figured basses read since the last <backup>, <forward> or note that is not
+    // a grace note, added up. The next figured bass starts this long after the current tick.
+    mutable int myFiguredBassTicks = 0;
+
     // The notes of one staff between two <backup>s are split into voices by the text of their
     // <voice> element (see findVoiceBucket). A group is one such voice: the <voice> text that
     // named it, empty until a note names it, and the voice bucket its notes go into.

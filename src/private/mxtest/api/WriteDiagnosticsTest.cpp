@@ -286,7 +286,8 @@ T_END
 // A direction over the middle of a whole note, where no note starts or ends. Without an offset of its
 // own it is written before the note with an <offset> that reaches its tick. With one it is written at
 // its tick. Either way, each report about it is at the direction and not at the note, and does not name
-// a voice, although the direction has one.
+// a voice, although the direction has one. Only the direction with an offset has a figured bass, because
+// a figured bass on its own does not go before the note.
 TEST(directionBetweenNotesIsReportedAtItsTick, WriteDiagnostics)
 {
     for (const bool hasOffset : {false, true})
@@ -310,16 +311,20 @@ TEST(directionBetweenNotesIsReportedAtItsTick, WriteDiagnostics)
         swing.ratioFirst = 0;
         swing.ratioSecond = 1;
         direction.chords.emplace_back().root = Step::unspecified;
-        auto &figuredBass = direction.figuredBasses.emplace_back();
-        figuredBass.id = Id{"1 bass"};
-        figuredBass.figures.emplace_back().figureNumber = "6";
-
-        const auto diagnostics = writeDiagnostics(score);
-        const std::vector<std::string> expected{
+        std::vector<std::string> expected{
             "wedge start has no matching stop",           "id \"1 direction\" is not a valid id; using \"direction\"",
             "wedge type is unspecified; using crescendo", "swing first 0 is out of range; using 1",
-            "harmony root-step is unspecified; using C",  "id \"1 bass\" is not a valid id; using \"bass\"",
+            "harmony root-step is unspecified; using C",
         };
+        if (hasOffset)
+        {
+            auto &figuredBass = direction.figuredBasses.emplace_back();
+            figuredBass.id = Id{"1 bass"};
+            figuredBass.figures.emplace_back().figureNumber = "6";
+            expected.push_back("id \"1 bass\" is not a valid id; using \"bass\"");
+        }
+
+        const auto diagnostics = writeDiagnostics(score);
         REQUIRE(diagnostics.all().size() == expected.size());
         for (size_t i = 0; i < expected.size(); ++i)
         {
