@@ -565,6 +565,59 @@ TEST(figuredBassDurationsPlaceChangesUnderANote, FiguredBassApi)
 
 T_END;
 
+// The figures change under the second note of voice 2, which no other voice has a note for. They stay
+// before that note, so a note of their own staff follows them.
+TEST(figuredBassDurationsPlaceChangesInALaterVoice, FiguredBassApi)
+{
+    auto score = figuredBassScoreUnderWholeNote({{8, "6", 4}, {12, "5", 4}}, 0);
+    auto &voices = score.parts.front().measures.front().staves.front().voices;
+    auto note = voices.at(0).notes.front();
+    note.durationData.durationTimeTicks = 8;
+    note.durationData.durationName = DurationName::half;
+    voices[1].notes.push_back(note);
+    note.tickTimePosition = 8;
+    voices[1].notes.push_back(note);
+
+    const auto xml = mxtest::toXml(score);
+    CHECK_EQUAL("note backup note figured-bass figured-bass note backup note ", figuredBassMeasureElements(xml));
+    CHECK_EQUAL("8:6 12:5 ", figuredBassTicksOfStaff(fromXml(xml), 0));
+}
+
+T_END;
+
+// Voice 2 ends before the figures change under voice 1's note. They stay before voice 1's note.
+TEST(figuredBassDurationsAreUsedBeforeTheEndOfAVoice, FiguredBassApi)
+{
+    auto score = figuredBassScoreUnderWholeNote({{0, "6", 8}, {8, "5", 8}}, 0);
+    auto &voices = score.parts.front().measures.front().staves.front().voices;
+    auto note = voices.at(0).notes.front();
+    note.durationData.durationTimeTicks = 4;
+    note.durationData.durationName = DurationName::quarter;
+    voices[1].notes.push_back(note);
+
+    const auto xml = mxtest::toXml(score);
+    CHECK_EQUAL(0, figuredBassMeasureElements(xml).find("figured-bass figured-bass note backup note "));
+    CHECK_EQUAL("0:6 8:5 ", figuredBassTicksOfStaff(fromXml(xml), 0));
+}
+
+T_END;
+
+// The duration of a figured bass on a staff without notes does not count for the next staff.
+TEST(figuredBassDurationsEndWithTheStaff, FiguredBassApi)
+{
+    auto score = figuredBassScoreUnderWholeNote({{0, "6", 8}}, 0);
+    auto &staves = score.parts.front().measures.front().staves;
+    staves.at(1).directions = staves.at(0).directions;
+    staves.at(1).directions.front().figuredBasses.front().figures.front().figureNumber = "5";
+    staves.at(0).voices.clear();
+
+    const auto readBack = fromXml(mxtest::toXml(score));
+    CHECK_EQUAL("0:6 ", figuredBassTicksOfStaff(readBack, 0));
+    CHECK_EQUAL("0:5 ", figuredBassTicksOfStaff(readBack, 1));
+}
+
+T_END;
+
 // When the durations do not reach its tick, or there are not any, a <backup> after the note does. A
 // <figured-bass> cannot have an <offset>.
 TEST(figuredBassInTheMiddleOfANoteKeepsItsTick, FiguredBassApi)

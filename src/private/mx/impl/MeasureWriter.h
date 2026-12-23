@@ -185,6 +185,10 @@ class MeasureWriter
     // Adds a direction's elements to the measure at the write position, which is at its slot's tick.
     void addDirection(const SlottedDirection &inDirection);
 
+    // Moves the write position away from its tick and back, so that the next figured bass starts at the
+    // write position and not when the one before it ends.
+    void separateFiguredBasses();
+
     // Adds the durations of the figured basses that inDirection just wrote to myFiguredBassTicks, and
     // reports each one that a reader will not find at the direction's tick.
     void countFiguredBassTicks(const api::DirectionData &inDirection);

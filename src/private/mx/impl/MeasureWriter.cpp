@@ -528,6 +528,13 @@ void MeasureWriter::writeVoices(const api::StaffData &inStaff)
     const int numVoices = static_cast<int>(inStaff.voices.size());
     const int staffIndex = myCursorState.getCursor().staffIndex;
 
+    // A figured bass at the end of the staff before this one does not delay the first one here.
+    if (myFiguredBassTicks > 0)
+    {
+        myPropertiesWriter->flushBuffer();
+        separateFiguredBasses();
+    }
+
     // The staff's clef and staff-details changes, in tick order, and which of them are written. A
     // change is written at a note start or in a gap of the first pass that reaches its tick, so a
     // change held under notes does not hold back a later one; the reader puts them in tick order
@@ -1060,18 +1067,7 @@ void MeasureWriter::writeDirectionsAtStaffEnd(const std::vector<SlottedDirection
         moveTo(direction.tick);
         if (myFiguredBassTicks > 0 && isFiguredBassWritten(*direction.direction))
         {
-            // This figured bass would start when the one before it ends. Moving away from the tick and
-            // back makes it start at the tick.
-            if (direction.tick > 0)
-            {
-                backup(1);
-                forward(1);
-            }
-            else
-            {
-                forward(1);
-                backup(1);
-            }
+            separateFiguredBasses();
         }
         addDirection(direction);
     }
@@ -1103,6 +1099,20 @@ void MeasureWriter::addDirection(const SlottedDirection &inDirection)
         myOutMeasure.addMusicData(std::move(mdc));
     }
     countFiguredBassTicks(inDirectionData);
+}
+
+void MeasureWriter::separateFiguredBasses()
+{
+    if (cursor().tickTimePosition > 0)
+    {
+        backup(1);
+        forward(1);
+    }
+    else
+    {
+        forward(1);
+        backup(1);
+    }
 }
 
 void MeasureWriter::countFiguredBassTicks(const api::DirectionData &inDirection)

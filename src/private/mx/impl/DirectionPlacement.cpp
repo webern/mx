@@ -449,6 +449,69 @@ static DirectionSlot directionPlacementChoosePositioned(const api::DirectionData
     return slot;
 }
 
+// The tick at which a figured bass starts when it is written at inSlot, after the directions that are
+// already there. inSlots are the slots of the first directions of the list.
+static int directionPlacementFiguredBassTick(const DirectionSlot &inSlot,
+                                             const std::vector<api::DirectionData> &inDirections,
+                                             const std::vector<DirectionSlot> &inSlots)
+{
+    int tick = inSlot.tick;
+    for (std::size_t index = 0; index < inSlots.size(); ++index)
+    {
+        if (inSlots.at(index).pass == inSlot.pass && inSlots.at(index).tick == inSlot.tick)
+        {
+            tick += figuredBassTicks(inDirections.at(index));
+        }
+    }
+    return tick;
+}
+
+// The slot for the direction after the ones that have inSlots, which has a figured bass. inSlot is the
+// one it would have without the figured bass. A figured bass belongs to the note after it, so inSlot is
+// kept when a note starts there. If not, the direction joins the earlier figured basses whose durations
+// reach its tick, in the passes from inFirstPass on, because they are written before a note. If there
+// are not any, inSlot is kept when the figured bass starts at its tick there, and the direction goes to
+// the end of the staff when it does not.
+static DirectionSlot directionPlacementMoveFiguredBass(const DirectionSlot &inSlot,
+                                                       const std::vector<api::DirectionData> &inDirections,
+                                                       const std::vector<DirectionSlot> &inSlots,
+                                                       const std::vector<VoicePass> &inPasses, std::size_t inFirstPass)
+{
+    const auto &direction = inDirections.at(inSlots.size());
+    const int tick = directionPlacementTick(direction);
+    const auto isNoteAt = [&](const DirectionSlot &inPlace) {
+        const auto &notes = inPasses.at(inPlace.pass).notes();
+        return std::any_of(notes.cbegin(), notes.cend(), [&](const api::NoteData &inNote) {
+            return !inNote.isGrace && inNote.tickTimePosition == inPlace.tick;
+        });
+    };
+
+    const bool isAtTick =
+        inSlot.pass < inPasses.size() && directionPlacementFiguredBassTick(inSlot, inDirections, inSlots) == tick;
+    if (isAtTick && isNoteAt(inSlot))
+    {
+        return inSlot;
+    }
+
+    // An <offset> of the direction's own counts from its tick, so the direction has to be written there.
+    if (!direction.offset.has_value())
+    {
+        for (std::size_t index = 0; index < inSlots.size(); ++index)
+        {
+            const auto &slot = inSlots.at(index);
+            if (slot.pass >= inFirstPass && slot.pass < inPasses.size() && slot.tick < tick &&
+                figuredBassTicks(inDirections.at(index)) > 0 && isNoteAt(slot) &&
+                directionPlacementFiguredBassTick(slot, inDirections, inSlots) == tick)
+            {
+                return DirectionSlot{slot.pass, slot.tick,
+                                     directionPlacementGraceCount(inPasses.at(slot.pass), slot.tick)};
+            }
+        }
+    }
+
+    return isAtTick ? inSlot : DirectionSlot{inPasses.size(), tick};
+}
+
 std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData> &inDirections,
                                            const std::vector<VoicePass> &inPasses)
 {
@@ -527,22 +590,11 @@ std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData>
             }
         }
 
-        // A figured bass is read after the durations of the figured basses written before it at the same
-        // place. When that is not its tick, it goes to the end of the staff.
-        if (!isPositioned.back() && slot.pass < inPasses.size() && isFiguredBassWritten(direction))
+        if (!isPositioned.back() && isFiguredBassWritten(direction))
         {
-            int figuredBassTick = slot.tick;
-            for (std::size_t earlier = 0; earlier < index; ++earlier)
-            {
-                if (slots.at(earlier).pass == slot.pass && slots.at(earlier).tick == slot.tick)
-                {
-                    figuredBassTick += figuredBassTicks(inDirections.at(earlier));
-                }
-            }
-            if (figuredBassTick != tick)
-            {
-                slot = DirectionSlot{inPasses.size(), tick, 0, slot.adjustment};
-            }
+            const auto adjustment = slot.adjustment;
+            slot = directionPlacementMoveFiguredBass(slot, inDirections, slots, inPasses, firstPass);
+            slot.adjustment = adjustment;
         }
 
         for (std::size_t earlier = 0; earlier < index; ++earlier)

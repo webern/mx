@@ -287,7 +287,7 @@ T_END
 // own it is written before the note with an <offset> that reaches its tick. With one it is written at
 // its tick. Either way, each report about it is at the direction and not at the note, and does not name
 // a voice, although the direction has one. Only the direction with an offset has a figured bass, because
-// a direction with a figured bass is never written before the note.
+// a figured bass on its own does not go before the note.
 TEST(directionBetweenNotesIsReportedAtItsTick, WriteDiagnostics)
 {
     for (const bool hasOffset : {false, true})

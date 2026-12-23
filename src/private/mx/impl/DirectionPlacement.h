@@ -32,9 +32,9 @@
 //
 // A <figured-bass> cannot have an <offset>. MusicXML has another way to place one in the middle of a
 // note: several figured basses are written before the note, and each one starts when the <duration>
-// of the one before it ends. A direction with a figured bass is written before the note when the
-// durations of the figured basses already there reach its tick. If they do not, it goes to the end of
-// the staff.
+// of the one before it ends. So when a note does not start at its tick, a direction with a figured bass
+// is written with the figured basses whose durations reach its tick, in whichever pass they are. If
+// there are not any, it does not take an <offset> but goes to the end of the staff.
 //
 // Grace notes do not take up time, so a run of grace notes and the main note after it share a tick.
 // A slot also says how many grace groups of its pass at its tick are written before the direction.
@@ -106,7 +106,8 @@ struct DirectionSlot
 
     // Where the write position stands when the direction is written. This is the direction's own
     // tick, except for a direction without an <offset> that no pass reaches: it is written at the
-    // note that holds through its tick, and DirectionWriter adds an <offset> that reaches the tick.
+    // note that holds through its tick, and DirectionWriter adds an <offset> that reaches the tick. A
+    // figured bass is only written there when the durations of the ones before it reach the tick.
     int tick = 0;
 
     // How many grace groups of the pass at tick are written before the direction.
