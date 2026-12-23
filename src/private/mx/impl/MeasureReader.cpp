@@ -243,6 +243,7 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
     myDirectionCountsAtLastNote.assign(myOutMeasureData.staves.size(), 0);
     myDirectionCountsAtLastElement.assign(myOutMeasureData.staves.size(), 0);
     myLastGraceNote.reset();
+    myFiguredBassTicks = 0;
     myVoiceGroups.clear();
     myNextVoiceBucket = 0;
     myMeasureStyleEvents.clear();
@@ -276,12 +277,14 @@ std::pair<api::MeasureData, std::optional<api::TransposeData>> MeasureReader::ge
         // current tick position in myCurrentCursor
         auto peekAheadAtNextNoteIter = iter + 1;
 
+        // A figured bass belongs to the note after it, and there can be other elements between the two.
+        //
         // stop at <backup>/<forward>: a note past a timeline jump can't chord with this one.
         // A duration that rounds to zero ticks moves nothing, so it does not separate the two.
         // MusicXML requires a positive duration here, but core repairs a non-positive one to a
         // value so small that it scales to zero ticks, and that note is still at this position.
-        while (mdc.isNote() && peekAheadAtNextNoteIter != endIter && !peekAheadAtNextNoteIter->isNote() &&
-               !isTimelineJump(*peekAheadAtNextNoteIter))
+        while ((mdc.isNote() || mdc.isFiguredBass()) && peekAheadAtNextNoteIter != endIter &&
+               !peekAheadAtNextNoteIter->isNote() && !isTimelineJump(*peekAheadAtNextNoteIter))
         {
             ++peekAheadAtNextNoteIter;
         }
@@ -532,6 +535,10 @@ void MeasureReader::parseNote(const core::Note &inMxNote, const core::Note *next
 
     myCurrentCursor.isBackupInProgress = false;
     impl::NoteReader noteReader{inMxNote};
+    if (!noteReader.getIsGrace())
+    {
+        myFiguredBassTicks = 0;
+    }
 
     // mx::core cannot hold a <staff> below 1 (an import clamps it and reports the repair), so the
     // only way to get a negative index here is a note without <staff>; it goes on staff 1.
@@ -955,6 +962,7 @@ void MeasureReader::parseBackup(const core::Backup &inMxBackup) const
     }
 
     myCurrentCursor.isBackupInProgress = true;
+    myFiguredBassTicks = 0;
 
     // a chord cannot straddle a timeline jump
     myPreviousNoteBucketStaffIndex = -1;
@@ -981,6 +989,8 @@ void MeasureReader::parseForward(const core::Forward &inMxForward) const
     // children are deliberately not read here either. The writer regenerates whatever
     // <forward>/<backup> the tick math requires; it never has one to carry a voice/staff value
     // forward from, so a source's <forward>/<backup> voice/staff is expected to not round-trip.
+    myFiguredBassTicks = 0;
+
     // a chord cannot straddle a timeline jump
     myPreviousNoteBucketStaffIndex = -1;
     myLastGraceNote.reset();
@@ -1369,10 +1379,13 @@ void MeasureReader::parseFiguredBass(const core::FiguredBass &inMxFiguredBass, c
     figuredBass.level = impl::getLevel(inMxFiguredBass.editorial());
     figuredBass.footnote = impl::getFootnote(inMxFiguredBass.editorial());
 
+    // Several figured basses before one note are the changes of figures under it. Each one starts when
+    // the <duration> of the one before it ends.
     auto direction = api::DirectionData{};
-    direction.tickTimePosition = myCurrentCursor.tickTimePosition;
+    direction.tickTimePosition = myCurrentCursor.tickTimePosition + myFiguredBassTicks;
     direction.placement = api::Placement::below;
     direction.isStaffValueSpecified = true;
+    myFiguredBassTicks += std::max(figuredBass.durationTimeTicks, 0);
 
     if (nextNotePtr)
     {

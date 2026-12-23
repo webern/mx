@@ -90,7 +90,10 @@ class FiguredBassData
     // parentheses around the whole figured-bass group. unspecified means the attribute is absent
     // (MusicXML treats absent as "no").
     Bool parentheses;
-    // The optional <duration>, in ticks. A value less than 0 means 'unspecified' (no duration child).
+    // How long the figures last, in ticks (the optional <duration>). A value less than 0 means
+    // 'unspecified' (no duration child). When the figures change under one long note, give each
+    // figured bass a duration that lasts until the next one. MusicXML does not have another way to say
+    // when they change, so other programs may put a figured bass in the wrong place without it.
     int durationTimeTicks;
 
     // The <figured-bass> element's id attribute (see Id.h).

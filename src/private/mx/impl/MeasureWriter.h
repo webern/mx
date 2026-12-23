@@ -124,6 +124,10 @@ class MeasureWriter
     // How many <backup> elements the measure has so far.
     int myBackupCount = 0;
 
+    // The durations of the figured basses written since the write position last moved, added up. The
+    // next figured bass starts this long after the write position.
+    int myFiguredBassTicks = 0;
+
     // Which of the measure's barlines are written, by index in MeasureData::barlines.
     std::vector<bool> myIsBarlineWritten;
 
@@ -180,6 +184,10 @@ class MeasureWriter
 
     // Adds a direction's elements to the measure at the write position, which is at its slot's tick.
     void addDirection(const SlottedDirection &inDirection);
+
+    // Adds the durations of the figured basses that inDirection just wrote to myFiguredBassTicks, and
+    // reports each one that a reader will not find at the direction's tick.
+    void countFiguredBassTicks(const api::DirectionData &inDirection);
 
     // Writes the middle barlines that no pass reached, each at its own tick, after the last staff.
     void writeUnreachedMiddleBarlines();

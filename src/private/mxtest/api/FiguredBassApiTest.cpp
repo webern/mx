@@ -6,6 +6,8 @@
 #ifdef MX_COMPILE_API_TESTS
 
 #include "cpul/cpulTestHarness.h"
+#include "mx/api/Diagnostics.h"
+#include "mx/api/MusicXml.h"
 #include "mx/api/ScoreData.h"
 #include "mxpugi/mxpugi.hpp"
 #include "mxtest/api/RoundTrip.h"
@@ -483,42 +485,131 @@ TEST(figuredBassEqualityCoversPositionAndPrint, FiguredBassApi)
 
 T_END;
 
-// A <figured-bass> cannot have an <offset>, so one at a tick in the middle of a note is written where
-// a <backup> reaches that tick. Text in the same direction is written there too, and does not need an
-// <offset> either.
-TEST(figuredBassInTheMiddleOfANoteKeepsItsTick, FiguredBassApi)
+// One whole note on each of two staves, and the given figured basses on one of the staves, each at its
+// own tick. A quarter note is 4 ticks.
+struct FiguredBassAtTick
 {
-    FiguredBassData fb{};
-    FigureData figure{};
-    figure.figureNumber = "6";
-    fb.figures.push_back(figure);
+    int tick = 0;
+    std::string figureNumber;
+    int durationTimeTicks = -1;
+};
 
-    for (const bool hasWords : {false, true})
+static ScoreData figuredBassScoreUnderWholeNote(const std::vector<FiguredBassAtTick> &inFiguredBasses, size_t inStaff)
+{
+    auto score = makeScoreWithFiguredBass(FiguredBassData{});
+    auto &staves = score.parts.front().measures.front().staves;
+    staves.front().directions.clear();
+    auto &note = staves.front().voices.at(0).notes.front();
+    note.durationData.durationTimeTicks = 16;
+    note.durationData.durationName = DurationName::whole;
+    staves.push_back(staves.front());
+    for (const auto &item : inFiguredBasses)
     {
-        auto score = makeScoreWithFiguredBass(fb);
-        auto &staff = score.parts.front().measures.front().staves.front();
-        auto &direction = staff.directions.front();
-        direction.tickTimePosition = 2;
-        if (hasWords)
-        {
-            WordsData words{};
-            words.text = "tasto solo";
-            direction.directionTypes.emplace_back(DirectionChoice{std::vector<WordsChoice>{WordsChoice{words}}});
-        }
+        auto &direction = staves.at(inStaff).directions.emplace_back();
+        direction.tickTimePosition = item.tick;
+        auto &figuredBass = direction.figuredBasses.emplace_back();
+        figuredBass.figures.emplace_back().figureNumber = item.figureNumber;
+        figuredBass.durationTimeTicks = item.durationTimeTicks;
+    }
+    return score;
+}
 
+// "tick:figure " for each figured bass of the staff, in the order of its directions.
+static std::string figuredBassTicksOfStaff(const ScoreData &inScore, size_t inStaff)
+{
+    std::string result;
+    for (const auto &direction : inScore.parts.front().measures.front().staves.at(inStaff).directions)
+    {
+        for (const auto &figuredBass : direction.figuredBasses)
+        {
+            result += std::to_string(direction.tickTimePosition) + ":" + figuredBass.figures.front().figureNumber + " ";
+        }
+    }
+    return result;
+}
+
+// The names of the elements in the measure, in order, without <attributes>.
+static std::string figuredBassMeasureElements(const std::string &inXml)
+{
+    mxpugi::xml_document doc;
+    REQUIRE(doc.load_string(inXml.c_str()));
+    std::string result;
+    for (const auto &element : doc.select_node("//measure").node().children())
+    {
+        const std::string name = element.name();
+        if (name != "attributes")
+        {
+            result += name + " ";
+        }
+    }
+    return result;
+}
+
+// When the durations of the figured basses before it reach its tick, a figured bass in the middle of a
+// note is written before the note.
+TEST(figuredBassDurationsPlaceChangesUnderANote, FiguredBassApi)
+{
+    for (const size_t staff : {size_t{0}, size_t{1}})
+    {
+        const auto score = figuredBassScoreUnderWholeNote({{0, "6", 8}, {8, "5", 4}, {12, "4", 4}}, staff);
         const auto xml = mxtest::toXml(score);
-        CHECK(xml.find("<offset") == std::string::npos);
+        const std::string figures = "figured-bass figured-bass figured-bass ";
+        CHECK_EQUAL(staff == 0 ? figures + "note backup note " : "note backup " + figures + "note ",
+                    figuredBassMeasureElements(xml));
 
         const auto readBack = fromXml(xml);
-        const auto &directions = readBack.parts.front().measures.front().staves.front().directions;
-        REQUIRE(directions.size() == (hasWords ? 2u : 1u));
-        for (const auto &readDirection : directions)
-        {
-            CHECK_EQUAL(2, readDirection.tickTimePosition);
-        }
-        REQUIRE(firstFiguredBass(readBack) != nullptr);
-        CHECK(fb == *firstFiguredBass(readBack));
+        CHECK_EQUAL("0:6 8:5 12:4 ", figuredBassTicksOfStaff(readBack, staff));
+        CHECK_EQUAL("", figuredBassTicksOfStaff(readBack, 1 - staff));
     }
+}
+
+T_END;
+
+// When the durations do not reach its tick, or there are not any, a <backup> after the note does. A
+// <figured-bass> cannot have an <offset>.
+TEST(figuredBassInTheMiddleOfANoteKeepsItsTick, FiguredBassApi)
+{
+    for (const size_t staff : {size_t{0}, size_t{1}})
+    {
+        const auto lone = mxtest::toXml(figuredBassScoreUnderWholeNote({{8, "6"}}, staff));
+        CHECK(lone.find("<offset") == std::string::npos);
+        CHECK_EQUAL("8:6 ", figuredBassTicksOfStaff(fromXml(lone), staff));
+
+        const auto gap = mxtest::toXml(figuredBassScoreUnderWholeNote({{0, "6", 4}, {8, "5", 4}, {12, "4", 4}}, staff));
+        CHECK_EQUAL("0:6 8:5 12:4 ", figuredBassTicksOfStaff(fromXml(gap), staff));
+    }
+}
+
+T_END;
+
+// A figured bass at the tick of one that has a duration cannot follow it, because it would start when
+// the first one ends. It is written after a <backup>. Two in one direction stay together, and the
+// second is reported.
+TEST(figuredBassesAtOneTickWithDurations, FiguredBassApi)
+{
+    auto score = figuredBassScoreUnderWholeNote({{0, "6", 8}, {0, "5", 8}}, 0);
+    Diagnostics separate;
+    REQUIRE(fromScore(score, separate).ok());
+    CHECK(separate.all().empty());
+    CHECK_EQUAL("0:6 0:5 ", figuredBassTicksOfStaff(fromXml(mxtest::toXml(score)), 0));
+
+    const auto afterTheNote =
+        figuredBassScoreUnderWholeNote({{0, "6", 8}, {0, "5", 8}, {0, "4", 8}, {4, "3", 2}, {4, "2", 2}}, 0);
+    CHECK_EQUAL("0:6 0:5 0:4 4:3 4:2 ", figuredBassTicksOfStaff(fromXml(mxtest::toXml(afterTheNote)), 0));
+
+    auto &directions = score.parts.front().measures.front().staves.front().directions;
+    directions.front().figuredBasses.push_back(directions.back().figuredBasses.front());
+    directions.pop_back();
+    Diagnostics together;
+    REQUIRE(fromScore(score, together).ok());
+    REQUIRE(together.all().size() == 1);
+    const auto &diagnostic = together.all().front();
+    CHECK(DiagnosticCode::valueAdjusted == diagnostic.code);
+    CHECK_EQUAL("a figured bass cannot be written at its tick, because it follows one with a duration; it starts at "
+                "tick 8",
+                diagnostic.message);
+    CHECK_EQUAL(0, diagnostic.location.tickTimePosition);
+    CHECK_EQUAL("0:6 8:5 ", figuredBassTicksOfStaff(fromXml(mxtest::toXml(score)), 0));
 }
 
 T_END;

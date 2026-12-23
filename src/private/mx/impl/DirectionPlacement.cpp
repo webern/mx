@@ -204,6 +204,25 @@ static int directionPlacementTick(const api::DirectionData &inDirection)
     return std::max(0, inDirection.tickTimePosition);
 }
 
+bool isFiguredBassWritten(const api::DirectionData &inDirection)
+{
+    return std::any_of(inDirection.figuredBasses.cbegin(), inDirection.figuredBasses.cend(),
+                       [](const api::FiguredBassData &inFiguredBass) { return !inFiguredBass.figures.empty(); });
+}
+
+int figuredBassTicks(const api::DirectionData &inDirection)
+{
+    int ticks = 0;
+    for (const auto &figuredBass : inDirection.figuredBasses)
+    {
+        if (!figuredBass.figures.empty())
+        {
+            ticks += std::max(figuredBass.durationTimeTicks, 0);
+        }
+    }
+    return ticks;
+}
+
 bool isGraceGroupStart(const api::NoteData *inPrevious, const api::NoteData &inNote)
 {
     if (!inNote.isGrace)
@@ -362,9 +381,8 @@ static DirectionSlot directionPlacementChooseTick(const api::DirectionData &inDi
     }
 
     // Without an <offset> of its own, the direction can take one that reaches its tick, so it does not
-    // need to go to the end of the staff. MusicXML does not allow an <offset> in a <figured-bass>, so
-    // a direction with a figured bass cannot do this.
-    if (!inDirection.offset.has_value() && inDirection.figuredBasses.empty() && inFirstPass == 0 && !inPasses.empty())
+    // need to go to the end of the staff.
+    if (!inDirection.offset.has_value() && inFirstPass == 0 && !inPasses.empty())
     {
         const auto before = directionPlacementTickBefore(inPasses.front(), tick);
         if (before.has_value())
@@ -506,6 +524,24 @@ std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData>
             if (direction.graceNotePosition.has_value())
             {
                 slot.adjustment = GraceNotePositionAdjustment::unmatched;
+            }
+        }
+
+        // A figured bass is read after the durations of the figured basses written before it at the same
+        // place. When that is not its tick, it goes to the end of the staff.
+        if (!isPositioned.back() && slot.pass < inPasses.size() && isFiguredBassWritten(direction))
+        {
+            int figuredBassTick = slot.tick;
+            for (std::size_t earlier = 0; earlier < index; ++earlier)
+            {
+                if (slots.at(earlier).pass == slot.pass && slots.at(earlier).tick == slot.tick)
+                {
+                    figuredBassTick += figuredBassTicks(inDirections.at(earlier));
+                }
+            }
+            if (figuredBassTick != tick)
+            {
+                slot = DirectionSlot{inPasses.size(), tick, 0, slot.adjustment};
             }
         }
 

@@ -28,8 +28,13 @@
 // direction with an <offset> goes to the end of the staff, after the last note, where a <backup> or
 // <forward> can reach any tick. A direction without an <offset> goes to the first pass instead, at
 // the last note there that starts before its tick, and DirectionWriter gives it an <offset> that
-// reaches the tick. If the first pass does not have such a note, it goes to the end of the staff. So
-// does a direction with a figured bass, because a <figured-bass> cannot have an <offset>.
+// reaches the tick. If the first pass does not have such a note, it goes to the end of the staff.
+//
+// A <figured-bass> cannot have an <offset>. MusicXML has another way to place one in the middle of a
+// note: several figured basses are written before the note, and each one starts when the <duration>
+// of the one before it ends. A direction with a figured bass is written before the note when the
+// durations of the figured basses already there reach its tick. If they do not, it goes to the end of
+// the staff.
 //
 // Grace notes do not take up time, so a run of grace notes and the main note after it share a tick.
 // A slot also says how many grace groups of its pass at its tick are written before the direction.
@@ -100,9 +105,8 @@ struct DirectionSlot
     std::size_t pass = 0;
 
     // Where the write position stands when the direction is written. This is the direction's own
-    // tick, except for a direction that no pass reaches and that can be given an <offset>: it is
-    // written at the note that holds through its tick, and DirectionWriter adds an <offset> that
-    // reaches the tick.
+    // tick, except for a direction without an <offset> that no pass reaches: it is written at the
+    // note that holds through its tick, and DirectionWriter adds an <offset> that reaches the tick.
     int tick = 0;
 
     // How many grace groups of the pass at tick are written before the direction.
@@ -116,6 +120,12 @@ struct DirectionSlot
 // describes. inPasses are the passes that makeVoicePasses gives the staff.
 std::vector<DirectionSlot> placeDirections(const std::vector<api::DirectionData> &inDirections,
                                            const std::vector<VoicePass> &inPasses);
+
+// True when the direction has a figured bass that is written. One without figures is not.
+bool isFiguredBassWritten(const api::DirectionData &inDirection);
+
+// The durations of the figured basses that the direction writes, added up.
+int figuredBassTicks(const api::DirectionData &inDirection);
 
 // True when inNote is a grace note that starts a grace group: a grace note on its own, or the first
 // note of a grace chord. inPrevious is the note written just before it, or nullptr.
