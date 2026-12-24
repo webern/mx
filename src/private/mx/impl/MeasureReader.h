@@ -69,9 +69,9 @@ class MeasureReader
     const MeasureCursor &myPreviousMeasureCursor;
 
     // cross-staff bookkeeping (issue #289): for each note that belongs to a level-1 beam
-    // group spanning more than one <staff> value, the staff bucket that should contain it,
-    // keyed by the note's index in the measure's musicData sequence; built by
-    // scanForCrossStaffBeamGroups before the parse loop runs
+    // group spanning more than one <staff> value, and for each grace note that leads into a
+    // main note, the staff bucket that should contain it, keyed by the note's index in the
+    // measure's musicData sequence; built by scanForCrossStaffHomes before the parse loop runs
     mutable std::map<size_t, int> myCrossStaffHomes;
 
     // the staff bucket that received the previous note; <chord> members follow it so a
@@ -148,7 +148,7 @@ class MeasureReader
                                                            const core::Note *nextNotePtr, size_t inMdcIndex) const;
 
     void parseNote(const core::Note &inMxNote, const core::Note *nextNotePtr, size_t inMdcIndex) const;
-    void scanForCrossStaffBeamGroups() const;
+    void scanForCrossStaffHomes() const;
     void parseBackup(const core::Backup &inMxBackup) const;
     void parseForward(const core::Forward &inMxForward) const;
     void parseDirection(const core::Direction &inDirection) const;

@@ -7,11 +7,13 @@
 
 #include "cpul/cpulTestHarness.h"
 #include "mx/api/MusicXml.h"
+#include "mxpugi/mxpugi.hpp"
 #include "mxtest/api/RoundTrip.h"
 #include "mxtest/api/TestHelpers.h"
 
 #include <iterator>
 #include <string>
+#include <string_view>
 #include <vector>
 
 using namespace std;
@@ -514,6 +516,336 @@ TEST(readCrossStaffBeamGroupOverForwardRest, CrossStaff)
     const auto score = mxtest::fromXml(xml);
     check(score);
     check(mxtest::fromXml(mxtest::toXml(score)));
+}
+
+T_END;
+
+namespace crossStaffApiTest
+{
+// A note of the given number of ticks, two to the quarter. Its pitch is inStep in octave 4, or it is
+// a rest when inStep is empty. inBeam is the value of its first beam, or empty.
+inline std::string shortNote(const std::string &inStep, int inStaff, int inVoice, int inTicks,
+                             const std::string &inBeam = "")
+{
+    const std::string pitch = "<pitch><step>" + inStep + "</step><octave>4</octave></pitch>";
+    const std::string beam = "<beam number=\"1\">" + inBeam + "</beam>";
+    return "<note>" + (inStep.empty() ? std::string{"<rest/>"} : pitch) + "<duration>" + std::to_string(inTicks) +
+           "</duration><voice>" + std::to_string(inVoice) + "</voice><staff>" + std::to_string(inStaff) + "</staff>" +
+           (inBeam.empty() ? std::string{} : beam) + "</note>";
+}
+
+// A grace note, written with <chord/> when inIsChord is true. inAttributes is the text of the
+// attributes of its <grace>.
+inline std::string shortGrace(const std::string &inStep, int inStaff, int inVoice, bool inIsChord = false,
+                              const std::string &inAttributes = "")
+{
+    return "<note><grace " + inAttributes + "/>" + (inIsChord ? "<chord/>" : "") + "<pitch><step>" + inStep +
+           "</step><octave>4</octave></pitch><voice>" + std::to_string(inVoice) + "</voice><type>eighth</type><staff>" +
+           std::to_string(inStaff) + "</staff></note>";
+}
+
+inline std::string shortDynamic(const std::string &inDynamic, int inStaff)
+{
+    return "<direction><direction-type><dynamics><" + inDynamic + "/></dynamics></direction-type><staff>" +
+           std::to_string(inStaff) + "</staff></direction>";
+}
+
+inline std::string shortMove(const std::string &inElement, int inTicks)
+{
+    return "<" + inElement + "><duration>" + std::to_string(inTicks) + "</duration></" + inElement + ">";
+}
+
+inline ScoreData readMeasure(const std::string &inMeasure)
+{
+    return mxtest::fromXml(xmlHeader + inMeasure + xmlFooter);
+}
+
+// The notes of the first measure as mx::api holds them. Each voice is its staff number, a colon and
+// its notes in brackets. A note is n, g for a grace note or r for a rest, then its step, then the
+// number of the staff it is drawn on when crossStaffIndex names one: "1:[gG2 nG] 2:[r]".
+inline std::string voicesOf(const ScoreData &inScore)
+{
+    const std::string steps = "CDEFGAB";
+    std::string result;
+    int staffNumber = 0;
+    for (const auto &staff : inScore.parts.at(0).measures.at(0).staves)
+    {
+        ++staffNumber;
+        for (const auto &voice : staff.voices)
+        {
+            result += (result.empty() ? "" : " ") + std::to_string(staffNumber) + ":[";
+            std::string separator;
+            for (const auto &note : voice.second.notes)
+            {
+                result += separator + (note.isRest ? "r" : note.isGrace ? "g" : "n");
+                result += note.isRest ? "" : steps.substr(static_cast<size_t>(note.pitchData.step), 1);
+                result += note.crossStaffIndex.has_value() ? std::to_string(*note.crossStaffIndex + 1) : "";
+                separator = " ";
+            }
+            result += "]";
+        }
+    }
+    return result;
+}
+
+// The dynamics of the first measure as mx::api holds them: the staff number of each, a colon, and
+// its grace note position as {voice,gracesBefore}, or - when it does not have one.
+inline std::string dynamicPlacesOf(const ScoreData &inScore)
+{
+    std::string result;
+    int staffNumber = 0;
+    for (const auto &staff : inScore.parts.at(0).measures.at(0).staves)
+    {
+        ++staffNumber;
+        for (const auto &direction : staff.directions)
+        {
+            const auto &position = direction.graceNotePosition;
+            result += (result.empty() ? "" : " ") + std::to_string(staffNumber) + ":";
+            result += position.has_value()
+                          ? "{" + std::to_string(position->voice) + "," + std::to_string(position->gracesBefore) + "}"
+                          : std::string{"-"};
+        }
+    }
+    return result;
+}
+
+// The notes, dynamics and moves of the first measure in the order they are written. A note is n, g
+// or r as in voicesOf, then its step and the number in its <staff>, then + when it has a <chord/>. A
+// dynamic is its name and the number in its <staff>. back and fwd are <backup> and <forward>.
+inline std::string writtenOrder(const ScoreData &inScore)
+{
+    const std::string xml = mxtest::toXml(inScore);
+    mxpugi::xml_document doc;
+    if (!doc.load_string(xml.c_str()))
+    {
+        return "the written score did not parse";
+    }
+    std::string result;
+    const auto measure = doc.document_element().child("part").child("measure");
+    for (mxpugi::xml_node element = measure.first_child(); element; element = element.next_sibling())
+    {
+        const std::string_view name{element.name()};
+        std::string token;
+        if (name == "note")
+        {
+            token = element.child("rest") ? "r" : element.child("grace") ? "g" : "n";
+            token += element.child("pitch").child_value("step");
+            token += element.child_value("staff");
+            token += element.child("chord") ? "+" : "";
+        }
+        else if (name == "direction")
+        {
+            token = element.child("direction-type").child("dynamics").first_child().name();
+            token += element.child_value("staff");
+        }
+        else if (name == "backup")
+        {
+            token = "back";
+        }
+        else if (name == "forward")
+        {
+            token = "fwd";
+        }
+        if (!token.empty())
+        {
+            result += (result.empty() ? "" : " ") + token;
+        }
+    }
+    return result;
+}
+
+// Checks what mx::api holds after reading inMeasure, the order in which that is written, and that
+// reading the written file gives the same notes.
+inline void checkMeasure(const std::string &inMeasure, const std::string &inVoices, const std::string &inWritten)
+{
+    const auto score = readMeasure(inMeasure);
+    CHECK_EQUAL(inVoices, voicesOf(score));
+    CHECK_EQUAL(inWritten, writtenOrder(score));
+    CHECK_EQUAL(inVoices, voicesOf(mxtest::fromXml(mxtest::toXml(score))));
+}
+} // namespace crossStaffApiTest
+
+// A grace note drawn on staff 2 that leads into a note on staff 1 stays in front of that note, in its
+// voice, and is not left alone in front of staff 2's own voice (issue #642).
+TEST(graceNoteLeadsIntoOtherStaff, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    checkMeasure(shortGrace("G", 2, 1) + shortNote("G", 1, 1, 4) + shortMove("backup", 4) + shortNote("", 2, 2, 4),
+                 "1:[gG2 nG] 2:[r]", "gG2 nG1 back r2");
+}
+
+T_END;
+
+// The same from staff 1 into staff 2, where the voice moves to staff 2 with the grace note.
+TEST(graceNoteLeadsIntoLowerStaff, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    checkMeasure(shortNote("C", 1, 1, 2) + shortGrace("D", 1, 1) + shortNote("E", 2, 1, 2) + shortMove("backup", 4) +
+                     shortNote("F", 1, 2, 4),
+                 "1:[nC] 1:[nF] 2:[gD1 nE]", "nC1 back nF1 back gD1 nE2");
+}
+
+T_END;
+
+// A run of grace notes drawn on both staves stays together, and a grace chord stays a chord.
+TEST(graceRunOnBothStaves, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    const auto measure = shortGrace("C", 2, 1) + shortGrace("D", 1, 1) + shortGrace("E", 2, 1) +
+                         shortGrace("G", 1, 1, true) + shortNote("A", 1, 1, 4) + shortMove("backup", 4) +
+                         shortNote("", 2, 2, 4);
+    checkMeasure(measure, "1:[gC2 gD gE2 gG nA] 2:[r]", "gC2 gD1 gE2 gG1+ nA1 back r2");
+
+    const auto score = readMeasure(measure);
+    const auto &notes = score.parts.at(0).measures.at(0).staves.at(0).voices.begin()->second.notes;
+    REQUIRE(notes.size() == 5);
+    CHECK(!notes.at(1).isChord);
+    CHECK(notes.at(2).isChord);
+    CHECK(notes.at(3).isChord);
+    CHECK(!notes.at(4).isChord);
+}
+
+T_END;
+
+// The main note can be in a beam group that crosses staves. The grace notes go to the staff that
+// holds the group, which is not always the staff their main note is drawn on: here the group starts
+// on staff 2, but its voice was on staff 1 before it.
+TEST(graceNoteLeadsIntoCrossStaffBeamGroup, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    checkMeasure(shortNote("C", 1, 1, 2) + shortGrace("D", 2, 1) + shortNote("E", 2, 1, 1, "begin") +
+                     shortGrace("F", 1, 1) + shortNote("G", 1, 1, 1, "continue") + shortGrace("A", 1, 1) +
+                     shortNote("B", 2, 1, 1, "end") + shortMove("backup", 5) + shortNote("", 2, 2, 5),
+                 "1:[nC gD2 nE2 gF nG gA nB2] 2:[r]", "nC1 gD2 nE2 gF1 nG1 gA1 nB2 back r2");
+}
+
+T_END;
+
+// mx::api cannot tell two grace chords in a row in one voice from one chord. When they are drawn on
+// different staves, the run stays on those staves, so that each chord keeps its own notes.
+TEST(graceChordsInARowOnBothStavesStay, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    const auto measure = shortGrace("C", 2, 1) + shortGrace("E", 2, 1, true) + shortGrace("D", 1, 1) +
+                         shortGrace("F", 1, 1, true) + shortNote("A", 1, 1, 4);
+    checkMeasure(measure, "1:[gD gF nA] 2:[gC gE]", "gD1 gF1+ nA1 back gC2 gE2+");
+
+    // a single grace note before the chords stays with them
+    checkMeasure(shortGrace("B", 2, 1) + measure, "1:[gD gF nA] 2:[gB gC gE]", "gD1 gF1+ nA1 back gB2 gC2 gE2+");
+}
+
+T_END;
+
+// Grace chords that would not join, or that are on one staff and so are joined already, go to the main
+// note's staff.
+TEST(graceChordsThatDoNotJoinLeadIntoOtherStaff, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    const auto firstChord = shortGrace("C", 2, 1) + shortGrace("E", 2, 1, true);
+    checkMeasure(firstChord + shortGrace("B", 1, 1) + shortGrace("D", 2, 1) + shortGrace("F", 2, 1, true) +
+                     shortNote("A", 1, 1, 4),
+                 "1:[gC2 gE2 gB gD2 gF2 nA]", "gC2 gE2+ gB1 gD2 gF2+ nA1");
+    checkMeasure(firstChord + shortGrace("D", 2, 1) + shortGrace("F", 2, 1, true) + shortNote("A", 1, 1, 4),
+                 "1:[gC2 gE2 gD2 gF2 nA]", "gC2 gE2+ gD2+ gF2+ nA1");
+}
+
+T_END;
+
+// A grace note that takes its time from the note before it, and not from the note after it, ends the
+// note before, so it stays with that note. The rest of its run stays too.
+TEST(graceNoteThatEndsPreviousNoteStays, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    const std::string previous = "steal-time-previous=\"20\"";
+    const auto before = shortNote("C", 1, 1, 2);
+    const auto after = shortNote("E", 2, 1, 2) + shortMove("backup", 4) + shortNote("F", 1, 2, 4);
+    checkMeasure(before + shortGrace("B", 1, 1, false, previous) + after, "1:[nC gB] 1:[nF] 2:[nE]",
+                 "nC1 gB1 back nF1 back nE2");
+    checkMeasure(before + shortGrace("B", 1, 1, false, previous) + shortGrace("D", 1, 1) + after,
+                 "1:[nC gB gD] 1:[nF] 2:[nE]", "nC1 gB1 gD1 back nF1 back nE2");
+    checkMeasure(before + shortGrace("B", 1, 1, false, previous) + shortGrace("D", 1, 1, true, previous) + after,
+                 "1:[nC gB gD] 1:[nF] 2:[nE]", "nC1 gB1 gD1+ back nF1 back nE2");
+}
+
+T_END;
+
+// A grace note that takes time from the note after it, or from both notes, leads into the note after.
+TEST(graceNoteThatTakesTimeFromMainNoteLeadsIntoOtherStaff, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    const std::string previous = "steal-time-previous=\"20\"";
+    const std::string following = "steal-time-following=\"20\"";
+    const auto before = shortNote("C", 1, 1, 2);
+    const auto after = shortNote("E", 2, 1, 2) + shortMove("backup", 4) + shortNote("F", 1, 2, 4);
+    checkMeasure(before + shortGrace("B", 1, 1, false, following) + after, "1:[nC] 1:[nF] 2:[gB1 nE]",
+                 "nC1 back nF1 back gB1 nE2");
+    checkMeasure(before + shortGrace("B", 1, 1, false, previous + " " + following) + after, "1:[nC] 1:[nF] 2:[gB1 nE]",
+                 "nC1 back nF1 back gB1 nE2");
+}
+
+T_END;
+
+// A grace note does not lead into a rest, so it stays on the staff it is drawn on.
+TEST(graceNoteBeforeRestStays, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    checkMeasure(shortNote("C", 1, 1, 2) + shortGrace("D", 1, 1) + shortNote("", 2, 1, 2) + shortMove("backup", 4) +
+                     shortNote("F", 1, 2, 4),
+                 "1:[nC gD] 1:[nF] 2:[r]", "nC1 gD1 back nF1 back r2");
+}
+
+T_END;
+
+// Grace notes that do not have a main note in the measure stay on the staff they are drawn on: at the
+// end of the measure, and before a <backup> or a <forward>.
+TEST(graceNoteWithoutMainNoteStaysOnItsStaff, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    checkMeasure(shortNote("C", 1, 1, 4) + shortGrace("D", 2, 1), "1:[nC] 2:[gD]", "nC1 gD2");
+    checkMeasure(shortGrace("D", 2, 1) + shortMove("forward", 2) + shortNote("C", 1, 1, 2), "1:[nC] 2:[gD]",
+                 "fwd nC1 back gD2");
+    checkMeasure(shortNote("C", 1, 1, 4) + shortGrace("D", 2, 1) + shortMove("backup", 4) + shortNote("E", 1, 1, 4),
+                 "1:[nC] 1:[nE] 2:[gD]", "nC1 back nE1 gD2");
+}
+
+T_END;
+
+// The <voice> text alone can change the voice. Another voice's note does not take the grace note, and
+// when that note moves time on, the grace note's own voice comes too late to be its main note.
+TEST(graceNoteBeforeOtherVoiceStaysOnItsStaff, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    const auto score = readMeasure(shortGrace("D", 2, 1) + shortNote("E", 1, 2, 2) + shortNote("C", 1, 1, 2));
+    CHECK_EQUAL("1:[nC] 1:[nE] 2:[gD]", voicesOf(score));
+}
+
+T_END;
+
+// A direction on the staff that holds the grace note keeps its place next to it, although the grace
+// note is drawn on the other staff.
+TEST(directionOnMainNoteStaffBesideCrossStaffGraceNote, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    const auto score = readMeasure(shortDynamic("p", 1) + shortGrace("G", 2, 1) + shortDynamic("f", 1) +
+                                   shortNote("G", 1, 1, 4) + shortMove("backup", 4) + shortNote("", 2, 2, 4));
+    CHECK_EQUAL("1:{0,0} 1:{0,1}", dynamicPlacesOf(score));
+    CHECK_EQUAL("p1 gG2 f1 nG1 back r2", writtenOrder(score));
+    CHECK_EQUAL("1:{0,0} 1:{0,1}", dynamicPlacesOf(mxtest::fromXml(mxtest::toXml(score))));
+}
+
+T_END;
+
+// A direction on the staff the grace note is drawn on stays on that staff at its tick. A grace note
+// position counts the grace notes of a voice on the direction's own staff, so it does not get one.
+TEST(directionOnDrawnStaffBesideCrossStaffGraceNote, CrossStaff)
+{
+    using namespace crossStaffApiTest;
+    const auto score = readMeasure(shortDynamic("p", 2) + shortGrace("G", 2, 1) + shortNote("G", 1, 1, 4) +
+                                   shortMove("backup", 4) + shortNote("", 2, 2, 4));
+    CHECK_EQUAL("1:[gG2 nG] 2:[r]", voicesOf(score));
+    CHECK_EQUAL("2:-", dynamicPlacesOf(score));
+    CHECK_EQUAL("gG2 nG1 back p2 r2", writtenOrder(score));
+    CHECK_EQUAL("2:-", dynamicPlacesOf(mxtest::fromXml(mxtest::toXml(score))));
 }
 
 T_END;

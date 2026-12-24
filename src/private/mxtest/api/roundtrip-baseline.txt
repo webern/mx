@@ -1040,3 +1040,8 @@ custom/grace-direction-sibelius-wedge.musicxml
 # Each direction after the grace notes has an <offset>, so it sounds at another time than they do.
 # It still has to stay after them.
 custom/grace-direction-finale-offset.musicxml
+
+# Grace notes drawn on one staff that lead into a note on the other staff (#642). They used to be
+# written after that note, in front of the other staff's own voice. The first measure is cut down from
+# recsuite/DebuMandSample.xml, which fails the round trip for other reasons.
+custom/grace-note-cross-staff.musicxml
