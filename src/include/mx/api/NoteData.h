@@ -161,8 +161,16 @@ class NoteData
   public:
     NoteData();
 
-    bool isRest;                       // if isRest is true then isUnpitched can be ignored
-    bool isMeasureRest;                // only valid if isRest is true
+    bool isRest; // if isRest is true then isUnpitched can be ignored
+
+    // Whether a rest is a measure rest, which is a rest that lasts for the whole measure in any time
+    // signature. Only valid if isRest is true.
+    //
+    // yes: a measure rest. It does not have a note type, so durationData.durationName is not written.
+    // no: an ordinary rest, even if it happens to fill the measure. Its note type is written as usual.
+    // unspecified: an ordinary rest, without saying so. This is what most rests are.
+    Bool isMeasureRest;
+
     bool isUnpitched;                  // only relevant if isRest is false
     bool isDisplayStepOctaveSpecified; // MusicXML can optionally specify display step and octave for rests and
                                        // unpitched notes

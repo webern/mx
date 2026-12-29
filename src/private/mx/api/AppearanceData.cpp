@@ -13,7 +13,8 @@ namespace api
 // CTOR AND COPY ///////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
 
-AppearanceData::AppearanceData() : appearanceType{AppearanceType::LineWidth}, appearanceSubType{"beam"}, value{0.0}
+AppearanceData::AppearanceData()
+    : appearanceType{AppearanceType::LineWidth}, appearanceSubType{"beam"}, value{0.0}, text{}
 {
 }
 

@@ -79,9 +79,10 @@ class NoteReader
         return myIsChord;
     }
 
-    inline bool getIsMeasureRest() const
+    // the measure attribute of the <rest>, which is empty when the attribute is absent
+    inline const std::optional<core::YesNo> &getMeasureRest() const
     {
-        return myIsMeasureRest;
+        return myMeasureRest;
     }
 
     inline bool getIsUnpitched() const
@@ -314,7 +315,7 @@ class NoteReader
     bool myIsCue;
     bool myIsRest;
     bool myIsChord;
-    bool myIsMeasureRest;
+    std::optional<core::YesNo> myMeasureRest;
     bool myIsUnpitched;
     bool myIsPitch;
     bool myIsDisplayStepOctaveSpecified;

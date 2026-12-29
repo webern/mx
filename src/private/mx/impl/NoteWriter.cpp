@@ -433,9 +433,9 @@ void NoteWriter::setFullNoteTypeChoice() const
             rest.setDisplayStepOctave(std::move(pitch));
         }
 
-        if (myNoteData.isMeasureRest)
+        if (api::isSpecified(myNoteData.isMeasureRest))
         {
-            rest.setMeasure(core::YesNo::yes());
+            rest.setMeasure(myConverter.convert(myNoteData.isMeasureRest));
         }
 
         myOutFullNoteGroup.setChoice(core::FullNoteGroupChoice::rest(std::move(rest)));
@@ -520,7 +520,7 @@ void NoteWriter::setStaffAndVoice() const
 
 void NoteWriter::setDurationNameAndDots() const
 {
-    const bool isMeasureRest = myNoteData.isRest && myNoteData.isMeasureRest;
+    const bool isMeasureRest = myNoteData.isRest && myNoteData.isMeasureRest == api::Bool::yes;
     if (myNoteData.durationData.isDurationNameSpecified && !isMeasureRest)
     {
         if (myNoteData.durationData.durationName == api::DurationName::unspecified)
