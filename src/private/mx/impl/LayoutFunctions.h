@@ -55,8 +55,7 @@ void addPageMargins(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::Defau
 void addSystemMargins(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::DefaultsData &outDefaults);
 void addStaffLayout(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::DefaultsData &outDefaults,
                     const DiagnosticsContext &diagnostics);
-void addAppearance(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::DefaultsData &outDefaults,
-                   const DiagnosticsContext &diagnostics);
+void addAppearance(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::DefaultsData &outDefaults);
 void addDefaultsFonts(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::DefaultsData &outDefaults);
 } // namespace impl
 } // namespace mx

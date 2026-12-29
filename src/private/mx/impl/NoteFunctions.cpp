@@ -61,7 +61,10 @@ api::NoteData NoteFunctions::parseNote() const
     if (reader.getIsRest())
     {
         myOutNoteData.isRest = true;
-        myOutNoteData.isMeasureRest = reader.getIsMeasureRest();
+        if (reader.getMeasureRest().has_value())
+        {
+            myOutNoteData.isMeasureRest = Converter{}.convert(*reader.getMeasureRest());
+        }
     }
 
     myOutNoteData.isUnpitched = reader.getIsUnpitched();

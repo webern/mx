@@ -194,7 +194,7 @@ std::vector<api::LyricTextSegment> getLyricContinuations(const core::LyricTextGr
 
 NoteReader::NoteReader(const core::Note &mxNote)
     : myNote(mxNote), myNoteChoice(myNote.choice()), myFullNoteGroup(findFullNoteGroup(myNoteChoice)),
-      myIsNormal(false), myIsGrace(false), myIsCue(false), myIsRest(false), myIsChord(false), myIsMeasureRest(false),
+      myIsNormal(false), myIsGrace(false), myIsCue(false), myIsRest(false), myIsChord(false), myMeasureRest{},
       myIsUnpitched(false), myIsPitch(false), myIsDisplayStepOctaveSpecified(false), myDurationValue(0.0),
       myStep(core::Step::c()), myAlter(0), myCents(0.0), myOctave(4), myStaffNumber(0), myIsStaffSpecified(false),
       myVoiceNumber(0), myVoiceLabel{}, myNoteheadValue(core::NoteheadValue::normal()), myNoteheadFilled{},
@@ -317,10 +317,7 @@ void NoteReader::setRestPitchUnpitchedItems()
         myIsRest = true;
         const auto &rest = fullNoteTypeChoice.asRest();
 
-        if (rest.measure().has_value() && (*rest.measure() == core::YesNo::yes()))
-        {
-            myIsMeasureRest = true;
-        }
+        myMeasureRest = rest.measure();
 
         if (rest.displayStepOctave().has_value())
         {

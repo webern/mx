@@ -4,13 +4,13 @@
      usage (descending). Do not edit by hand; regenerate with the tool. -->
 <corpus-features>
   <summary>
-    <files total="863" wild="468" synthetic="395"/>
+    <files total="864" wild="468" synthetic="396"/>
     <elements total="442" used-in-wild="338" synthetic-only="104"/>
   </summary>
   <elements>
-    <element name="measure" total-files="863" wild-files="468" synthetic-files="395" min-synthetic-version="3.0">
+    <element name="measure" total-files="864" wild-files="468" synthetic-files="396" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="number" wild-files="468" synthetic-files="395"/>
+        <attribute name="number" wild-files="468" synthetic-files="396"/>
         <attribute name="width" wild-files="159" synthetic-files="3"/>
         <attribute name="implicit" wild-files="24" synthetic-files="2"/>
         <attribute name="id" wild-files="0" synthetic-files="1"/>
@@ -32,7 +32,7 @@
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <!-- 456 more -->
       </wild-files>
-      <synthetic-files count="395" min-version="3.0">
+      <synthetic-files count="396" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -322,6 +322,7 @@
         <file version="3.0">synthetic/relation.3.0.xml</file>
         <file version="4.0">synthetic/release.4.0.xml</file>
         <file version="4.0">synthetic/repeat.4.0.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="3.0">synthetic/right-divider.3.0.xml</file>
         <file version="3.0">synthetic/rights.3.0.xml</file>
         <file version="3.0">synthetic/root-alter.3.0.xml</file>
@@ -430,9 +431,9 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="part" total-files="863" wild-files="468" synthetic-files="395" min-synthetic-version="3.0">
+    <element name="part" total-files="864" wild-files="468" synthetic-files="396" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="id" wild-files="468" synthetic-files="395"/>
+        <attribute name="id" wild-files="468" synthetic-files="396"/>
       </attributes>
       <wild-files count="468">
         <file>custom/grace-direction-finale-downbeat.musicxml</file>
@@ -449,7 +450,7 @@
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <!-- 456 more -->
       </wild-files>
-      <synthetic-files count="395" min-version="3.0">
+      <synthetic-files count="396" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -739,6 +740,7 @@
         <file version="3.0">synthetic/relation.3.0.xml</file>
         <file version="4.0">synthetic/release.4.0.xml</file>
         <file version="4.0">synthetic/repeat.4.0.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="3.0">synthetic/right-divider.3.0.xml</file>
         <file version="3.0">synthetic/rights.3.0.xml</file>
         <file version="3.0">synthetic/root-alter.3.0.xml</file>
@@ -847,7 +849,7 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="part-list" total-files="863" wild-files="468" synthetic-files="395" min-synthetic-version="3.0">
+    <element name="part-list" total-files="864" wild-files="468" synthetic-files="396" min-synthetic-version="3.0">
       <wild-files count="468">
         <file>custom/grace-direction-finale-downbeat.musicxml</file>
         <file>custom/grace-direction-finale-lines.musicxml</file>
@@ -863,7 +865,7 @@
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <!-- 456 more -->
       </wild-files>
-      <synthetic-files count="395" min-version="3.0">
+      <synthetic-files count="396" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -1153,6 +1155,7 @@
         <file version="3.0">synthetic/relation.3.0.xml</file>
         <file version="4.0">synthetic/release.4.0.xml</file>
         <file version="4.0">synthetic/repeat.4.0.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="3.0">synthetic/right-divider.3.0.xml</file>
         <file version="3.0">synthetic/rights.3.0.xml</file>
         <file version="3.0">synthetic/root-alter.3.0.xml</file>
@@ -1261,7 +1264,7 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="part-name" total-files="863" wild-files="468" synthetic-files="395" min-synthetic-version="3.0">
+    <element name="part-name" total-files="864" wild-files="468" synthetic-files="396" min-synthetic-version="3.0">
       <attributes>
         <attribute name="print-object" wild-files="42" synthetic-files="1"/>
         <attribute name="color" wild-files="1" synthetic-files="1"/>
@@ -1290,7 +1293,7 @@
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <!-- 456 more -->
       </wild-files>
-      <synthetic-files count="395" min-version="3.0">
+      <synthetic-files count="396" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -1580,6 +1583,7 @@
         <file version="3.0">synthetic/relation.3.0.xml</file>
         <file version="4.0">synthetic/release.4.0.xml</file>
         <file version="4.0">synthetic/repeat.4.0.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="3.0">synthetic/right-divider.3.0.xml</file>
         <file version="3.0">synthetic/rights.3.0.xml</file>
         <file version="3.0">synthetic/root-alter.3.0.xml</file>
@@ -1688,9 +1692,9 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="score-part" total-files="863" wild-files="468" synthetic-files="395" min-synthetic-version="3.0">
+    <element name="score-part" total-files="864" wild-files="468" synthetic-files="396" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="id" wild-files="468" synthetic-files="395"/>
+        <attribute name="id" wild-files="468" synthetic-files="396"/>
       </attributes>
       <wild-files count="468">
         <file>custom/grace-direction-finale-downbeat.musicxml</file>
@@ -1707,7 +1711,7 @@
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <!-- 456 more -->
       </wild-files>
-      <synthetic-files count="395" min-version="3.0">
+      <synthetic-files count="396" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -1997,6 +2001,7 @@
         <file version="3.0">synthetic/relation.3.0.xml</file>
         <file version="4.0">synthetic/release.4.0.xml</file>
         <file version="4.0">synthetic/repeat.4.0.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="3.0">synthetic/right-divider.3.0.xml</file>
         <file version="3.0">synthetic/rights.3.0.xml</file>
         <file version="3.0">synthetic/root-alter.3.0.xml</file>
@@ -2105,9 +2110,9 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="score-partwise" total-files="860" wild-files="465" synthetic-files="395" min-synthetic-version="3.0">
+    <element name="score-partwise" total-files="861" wild-files="465" synthetic-files="396" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="version" wild-files="190" synthetic-files="395"/>
+        <attribute name="version" wild-files="190" synthetic-files="396"/>
         <attribute name="noNamespaceSchemaLocation" wild-files="1" synthetic-files="0"/>
       </attributes>
       <wild-files count="465">
@@ -2125,7 +2130,7 @@
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <!-- 453 more -->
       </wild-files>
-      <synthetic-files count="395" min-version="3.0">
+      <synthetic-files count="396" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -2415,6 +2420,7 @@
         <file version="3.0">synthetic/relation.3.0.xml</file>
         <file version="4.0">synthetic/release.4.0.xml</file>
         <file version="4.0">synthetic/repeat.4.0.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="3.0">synthetic/right-divider.3.0.xml</file>
         <file version="3.0">synthetic/rights.3.0.xml</file>
         <file version="3.0">synthetic/root-alter.3.0.xml</file>
@@ -2523,7 +2529,7 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="duration" total-files="481" wild-files="463" synthetic-files="18" min-synthetic-version="3.0">
+    <element name="duration" total-files="482" wild-files="463" synthetic-files="19" min-synthetic-version="3.0">
       <wild-files count="463">
         <file>custom/grace-direction-finale-downbeat.musicxml</file>
         <file>custom/grace-direction-finale-lines.musicxml</file>
@@ -2539,7 +2545,7 @@
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <!-- 451 more -->
       </wild-files>
-      <synthetic-files count="18" min-version="3.0">
+      <synthetic-files count="19" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/coda.3.0.xml</file>
         <file version="3.1">synthetic/coda.3.1.xml</file>
@@ -2551,6 +2557,7 @@
         <file version="3.0">synthetic/key-accidental.3.0.xml</file>
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
         <file version="3.0">synthetic/prefix.3.0.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="3.0">synthetic/segno.3.0.xml</file>
         <file version="3.1">synthetic/segno.3.1.xml</file>
         <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
@@ -2560,7 +2567,7 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="attributes" total-files="506" wild-files="461" synthetic-files="45" min-synthetic-version="3.0">
+    <element name="attributes" total-files="507" wild-files="461" synthetic-files="46" min-synthetic-version="3.0">
       <wild-files count="461">
         <file>custom/grace-direction-finale-downbeat.musicxml</file>
         <file>custom/grace-direction-finale-lines.musicxml</file>
@@ -2576,7 +2583,7 @@
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <!-- 449 more -->
       </wild-files>
-      <synthetic-files count="45" min-version="3.0">
+      <synthetic-files count="46" min-version="3.0">
         <file version="3.0">synthetic/beat-repeat.3.0.xml</file>
         <file version="3.0">synthetic/beat-type.3.0.xml</file>
         <file version="3.0">synthetic/beats.3.0.xml</file>
@@ -2605,6 +2612,7 @@
         <file version="4.0">synthetic/part-clef.4.0.xml</file>
         <file version="3.0">synthetic/part-symbol.3.0.xml</file>
         <file version="4.0">synthetic/part-transpose.4.0.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="3.0">synthetic/segno.3.0.xml</file>
         <file version="3.1">synthetic/segno.3.1.xml</file>
         <file version="3.0">synthetic/senza-misura.3.0.xml</file>
@@ -2624,7 +2632,7 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="divisions" total-files="473" wild-files="461" synthetic-files="12" min-synthetic-version="3.0">
+    <element name="divisions" total-files="474" wild-files="461" synthetic-files="13" min-synthetic-version="3.0">
       <wild-files count="461">
         <file>custom/grace-direction-finale-downbeat.musicxml</file>
         <file>custom/grace-direction-finale-lines.musicxml</file>
@@ -2640,13 +2648,14 @@
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <!-- 449 more -->
       </wild-files>
-      <synthetic-files count="12" min-version="3.0">
+      <synthetic-files count="13" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/coda.3.0.xml</file>
         <file version="3.1">synthetic/coda.3.1.xml</file>
         <file version="4.0">synthetic/grace-cue.4.0.xml</file>
         <file version="3.0">synthetic/key-accidental.3.0.xml</file>
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="3.0">synthetic/segno.3.0.xml</file>
         <file version="3.1">synthetic/segno.3.1.xml</file>
         <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
@@ -2655,7 +2664,7 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="note" total-files="689" wild-files="461" synthetic-files="228" min-synthetic-version="3.0">
+    <element name="note" total-files="690" wild-files="461" synthetic-files="229" min-synthetic-version="3.0">
       <attributes>
         <attribute name="default-x" wild-files="149" synthetic-files="3"/>
         <attribute name="default-y" wild-files="59" synthetic-files="2"/>
@@ -2694,7 +2703,7 @@
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <!-- 449 more -->
       </wild-files>
-      <synthetic-files count="228" min-version="3.0">
+      <synthetic-files count="229" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -2857,6 +2866,7 @@
         <file version="3.0">synthetic/pull-off.3.0.xml</file>
         <file version="3.0">synthetic/relation.3.0.xml</file>
         <file version="4.0">synthetic/release.4.0.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="3.0">synthetic/right-divider.3.0.xml</file>
         <file version="3.0">synthetic/rights.3.0.xml</file>
         <file version="3.0">synthetic/schleifer.3.0.xml</file>
@@ -2925,7 +2935,7 @@
         <file version="3.0">synthetic/work-title.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="clef" total-files="446" wild-files="438" synthetic-files="8" min-synthetic-version="3.0">
+    <element name="clef" total-files="447" wild-files="438" synthetic-files="9" min-synthetic-version="3.0">
       <attributes>
         <attribute name="number" wild-files="119" synthetic-files="3"/>
         <attribute name="color" wild-files="2" synthetic-files="2"/>
@@ -2958,71 +2968,74 @@
         <file>custom/systems-and-pages.xml</file>
         <!-- 426 more -->
       </wild-files>
-      <synthetic-files count="8" min-version="3.0">
-        <file version="3.0">synthetic/cancel.location.3.0.xml</file>
-        <file version="3.0">synthetic/clef.3.0.xml</file>
-        <file version="3.1">synthetic/clef.3.1.xml</file>
-        <file version="3.0">synthetic/key-accidental.3.0.xml</file>
-        <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
-        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
-        <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
-        <file version="4.0">synthetic/words-symbol.4.0.xml</file>
-      </synthetic-files>
-    </element>
-    <element name="line" total-files="444" wild-files="438" synthetic-files="6" min-synthetic-version="3.0">
-      <wild-files count="438">
-        <file>custom/grace-direction-finale-downbeat.musicxml</file>
-        <file>custom/grace-direction-finale-lines.musicxml</file>
-        <file>custom/grace-direction-finale-offset.musicxml</file>
-        <file>custom/grace-direction-finale-stacked.musicxml</file>
-        <file>custom/grace-direction-finale-two-staves.musicxml</file>
-        <file>custom/grace-direction-musescore-two-voices.musicxml</file>
-        <file>custom/grace-direction-sibelius-before-run.musicxml</file>
-        <file>custom/grace-direction-sibelius-wedge.musicxml</file>
-        <file>custom/grace-note-cross-staff.musicxml</file>
-        <file>custom/hammer-on-pull-off.xml</file>
-        <file>custom/musescore-slur-start-stop.musicxml</file>
-        <file>custom/systems-and-pages.xml</file>
-        <!-- 426 more -->
-      </wild-files>
-      <synthetic-files count="6" min-version="3.0">
-        <file version="3.0">synthetic/cancel.location.3.0.xml</file>
-        <file version="3.0">synthetic/key-accidental.3.0.xml</file>
-        <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
-        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
-        <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
-        <file version="4.0">synthetic/words-symbol.4.0.xml</file>
-      </synthetic-files>
-    </element>
-    <element name="sign" total-files="447" wild-files="438" synthetic-files="9" min-synthetic-version="3.0">
-      <wild-files count="438">
-        <file>custom/grace-direction-finale-downbeat.musicxml</file>
-        <file>custom/grace-direction-finale-lines.musicxml</file>
-        <file>custom/grace-direction-finale-offset.musicxml</file>
-        <file>custom/grace-direction-finale-stacked.musicxml</file>
-        <file>custom/grace-direction-finale-two-staves.musicxml</file>
-        <file>custom/grace-direction-musescore-two-voices.musicxml</file>
-        <file>custom/grace-direction-sibelius-before-run.musicxml</file>
-        <file>custom/grace-direction-sibelius-wedge.musicxml</file>
-        <file>custom/grace-note-cross-staff.musicxml</file>
-        <file>custom/hammer-on-pull-off.xml</file>
-        <file>custom/musescore-slur-start-stop.musicxml</file>
-        <file>custom/systems-and-pages.xml</file>
-        <!-- 426 more -->
-      </wild-files>
       <synthetic-files count="9" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/clef.3.0.xml</file>
         <file version="3.1">synthetic/clef.3.1.xml</file>
         <file version="3.0">synthetic/key-accidental.3.0.xml</file>
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
-        <file version="4.0">synthetic/part-clef.4.0.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="time" total-files="450" wild-files="437" synthetic-files="13" min-synthetic-version="3.0">
+    <element name="line" total-files="445" wild-files="438" synthetic-files="7" min-synthetic-version="3.0">
+      <wild-files count="438">
+        <file>custom/grace-direction-finale-downbeat.musicxml</file>
+        <file>custom/grace-direction-finale-lines.musicxml</file>
+        <file>custom/grace-direction-finale-offset.musicxml</file>
+        <file>custom/grace-direction-finale-stacked.musicxml</file>
+        <file>custom/grace-direction-finale-two-staves.musicxml</file>
+        <file>custom/grace-direction-musescore-two-voices.musicxml</file>
+        <file>custom/grace-direction-sibelius-before-run.musicxml</file>
+        <file>custom/grace-direction-sibelius-wedge.musicxml</file>
+        <file>custom/grace-note-cross-staff.musicxml</file>
+        <file>custom/hammer-on-pull-off.xml</file>
+        <file>custom/musescore-slur-start-stop.musicxml</file>
+        <file>custom/systems-and-pages.xml</file>
+        <!-- 426 more -->
+      </wild-files>
+      <synthetic-files count="7" min-version="3.0">
+        <file version="3.0">synthetic/cancel.location.3.0.xml</file>
+        <file version="3.0">synthetic/key-accidental.3.0.xml</file>
+        <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
+        <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
+        <file version="4.0">synthetic/words-symbol.4.0.xml</file>
+      </synthetic-files>
+    </element>
+    <element name="sign" total-files="448" wild-files="438" synthetic-files="10" min-synthetic-version="3.0">
+      <wild-files count="438">
+        <file>custom/grace-direction-finale-downbeat.musicxml</file>
+        <file>custom/grace-direction-finale-lines.musicxml</file>
+        <file>custom/grace-direction-finale-offset.musicxml</file>
+        <file>custom/grace-direction-finale-stacked.musicxml</file>
+        <file>custom/grace-direction-finale-two-staves.musicxml</file>
+        <file>custom/grace-direction-musescore-two-voices.musicxml</file>
+        <file>custom/grace-direction-sibelius-before-run.musicxml</file>
+        <file>custom/grace-direction-sibelius-wedge.musicxml</file>
+        <file>custom/grace-note-cross-staff.musicxml</file>
+        <file>custom/hammer-on-pull-off.xml</file>
+        <file>custom/musescore-slur-start-stop.musicxml</file>
+        <file>custom/systems-and-pages.xml</file>
+        <!-- 426 more -->
+      </wild-files>
+      <synthetic-files count="10" min-version="3.0">
+        <file version="3.0">synthetic/cancel.location.3.0.xml</file>
+        <file version="3.0">synthetic/clef.3.0.xml</file>
+        <file version="3.1">synthetic/clef.3.1.xml</file>
+        <file version="3.0">synthetic/key-accidental.3.0.xml</file>
+        <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
+        <file version="4.0">synthetic/part-clef.4.0.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
+        <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
+        <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
+        <file version="4.0">synthetic/words-symbol.4.0.xml</file>
+      </synthetic-files>
+    </element>
+    <element name="time" total-files="451" wild-files="437" synthetic-files="14" min-synthetic-version="3.0">
       <attributes>
         <attribute name="symbol" wild-files="114" synthetic-files="2"/>
         <attribute name="print-object" wild-files="3" synthetic-files="2"/>
@@ -3056,13 +3069,14 @@
         <file>custom/systems-and-pages.xml</file>
         <!-- 425 more -->
       </wild-files>
-      <synthetic-files count="13" min-version="3.0">
+      <synthetic-files count="14" min-version="3.0">
         <file version="3.0">synthetic/beat-type.3.0.xml</file>
         <file version="3.0">synthetic/beats.3.0.xml</file>
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/interchangeable.3.0.xml</file>
         <file version="3.0">synthetic/key-accidental.3.0.xml</file>
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="3.0">synthetic/senza-misura.3.0.xml</file>
         <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/time-relation.3.0.xml</file>
@@ -3072,7 +3086,7 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="beat-type" total-files="448" wild-files="436" synthetic-files="12" min-synthetic-version="3.0">
+    <element name="beat-type" total-files="449" wild-files="436" synthetic-files="13" min-synthetic-version="3.0">
       <wild-files count="436">
         <file>custom/grace-direction-finale-downbeat.musicxml</file>
         <file>custom/grace-direction-finale-lines.musicxml</file>
@@ -3088,13 +3102,14 @@
         <file>custom/systems-and-pages.xml</file>
         <!-- 424 more -->
       </wild-files>
-      <synthetic-files count="12" min-version="3.0">
+      <synthetic-files count="13" min-version="3.0">
         <file version="3.0">synthetic/beat-type.3.0.xml</file>
         <file version="3.0">synthetic/beats.3.0.xml</file>
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/interchangeable.3.0.xml</file>
         <file version="3.0">synthetic/key-accidental.3.0.xml</file>
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/time-relation.3.0.xml</file>
         <file version="3.0">synthetic/time.3.0.xml</file>
@@ -3103,7 +3118,7 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="beats" total-files="448" wild-files="436" synthetic-files="12" min-synthetic-version="3.0">
+    <element name="beats" total-files="449" wild-files="436" synthetic-files="13" min-synthetic-version="3.0">
       <wild-files count="436">
         <file>custom/grace-direction-finale-downbeat.musicxml</file>
         <file>custom/grace-direction-finale-lines.musicxml</file>
@@ -3119,13 +3134,14 @@
         <file>custom/systems-and-pages.xml</file>
         <!-- 424 more -->
       </wild-files>
-      <synthetic-files count="12" min-version="3.0">
+      <synthetic-files count="13" min-version="3.0">
         <file version="3.0">synthetic/beat-type.3.0.xml</file>
         <file version="3.0">synthetic/beats.3.0.xml</file>
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/interchangeable.3.0.xml</file>
         <file version="3.0">synthetic/key-accidental.3.0.xml</file>
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/time-relation.3.0.xml</file>
         <file version="3.0">synthetic/time.3.0.xml</file>
@@ -3134,7 +3150,7 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="type" total-files="448" wild-files="436" synthetic-files="12" min-synthetic-version="3.0">
+    <element name="type" total-files="449" wild-files="436" synthetic-files="13" min-synthetic-version="3.0">
       <attributes>
         <attribute name="size" wild-files="9" synthetic-files="0"/>
       </attributes>
@@ -3153,13 +3169,14 @@
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <!-- 424 more -->
       </wild-files>
-      <synthetic-files count="12" min-version="3.0">
+      <synthetic-files count="13" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/coda.3.0.xml</file>
         <file version="3.1">synthetic/coda.3.1.xml</file>
         <file version="4.0">synthetic/grace-cue.4.0.xml</file>
         <file version="3.0">synthetic/key-accidental.3.0.xml</file>
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="3.0">synthetic/segno.3.0.xml</file>
         <file version="3.1">synthetic/segno.3.1.xml</file>
         <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
@@ -3168,7 +3185,7 @@
         <file version="4.0">synthetic/words-symbol.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="voice" total-files="741" wild-files="430" synthetic-files="311" min-synthetic-version="3.0">
+    <element name="voice" total-files="742" wild-files="430" synthetic-files="312" min-synthetic-version="3.0">
       <wild-files count="430">
         <file>custom/grace-direction-finale-downbeat.musicxml</file>
         <file>custom/grace-direction-finale-lines.musicxml</file>
@@ -3184,7 +3201,7 @@
         <file>custom/segno_coda_roundtrip.3.0.xml</file>
         <!-- 418 more -->
       </wild-files>
-      <synthetic-files count="311" min-version="3.0">
+      <synthetic-files count="312" min-version="3.0">
         <file version="3.0">synthetic/accent.3.0.xml</file>
         <file version="3.0">synthetic/accidental-mark.3.0.xml</file>
         <file version="3.1">synthetic/accidental-mark.3.1.xml</file>
@@ -3405,6 +3422,7 @@
         <file version="3.1">synthetic/rehearsal.3.1.xml</file>
         <file version="3.0">synthetic/relation.3.0.xml</file>
         <file version="4.0">synthetic/release.4.0.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="3.0">synthetic/right-divider.3.0.xml</file>
         <file version="3.0">synthetic/rights.3.0.xml</file>
         <file version="3.0">synthetic/schleifer.3.0.xml</file>
@@ -4267,7 +4285,7 @@
         <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="key" total-files="407" wild-files="399" synthetic-files="8" min-synthetic-version="3.0">
+    <element name="key" total-files="408" wild-files="399" synthetic-files="9" min-synthetic-version="3.0">
       <attributes>
         <attribute name="print-object" wild-files="6" synthetic-files="2"/>
         <attribute name="number" wild-files="5" synthetic-files="2"/>
@@ -4297,18 +4315,19 @@
         <file>custom/systems-and-pages.xml</file>
         <!-- 387 more -->
       </wild-files>
-      <synthetic-files count="8" min-version="3.0">
+      <synthetic-files count="9" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/key-accidental.3.0.xml</file>
         <file version="3.1">synthetic/key-accidental.smufl.3.1.xml</file>
         <file version="3.0">synthetic/key-octave.3.0.xml</file>
         <file version="3.0">synthetic/key.3.0.xml</file>
         <file version="3.1">synthetic/key.3.1.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="fifths" total-files="403" wild-files="397" synthetic-files="6" min-synthetic-version="3.0">
+    <element name="fifths" total-files="404" wild-files="397" synthetic-files="7" min-synthetic-version="3.0">
       <wild-files count="397">
         <file>custom/grace-direction-finale-downbeat.musicxml</file>
         <file>custom/grace-direction-finale-lines.musicxml</file>
@@ -4324,11 +4343,12 @@
         <file>custom/systems-and-pages.xml</file>
         <!-- 385 more -->
       </wild-files>
-      <synthetic-files count="6" min-version="3.0">
+      <synthetic-files count="7" min-version="3.0">
         <file version="3.0">synthetic/cancel.location.3.0.xml</file>
         <file version="3.0">synthetic/key-octave.3.0.xml</file>
         <file version="3.0">synthetic/key.3.0.xml</file>
         <file version="3.1">synthetic/key.3.1.xml</file>
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
         <file version="3.0">synthetic/tuplet-nested.3.0.xml</file>
       </synthetic-files>
@@ -4635,9 +4655,9 @@
         <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>
-    <element name="rest" total-files="238" wild-files="237" synthetic-files="1" min-synthetic-version="4.0">
+    <element name="rest" total-files="239" wild-files="237" synthetic-files="2" min-synthetic-version="3.0">
       <attributes>
-        <attribute name="measure" wild-files="79" synthetic-files="1"/>
+        <attribute name="measure" wild-files="79" synthetic-files="2"/>
       </attributes>
       <wild-files count="237">
         <file>custom/grace-direction-finale-lines.musicxml</file>
@@ -4654,7 +4674,8 @@
         <file>foundsuite/ARBEAU Belle qui tiens ma vie.xml</file>
         <!-- 225 more -->
       </wild-files>
-      <synthetic-files count="1" min-version="4.0">
+      <synthetic-files count="2" min-version="3.0">
+        <file version="3.0">synthetic/rest.measure.3.0.xml</file>
         <file version="4.0">synthetic/staff-details.mid-measure.4.0.xml</file>
       </synthetic-files>
     </element>

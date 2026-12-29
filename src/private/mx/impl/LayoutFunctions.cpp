@@ -318,6 +318,13 @@ void addAppearance(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &
 
     for (const auto &appearanceData : inDefaults.appearance)
     {
+        if (appearanceData.text.has_value() && appearanceData.appearanceType != api::AppearanceType::OtherAppearance)
+        {
+            diagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, api::Location{},
+                               "the text of appearance \"" + appearanceData.appearanceSubType +
+                                   "\" is not written; only an other-appearance can have text");
+        }
+
         if (appearanceData.appearanceType == api::AppearanceType::LineWidth)
         {
             core::LineWidth lw{packContext};
@@ -343,9 +350,17 @@ void addAppearance(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &
         }
         else if (appearanceData.appearanceType == api::AppearanceType::OtherAppearance)
         {
+            if (appearanceData.text.has_value() && appearanceData.value != 0.0)
+            {
+                diagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, api::Location{},
+                                   "the value of other-appearance \"" + appearanceData.appearanceSubType +
+                                       "\" is not written; its text is written instead");
+            }
+
             core::OtherAppearance oa{packContext};
             oa.setType(appearanceData.appearanceSubType);
-            oa.setValue(core::formatDouble(appearanceData.value));
+            oa.setValue(appearanceData.text.has_value() ? *appearanceData.text
+                                                        : core::formatDouble(appearanceData.value));
             appearance.addOtherAppearance(std::move(oa));
         }
     }
@@ -362,7 +377,7 @@ api::DefaultsData createDefaults(const core::ScoreHeaderGroup &inScoreHeaderGrou
     addPageMargins(inScoreHeaderGroup, defaults);
     addSystemMargins(inScoreHeaderGroup, defaults);
     addStaffLayout(inScoreHeaderGroup, defaults, diagnostics);
-    addAppearance(inScoreHeaderGroup, defaults, diagnostics);
+    addAppearance(inScoreHeaderGroup, defaults);
     addDefaultsFonts(inScoreHeaderGroup, defaults);
     return defaults;
 }
@@ -514,8 +529,7 @@ void addStaffLayout(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::Defau
     }
 }
 
-void addAppearance(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::DefaultsData &outDefaults,
-                   const DiagnosticsContext &diagnostics)
+void addAppearance(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::DefaultsData &outDefaults)
 {
     outDefaults.appearance.clear();
 
@@ -558,8 +572,8 @@ void addAppearance(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::Defaul
         api::AppearanceData data{};
         data.appearanceType = api::AppearanceType::OtherAppearance;
         data.appearanceSubType = oa.type();
-        // <other-appearance> content is free text in MusicXML but numeric in practice;
-        // a non-numeric value reads as 0.0.
+        // The content is free text in MusicXML. A number goes in value alone, so that changing value
+        // changes what is written.
         core::Decimal parsedOtherAppearanceValue{};
         if (core::Decimal::tryParse(oa.value(), parsedOtherAppearanceValue))
         {
@@ -567,8 +581,7 @@ void addAppearance(const core::ScoreHeaderGroup &inScoreHeaderGroup, api::Defaul
         }
         else
         {
-            diagnostics.report(api::Severity::warning, api::DiagnosticCode::invalidValue, api::Location{},
-                               "other-appearance \"" + std::string{oa.value()} + "\" is not a number; using 0");
+            data.text = std::string{oa.value()};
         }
         outDefaults.appearance.emplace_back(std::move(data));
     }

@@ -1655,7 +1655,7 @@ TEST(printObjectNo, NoteData)
 
     NoteData note;
     note.isRest = true;
-    note.isMeasureRest = true;
+    note.isMeasureRest = Bool::yes;
     note.durationData.durationTimeTicks = score.ticksPerQuarter * 4;
     note.printData.printObject = Bool::no;
     voice.notes.push_back(note);
@@ -1676,6 +1676,95 @@ TEST(printObjectNo, NoteData)
 
     const auto &outNote = outScore.parts.back().measures.back().staves.back().voices.at(0).notes.back();
     CHECK(outNote.printData.printObject == Bool::no);
+}
+
+T_END;
+
+inline ScoreData measureRestTestScore(const std::string &note)
+{
+    return fromXml(R"(<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Flute</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions></attributes>
+      )" + note + R"(
+    </measure>
+  </part>
+</score-partwise>)");
+}
+
+inline const NoteData &measureRestTestNote(const ScoreData &score)
+{
+    return score.parts.at(0).measures.at(0).staves.at(0).voices.at(0).notes.at(0);
+}
+
+TEST(restMeasureYes, NoteData)
+{
+    const auto score =
+        measureRestTestScore(R"(<note><rest measure="yes"/><duration>4</duration><voice>1</voice></note>)");
+    REQUIRE(score.parts.size() == 1);
+    CHECK(measureRestTestNote(score).isRest);
+    CHECK(Bool::yes == measureRestTestNote(score).isMeasureRest);
+
+    const WrittenXml written{toXml(score)};
+    CHECK_EQUAL(1, written.countEmpty("rest", {{"measure", "yes"}}));
+    CHECK(!written.find("type").has_value());
+    CHECK(Bool::yes == measureRestTestNote(roundTrip(score)).isMeasureRest);
+}
+
+T_END;
+
+TEST(restMeasureNo, NoteData)
+{
+    const auto score = measureRestTestScore(
+        R"(<note><rest measure="no"/><duration>4</duration><voice>1</voice><type>whole</type></note>)");
+    REQUIRE(score.parts.size() == 1);
+    CHECK(measureRestTestNote(score).isRest);
+    CHECK(Bool::no == measureRestTestNote(score).isMeasureRest);
+    CHECK(DurationName::whole == measureRestTestNote(score).durationData.durationName);
+
+    const WrittenXml written{toXml(score)};
+    CHECK_EQUAL(1, written.countEmpty("rest", {{"measure", "no"}}));
+    CHECK(written.findWithText("type", {}, "whole").has_value());
+    CHECK(Bool::no == measureRestTestNote(roundTrip(score)).isMeasureRest);
+}
+
+T_END;
+
+TEST(restMeasureAbsent, NoteData)
+{
+    const auto score =
+        measureRestTestScore(R"(<note><rest/><duration>4</duration><voice>1</voice><type>whole</type></note>)");
+    REQUIRE(score.parts.size() == 1);
+    CHECK(measureRestTestNote(score).isRest);
+    CHECK(Bool::unspecified == measureRestTestNote(score).isMeasureRest);
+
+    const WrittenXml written{toXml(score)};
+    CHECK_EQUAL(1, written.countEmpty("rest"));
+    CHECK(written.findWithText("type", {}, "whole").has_value());
+    CHECK(Bool::unspecified == measureRestTestNote(roundTrip(score)).isMeasureRest);
+}
+
+T_END;
+
+// A score that is made in code, where the note type is set for every rest. Only a measure rest
+// leaves it out.
+TEST(authoredMeasureRestDoesNotHaveAType, NoteData)
+{
+    for (const auto isMeasureRest : {Bool::unspecified, Bool::yes, Bool::no})
+    {
+        ScoreData score;
+        auto &measure = score.parts.emplace_back().measures.emplace_back();
+        auto &note = measure.staves.emplace_back().voices[0].notes.emplace_back();
+        note.isRest = true;
+        note.isMeasureRest = isMeasureRest;
+        note.durationData.durationName = DurationName::whole;
+        note.durationData.durationTimeTicks = score.ticksPerQuarter * 4;
+
+        const WrittenXml written{toXml(score)};
+        CHECK_EQUAL(isMeasureRest != Bool::yes, written.findWithText("type", {}, "whole").has_value());
+    }
 }
 
 T_END;

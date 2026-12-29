@@ -817,7 +817,7 @@ mx::api::VoiceData generatedScoreVoice(const std::vector<GeneratedScoreEvent> &e
         {
             NoteData rest = generatedScoreNote(event);
             rest.isRest = true;
-            rest.isMeasureRest = event.isMeasureRest;
+            rest.isMeasureRest = event.isMeasureRest ? mx::api::Bool::yes : mx::api::Bool::unspecified;
             voice.notes.push_back(std::move(rest));
             continue;
         }
