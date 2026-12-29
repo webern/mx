@@ -202,6 +202,44 @@ TEST(defaultsAppearanceRoundTrip, textOnANumericAppearanceIsReported)
     CHECK(written.findWithText("line-width", {{"type", "beam"}}, "5").has_value());
 }
 
+TEST(defaultsAppearanceRoundTrip, otherAppearanceTextIsWrittenInPlaceOfValue)
+{
+    auto in = makeMinimalScore();
+    AppearanceData oa{};
+    oa.appearanceType = AppearanceType::OtherAppearance;
+    oa.appearanceSubType = "x";
+    oa.text = "hide";
+    in.defaults.appearance.push_back(oa);
+
+    Diagnostics withoutValue;
+    REQUIRE(fromScore(in, withoutValue).ok());
+    CHECK(withoutValue.all().empty());
+
+    in.defaults.appearance.front().value = 5.0;
+    Diagnostics withValue;
+    REQUIRE(fromScore(in, withValue).ok());
+    REQUIRE(withValue.all().size() == 1);
+    CHECK(DiagnosticCode::droppedData == withValue.all().front().code);
+    CHECK_EQUAL("the value of other-appearance \"x\" is not written; its text is written instead",
+                withValue.all().front().message);
+
+    const mxtest::WrittenXml written{mxtest::toXml(in)};
+    CHECK(written.findWithText("other-appearance", {{"type", "x"}}, "hide").has_value());
+}
+
+TEST(defaultsAppearanceRoundTrip, readingOtherAppearanceTextIsNotReported)
+{
+    std::istringstream stream{appearanceTestXml(R"(<other-appearance type="x">hide</other-appearance>)")};
+    const auto document = MusicXml::fromStream(stream);
+    REQUIRE(document.ok());
+
+    Diagnostics diagnostics;
+    const auto score = getScore(document.value(), diagnostics);
+    REQUIRE(score.ok());
+    REQUIRE(score.value().defaults.appearance.size() == 1);
+    CHECK(diagnostics.all().empty());
+}
+
 TEST(defaultsAppearanceRoundTrip, textIsPartOfEquality)
 {
     AppearanceData a{};

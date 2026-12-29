@@ -350,6 +350,13 @@ void addAppearance(const api::DefaultsData &inDefaults, core::ScoreHeaderGroup &
         }
         else if (appearanceData.appearanceType == api::AppearanceType::OtherAppearance)
         {
+            if (appearanceData.text.has_value() && appearanceData.value != 0.0)
+            {
+                diagnostics.report(api::Severity::error, api::DiagnosticCode::droppedData, api::Location{},
+                                   "the value of other-appearance \"" + appearanceData.appearanceSubType +
+                                       "\" is not written; its text is written instead");
+            }
+
             core::OtherAppearance oa{packContext};
             oa.setType(appearanceData.appearanceSubType);
             oa.setValue(appearanceData.text.has_value() ? *appearanceData.text

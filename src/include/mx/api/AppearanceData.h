@@ -54,13 +54,14 @@ class AppearanceData
     AppearanceType appearanceType;
     std::string appearanceSubType;
 
-    /// The number that the setting has. OtherAppearance does not use it when
-    /// text is present.
+    /// The setting's number. For an OtherAppearance that has text, leave it at
+    /// 0, because the text is written in its place.
     double value;
 
     /// The content of an OtherAppearance that is words and not a number, such
-    /// as "hide". Leave it absent when the content is a number, and use value.
-    /// The other appearance types are always numbers and ignore it.
+    /// as "hide". It is an empty string when the element is empty. Leave it
+    /// absent when the content is a number, and use value. The other appearance
+    /// types are always numbers and ignore it.
     std::optional<std::string> text;
 };
 
