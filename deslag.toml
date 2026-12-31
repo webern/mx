@@ -103,6 +103,14 @@ globs = ["/docs/ai/design/mxbench.md"]
 [md.overrides.lints.max_size_bytes]
 value = 24000
 
+# The extensions design covers the seam, the MusicXML statement language, two example backends, the
+# sidecar schema and the test transition, so it has no size limit to speak of.
+[[md.overrides]]
+globs = ["/docs/ai/design/mx-api-extensions.md"]
+
+[md.overrides.lints.max_size_bytes]
+value = 64000
+
 # mx::api headers and sources. Generated code (src/private/mx/core/generated) is
 # never onboarded.
 [cpp]
